@@ -13,12 +13,16 @@ depend() {
 
 start() {
 	ebegin "Syncing clock over NTP"
-	# Wait up to 90 s for DNS/internet (ath10k takes ~35 s to create wlan0).
+	# Wait up to 120 s for internet/DNS (ath10k takes ~35 s to create wlan0
+	# and NetworkManager a few more to associate). Use time.google.com:
+	# the pool.ntp.org servers resolve to addresses that are unreachable
+	# from some networks here, while Google's NTP answers reliably.
 	n=0
-	while [ "$n" -lt 90 ]; do
-		ntpd -q -p 1.pool.ntp.org -p 2.pool.ntp.org >/dev/null 2>&1 && break
+	while [ "$n" -lt 120 ]; do
+		getent hosts time.google.com >/dev/null 2>&1 || { n=$((n + 1)); sleep 1; continue; }
+		ntpd -q -p time.google.com >/dev/null 2>&1 && break
 		n=$((n + 1))
-		sleep 1
+		sleep 2
 	done
 	eend $?
 }
