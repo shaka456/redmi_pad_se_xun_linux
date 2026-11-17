@@ -168,7 +168,9 @@ grep -q '^PidFile' "$SSHD" || echo 'PidFile /run/sshd.pid' >>"$SSHD"
 # creates the dynamic PARTNAME links before either daemon is allowed to run.
 rm -f "$ROOT/etc/runlevels/default/rmtfs" \
 	"$ROOT/etc/runlevels/default/tqftpserv"
-for s in dbus elogind polkit local networkmanager bluetooth crond wlan0 \
+# wlan0 is managed by NetworkManager (which runs its own wpa_supplicant);
+# a separate wlan0 init script would fight it and leave the device unmanaged.
+for s in dbus elogind polkit local networkmanager bluetooth crond \
 	udev-postmount sshd chronyd; do
 	[ -x "$ROOT/etc/init.d/$s" ] || { echo "missing init script: $s" >&2; continue; }
 	ln -sf "/etc/init.d/$s" "$ROOT/etc/runlevels/default/$s"
