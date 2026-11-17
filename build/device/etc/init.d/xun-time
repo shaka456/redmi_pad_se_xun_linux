@@ -1,0 +1,24 @@
+#!/sbin/openrc-run
+# Sync the clock over NTP once internet is up. The kernel has no RTC that
+# survives a power loss on xun, so the date resets to a stale value at boot.
+# busybox ntpd -q queries the pool once and exits.
+
+description="Sync the system clock over NTP"
+
+depend() {
+	need localmount
+	after networkmanager
+	keyword -timeout
+}
+
+start() {
+	ebegin "Syncing clock over NTP"
+	# Wait up to 90 s for DNS/internet (ath10k takes ~35 s to create wlan0).
+	n=0
+	while [ "$n" -lt 90 ]; do
+		ntpd -q -p 1.pool.ntp.org -p 2.pool.ntp.org >/dev/null 2>&1 && break
+		n=$((n + 1))
+		sleep 1
+	done
+	eend $?
+}
