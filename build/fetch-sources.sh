@@ -80,8 +80,15 @@ git -C "$DL/panel-generator" checkout -q "$PANELGEN_REV"
 [ -d "$DL/audioreach-topology" ] ||
 	git clone "$AUDIOREACH_REPO" "$DL/audioreach-topology"
 git -C "$DL/audioreach-topology" checkout -q "$AUDIOREACH_REV"
-[ -d "$DL/ft8203-reference" ] ||
-	git clone "$FTP8203_REPO" "$DL/ft8203-reference"
+# This repository was a useful reference while writing the FT8203 driver, but
+# it is no longer public and is not an input to build-xun.sh.  Keep the fetch
+# reproducible when the optional reference disappears.
+if [ ! -d "$DL/ft8203-reference" ]; then
+	if ! git clone "$FTP8203_REPO" "$DL/ft8203-reference"; then
+		rm -rf "$DL/ft8203-reference"
+		echo "warning: optional FT8203 reference unavailable; continuing" >&2
+	fi
+fi
 
 # --- Alpine bits the rootfs needs ----------------------------------------
 # busybox-static for the kernel initramfs, apk-tools-static to build a rootfs

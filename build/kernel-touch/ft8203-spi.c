@@ -189,9 +189,12 @@ static int ft8203_upload(struct ft8203 *ts, const u8 *fw, size_t size)
 		}
 		msleep(20);
 		ret = ft8203_read(ts, 0x90, rom, sizeof(rom));
-		dev_dbg(&ts->spi->dev, "rom probe %u: ret=%d id=%02x%02x\n",
+		dev_info(&ts->spi->dev, "rom probe %u: ret=%d id=%02x%02x\n",
 			attempt, ret, rom[0], rom[1]);
-		if (!ret && rom[0] == 0x82 && rom[1] == 0x01)
+		/* FT8203 revisions expose different low ROM-ID bytes. The
+		 * controller family byte is stable; reject only a failed read or
+		 * a response from a different family. */
+		if (!ret && rom[0] == 0x82)
 			break;
 		ret = -ENODEV;
 	}
@@ -438,7 +441,12 @@ static void ft8203_report(struct ft8203 *ts, const u8 *buf)
 	if (points > FT8203_MAX_TOUCH)
 		return;
 
-	for (i = 0; i < FT8203_MAX_TOUCH; i++) {
+	/* The controller reports the number of valid contact records in the
+	 * low nibble of buf[1]. Do not parse stale bytes in the unused slots:
+	 * doing so creates phantom/duplicated touches after a finger moves or
+	 * is released. input_mt_sync_frame() below retires the other slots.
+	 */
+	for (i = 0; i < points; i++) {
 		const u8 *p = &buf[2 + i * 6];
 		unsigned int event = p[0] >> 6;
 		unsigned int id = p[2] >> 4;
@@ -458,15 +466,22 @@ static void ft8203_report(struct ft8203 *ts, const u8 *buf)
 
 		x = ((p[0] & 0x0f) << 8) | p[1];
 		y = ((p[2] & 0x0f) << 8) | p[3];
+		/* The stock firmware declares focaltech,display-coords
+		 * 0,0,11999,19199: touch is reported on a 0..11999 x 0..19199
+		 * grid, i.e. 10x the 1200x1920 panel pixels. Android maps it
+		 * with a /10 scale (its input reports max 1199.9 / 1919.9). */
 		if (x >= FT8203_RAW_WIDTH || y >= FT8203_RAW_HEIGHT)
 			continue;
 
 		touch = true;
 		input_mt_report_slot_state(input, MT_TOOL_FINGER, true);
+		/* Measured on this unit: the panel reports x in 0..1536 with the
+		 * right edge mirrored, and y in 0..2400 with the top at 0.
+		 * Tapping the upper middle gives raw (760, 44). */
 		input_report_abs(input, ABS_MT_POSITION_X,
-				 1199 - x * 1200 / FT8203_RAW_WIDTH);
+				1199 - x * 1200 / FT8203_RAW_WIDTH);
 		input_report_abs(input, ABS_MT_POSITION_Y,
-				 1919 - y * 1920 / FT8203_RAW_HEIGHT);
+				1919 - y * 1920 / FT8203_RAW_HEIGHT);
 	}
 
 	input_report_key(input, BTN_TOUCH, touch);

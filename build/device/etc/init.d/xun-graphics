@@ -1,0 +1,45 @@
+#!/sbin/openrc-run
+# Bring up the graphical session on xun.
+#
+# udev lives in sysinit, but on this rootfs the switch_root from the tapas
+# initramfs leaves it stopped. GNOME needs udev (for /dev/dri tags and the
+# input nodes), the session bus, elogind and polkit. Start whatever is
+# missing, wait for logind to see a graphical seat, then start GDM.
+
+description="Start udev and the GNOME display manager on xun"
+
+depend() {
+	need localmount
+	after dbus elogind polkit udev
+	provide graphical-session
+}
+
+start() {
+	ebegin "Preparing udev for the graphical seat"
+	if ! rc-service udev status >/dev/null 2>&1; then
+		rc-service udev start >/dev/null 2>&1
+		rc-service udev-trigger start >/dev/null 2>&1
+		rc-service udev-settle start >/dev/null 2>&1
+	fi
+	mkdir -p /run/systemd/seats
+	eend 0
+
+	ebegin "Starting GNOME display manager"
+	# gnome-shell only creates its screen shield when logind reports a
+	# graphical seat; wait for it, but do not block boot forever.
+	n=0
+	while [ "$n" -lt 120 ]; do
+		if [ -e /dev/dri/card1 ] && \
+		   loginctl show-seat seat0 2>/dev/null | grep -q '^CanGraphical=yes'; then
+			break
+		fi
+		n=$((n + 1))
+		sleep 1
+	done
+	rc-service gdm start >/dev/null 2>&1
+	eend $?
+}
+
+stop() {
+	rc-service gdm stop >/dev/null 2>&1
+}

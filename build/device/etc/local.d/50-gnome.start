@@ -1,6 +1,6 @@
 #!/bin/sh
 # The default runlevel does not pick these up on this rootfs, so start them
-# explicitly. GDM needs the session bus and logind before it can log xun in.
+# explicitly. GDM needs the session bus and logind before it can log gustavo in.
 #
 # gnome-shell only creates its screen shield (the lock button, Super+L and the
 # idle lock) when GDM answers on the system bus and logind's seat directory
@@ -9,6 +9,7 @@
 /etc/init.d/elogind start
 /etc/init.d/polkit start
 mkdir -p /run/systemd/seats
-/etc/init.d/gdm start
+# GDM is started by /etc/init.d/xun-graphics once logind reports a
+# graphical seat; do not start it here as well.
 rc-service chronyd start 2>/dev/null
 rc-service bluetooth start 2>/dev/null

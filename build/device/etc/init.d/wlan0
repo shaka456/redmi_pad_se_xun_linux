@@ -1,0 +1,56 @@
+#!/sbin/openrc-run
+description="wlan0 WPA2 and DHCP"
+
+IFACE="wlan0"
+CONF="/etc/wpa_supplicant/wpa_supplicant.conf"
+WPAPID="/run/wpa_supplicant-${IFACE}.pid"
+DHCP_PID="/run/udhcpc-${IFACE}.pid"
+DHCP_LOG="/var/log/udhcpc-${IFACE}.log"
+
+command=/sbin/wpa_supplicant
+command_background=true
+command_args="-Dnl80211 -i${IFACE} -c${CONF} -P${WPAPID}"
+pidfile="${WPAPID}"
+
+start_pre() {
+	checkpath -d -m 0755 /run/wpa_supplicant /var/log
+	local n=0
+	while [ "$n" -lt 60 ] && [ ! -e "/sys/class/net/${IFACE}" ]; do
+		n=$((n + 1))
+		sleep 1
+	done
+	[ -e "/sys/class/net/${IFACE}" ] || return 1
+	ip link set "${IFACE}" up
+	iw reg set BR 2>/dev/null || true
+	rm -f "${WPAPID}" "/run/wpa_supplicant/${IFACE}"
+}
+
+start_post() {
+	local n=0
+	while [ "$n" -lt 35 ]; do
+		if iw dev "${IFACE}" link 2>/dev/null | grep -q 'Connected to'; then
+			break
+		fi
+		n=$((n + 1))
+		sleep 1
+	done
+	if iw dev "${IFACE}" link 2>/dev/null | grep -q 'Connected to'; then
+		udhcpc -i "${IFACE}" -q -n -t 8 -T 3 -A 5 \
+			-p "${DHCP_PID}" -s /usr/share/udhcpc/default.script \
+			>"${DHCP_LOG}" 2>&1 || ewarn "DHCP on ${IFACE} failed"
+		ip route replace default via 192.168.0.1 dev "${IFACE}" metric 303 2>/dev/null || true
+	else
+		ewarn "${IFACE} did not associate with the configured AP"
+	fi
+}
+
+stop_pre() {
+	[ -f "${DHCP_PID}" ] && kill "$(cat "${DHCP_PID}")" 2>/dev/null || true
+	[ -f "${WPAPID}" ] && kill "$(cat "${WPAPID}")" 2>/dev/null || true
+}
+
+depend() {
+	need localmount
+	after rmtfs tqftpserv local
+	before networkmanager dnsmasq
+}

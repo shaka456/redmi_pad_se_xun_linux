@@ -53,10 +53,8 @@ if [ -e /sys/class/net/usb0 ]; then
 	ip addr replace 172.16.42.1/24 dev usb0 2>/dev/null
 	/usr/sbin/dnsmasq --conf-file=/etc/dnsmasq-xun.conf
 fi
-if [ -x /usr/sbin/sshd ]; then
-	ssh-keygen -A 2>/dev/null
-	mkdir -p /run/sshd
-	/usr/sbin/sshd 2>/dev/null
-fi
+# SSH is deliberately not started here. OpenRC starts the single sshd
+# instance from the default runlevel after Alpine has completed switch_root,
+# mounted /run, generated host keys, and configured usb0.
 
 exec /bin/busybox init

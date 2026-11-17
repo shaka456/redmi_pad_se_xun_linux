@@ -98,6 +98,128 @@ fi
 
 # --- board files ---------------------------------------------------------
 cp "$ROOT/kernel-dts/sm6225-xiaomi-xun.dts" "$SRC/$DTS_DIR/"
+
+# The xun WLAN-MDSP rejects the optional MSA region-info QMI request (error
+# 90). Add a board opt-in quirk and skip only that request on xun.
+python3 - "$SRC/drivers/net/wireless/ath/ath10k/snoc.h" \
+	"$SRC/drivers/net/wireless/ath/ath10k/snoc.c" \
+	"$SRC/drivers/net/wireless/ath/ath10k/qmi.c" <<'PY'
+import sys
+snoc_h, snoc_c, qmi_c = sys.argv[1:]
+p = open(snoc_h).read()
+if 'ATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK' not in p:
+    anchor = '\tATH10K_SNOC_FLAG_SKIP_HOST_CAP_QUIRK,\n'
+    if anchor not in p:
+        raise SystemExit('ath10k flag anchor missing')
+    open(snoc_h, 'w').write(p.replace(anchor, anchor +
+        '\tATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK,\n', 1))
+p = open(snoc_c).read()
+if 'qcom,snoc-msa-info-skip-quirk' not in p:
+    anchor = ('\tif (of_property_read_bool(dev->of_node, '
+              '"qcom,snoc-host-cap-skip-quirk"))\n'
+              '\t\tset_bit(ATH10K_SNOC_FLAG_SKIP_HOST_CAP_QUIRK, '
+              '&ar_snoc->flags);\n')
+    if anchor not in p:
+        raise SystemExit('ath10k property anchor missing')
+    p = p.replace(anchor, anchor +
+        '\n\tif (of_property_read_bool(dev->of_node, '
+        '"qcom,snoc-msa-info-skip-quirk"))\n'
+        '\t\tset_bit(ATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK, '
+        '&ar_snoc->flags);\n', 1)
+    open(snoc_c, 'w').write(p)
+p = open(qmi_c).read()
+if 'skipping xun MSA region-info QMI request' not in p:
+    anchor = ('\tret = ath10k_qmi_msa_mem_info_send_sync_msg(qmi);\n'
+              '\tif (ret)\n\t\treturn;\n')
+    if anchor not in p:
+        raise SystemExit('ath10k MSA anchor missing')
+    repl = ('\tif (test_bit(ATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK, '
+            '&ar_snoc->flags)) {\n'
+            '\t\tqmi->nr_mem_region = 0;\n'
+            '\t\tath10k_info(ar, "skipping xun MSA region-info QMI request\\n");\n'
+            '\t} else {\n' + anchor + '\t}\n')
+    open(qmi_c, 'w').write(p.replace(anchor, repl, 1))
+PY
+
+# Build the Qualcomm shared-memory UIO driver used by the stock modem/RMTFS
+# protocol. The upstream tree has only qcom,rmtfs-mem.
+mkdir -p "$SRC/drivers/uio/msm_sharedmem"
+cp "$ROOT/kernel-extra/uio/msm_sharedmem/msm_sharedmem.c" "$SRC/drivers/uio/msm_sharedmem/"
+cp "$ROOT/kernel-extra/uio/msm_sharedmem/Makefile" "$SRC/drivers/uio/msm_sharedmem/"
+cp "$ROOT/kernel-extra/uio/Kconfig.msm_sharedmem" "$SRC/drivers/uio/"
+grep -q 'UIO_MSM_SHAREDMEM' "$SRC/drivers/uio/Makefile" ||
+	echo 'obj-$(CONFIG_UIO_MSM_SHAREDMEM) += msm_sharedmem/' >> "$SRC/drivers/uio/Makefile"
+python3 - "$SRC/drivers/uio/Kconfig" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if 'Kconfig.msm_sharedmem' not in s:
+    pos = s.rfind('endif')
+    if pos < 0:
+        raise SystemExit('UIO Kconfig endif not found')
+    s = s[:pos] + 'source "drivers/uio/Kconfig.msm_sharedmem"\n\n' + s[pos:]
+    open(p, 'w').write(s)
+PY
+
+# YASK's downstream sharedmem driver relies on the Qualcomm secure-buffer
+# provider.  The mainline qcom_scm_assign_mem() API is not equivalent on this
+# SM6225 firmware, so keep the provider and HYP assignment API in-tree.
+cp "$ROOT/kernel-extra/secure-buffer/secure_buffer.c" "$SRC/drivers/soc/qcom/"
+cp "$ROOT/kernel-extra/secure-buffer/trace_secure_buffer.h" "$SRC/drivers/soc/qcom/"
+cp "$ROOT/kernel-extra/secure-buffer/secure_buffer.h" "$SRC/include/soc/qcom/"
+grep -q 'QCOM_SECURE_BUFFER' "$SRC/drivers/soc/qcom/Makefile" || \
+	echo 'obj-$(CONFIG_QCOM_SECURE_BUFFER) += secure_buffer.o' >> "$SRC/drivers/soc/qcom/Makefile"
+grep -q 'config QCOM_SECURE_BUFFER' "$SRC/drivers/soc/qcom/Kconfig" || \
+	cat >> "$SRC/drivers/soc/qcom/Kconfig" <<'EOF'
+
+config QCOM_SECURE_BUFFER
+	tristate "Qualcomm secure buffer HYP assignment"
+	depends on QCOM_SCM
+	default n
+EOF
+
+# The 7.2.1 tree contains the SM6225 DISPCC implementation, but its Makefile
+# entry is commented out even when CONFIG_SM_DISPCC_6225=y.  Enable it for
+# xun so the display clock controller is actually built into the kernel.
+grep -q '^obj-\$(CONFIG_SM_DISPCC_6225) += dispcc-sm6225.o' \
+	"$SRC/drivers/clk/qcom/Makefile" ||
+	sed -i 's|^#obj-\$(CONFIG_SM_DISPCC_6225) += dispcc-sm6225.o$|obj-\$(CONFIG_SM_DISPCC_6225) += dispcc-sm6225.o|' \
+	"$SRC/drivers/clk/qcom/Makefile"
+
+# The SM6225 DISPCC source omits its reset map. Add the MDSS core BCR reset
+# that msm-mdss requests from the device tree.
+python3 - "$SRC/drivers/clk/qcom/dispcc-sm6225.c" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if '#include "reset.h"' not in s:
+    s = s.replace('#include "gdsc.h"', '#include "gdsc.h"\n#include "reset.h"', 1)
+if 'disp_cc_sm6225_resets' not in s:
+    needle = '''static struct gdsc *disp_cc_sm6225_gdscs[] = {
+	[MDSS_GDSC] = &mdss_gdsc,
+};
+'''
+    replacement = needle + '''
+static const struct qcom_reset_map disp_cc_sm6225_resets[] = {
+	[0] = { 0x1000 }, /* MDSS core BCR */
+};
+'''
+    if needle not in s:
+	    raise SystemExit("DISPCC gdsc block not found")
+    s = s.replace(needle, replacement, 1)
+    old = '''	.gdscs = disp_cc_sm6225_gdscs,
+	.num_gdscs = ARRAY_SIZE(disp_cc_sm6225_gdscs),
+};'''
+    new = '''	.gdscs = disp_cc_sm6225_gdscs,
+	.num_gdscs = ARRAY_SIZE(disp_cc_sm6225_gdscs),
+	.resets = disp_cc_sm6225_resets,
+	.num_resets = ARRAY_SIZE(disp_cc_sm6225_resets),
+};'''
+    if old not in s:
+	    raise SystemExit("DISPCC descriptor block not found")
+    s = s.replace(old, new, 1)
+open(p, 'w').write(s)
+PY
 cp "$ROOT"/kernel-panel/panel-xiaomi-m84-*.c "$SRC/drivers/gpu/drm/panel/"
 
 PANEL=$SRC/drivers/gpu/drm/panel
@@ -253,6 +375,34 @@ EOF3
 	fi
 fi
 
+# ath10k host firmware/board table for WCN3990.  The board table is generated
+# from the stock bdwlan.* files during the firmware audit and is copied into
+# the initramfs so ath10k can probe before the rootfs is fully online.
+ATHROOT="$ROOT/firmware/ath10k/WCN3990/hw1.0/xiaomi-xun"
+if [ -d "$ATHROOT" ]; then
+	cat >>"$WORK/initramfs.list" <<'EOF4'
+dir /lib/firmware/ath10k 755 0 0
+dir /lib/firmware/ath10k/WCN3990 755 0 0
+dir /lib/firmware/ath10k/WCN3990/hw1.0 755 0 0
+dir /lib/firmware/ath10k/WCN3990/hw1.0/xiaomi-xun 755 0 0
+EOF4
+	for f in board.bin board-2.bin firmware-5.bin; do
+		[ -f "$ATHROOT/$f" ] || continue
+		echo "file /lib/firmware/ath10k/WCN3990/hw1.0/xiaomi-xun/$f $ATHROOT/$f 644 0 0" >>"$WORK/initramfs.list"
+		echo "file /lib/firmware/ath10k/WCN3990/hw1.0/$f $ATHROOT/$f 644 0 0" >>"$WORK/initramfs.list"
+	done
+fi
+
+# Qualcomm Venus video firmware. Keep it in the kernel initramfs because the
+# codec may probe before Alpine's root filesystem is mounted.
+VENUSROOT="$ROOT/firmware/qcom/sm6225/xiaomi/xun"
+if [ -f "$VENUSROOT/venus.mbn" ]; then
+	cat >>"$WORK/initramfs.list" <<'EOF5'
+dir /lib/firmware/qcom/sm6225/xiaomi/xun 755 0 0
+EOF5
+	echo "file /lib/firmware/qcom/sm6225/xiaomi/xun/venus.mbn $VENUSROOT/venus.mbn 644 0 0" >>"$WORK/initramfs.list"
+fi
+
 # --- config --------------------------------------------------------------
 mkdir -p "$KO"
 [ -f "$KO/.config" ] || cp "$ROOT"/tapas-bringup/config/base.config "$KO/.config"
@@ -272,6 +422,8 @@ make -C "$SRC" O="$KO" ARCH=arm64 LLVM=1 -j"$(nproc)" Image qcom/sm6225-xiaomi-x
 ls -l "$KO/arch/arm64/boot/Image" "$KO/$DTS_DIR/sm6225-xiaomi-xun.dtb"
 
 # --- boot image v4 -------------------------------------------------------
+# Use the original tapas shim payload. It is the known-good ABL handoff path;
+# xun-specific kernel/DTB/initramfs content is packed after this shim.
 if [ ! -f "$WORK/shim.bin" ]; then
 	python3 - "$ROOT/tapas-images/boot-tapas-safe.img" "$WORK/shim.bin" <<'EOF'
 import struct, sys

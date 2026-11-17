@@ -1,16 +1,48 @@
 #!/bin/sh
-# WLAN firmware is served to the modem over QRTR/TFTP, and the modem DSP runs
-# it, so bring the helpers up and then the modem itself.
-rc-service tqftpserv start 2>/dev/null
+# Linux does not expose Android GPT labels automatically. Resolve Android EFS
+# partitions by GPT PARTNAME because mmcblk0/mmcblk1 enumeration can change.
+# These are symlinks only; no partition is opened for writing here.
+mkdir -p /dev/disk/by-partlabel
+resolve_part() {
+	name=$1
+	for f in /sys/class/block/mmcblk*/mmcblk*p*/uevent; do
+		[ -r "$f" ] || continue
+		if grep -q "^PARTNAME=$name$" "$f"; then
+			dev=$(sed -n 's/^DEVNAME=//p' "$f")
+			[ -n "$dev" ] && { echo "/dev/$dev"; return 0; }
+		fi
+	done
+	return 1
+}
+for n in fsg fsc modemst1 modemst2 persist; do
+	p=$(resolve_part "$n") && ln -sfn "$p" "/dev/disk/by-partlabel/$n"
+done
+
+# ath10k expects a generated board-2.bin and its API-5 firmware.  The board
+# table is generated from the stock bdwlan.* files; bd84*.bin is modem BDF data
+# and must not be passed directly as ath10k board data.
+W=/lib/firmware/ath10k/WCN3990/hw1.0
+X=$W/xiaomi-xun
+mkdir -p "$W" "$X"
+for f in board.bin board-2.bin firmware-5.bin; do
+	if [ -f "$X/$f" ]; then
+		cp "$X/$f" "$W/$f"
+	fi
+done
+
+# rmtfs owns QRTR service 14; tqftpserv must start after it.
+rc-service rmtfs stop 2>/dev/null
+rc-service tqftpserv stop 2>/dev/null
 rc-service rmtfs start 2>/dev/null
 sleep 2
 if [ -e /sys/class/remoteproc/remoteproc0/state ]; then
 	echo start > /sys/class/remoteproc/remoteproc0/state
 fi
 sleep 5
+rc-service tqftpserv start 2>/dev/null
+sleep 2
 if [ -e /sys/bus/platform/drivers/ath10k_snoc ]; then
 	echo c800000.wifi > /sys/bus/platform/drivers/ath10k_snoc/unbind 2>/dev/null
 	sleep 1
 	echo c800000.wifi > /sys/bus/platform/drivers/ath10k_snoc/bind 2>/dev/null
 fi
-rc-service networkmanager start 2>/dev/null

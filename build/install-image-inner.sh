@@ -94,9 +94,7 @@ cat >"$ROOT/etc/inittab" <<'INITTAB'
 ::sysinit:/sbin/openrc sysinit
 ::sysinit:/sbin/openrc boot
 ::wait:/sbin/openrc default
-tty0::respawn:/sbin/getty -L 115200 tty0 vt100
 ttyGS0::respawn:/sbin/getty -L 115200 ttyGS0 vt100
-tty1::respawn:/sbin/agetty --autologin xun --noclear tty1 38400
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/sbin/openrc shutdown
 INITTAB
@@ -152,17 +150,25 @@ install -m 600 -o 1000 -g 1000 "$BASE/ssh/xun_key.pub" \
 	"$ROOT/home/xun/.ssh/authorized_keys"
 
 SSHD=$ROOT/etc/ssh/sshd_config
-sed -i 's/^#*PermitRootLogin.*/PermitRootLogin prohibit-password/' "$SSHD"
+sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' "$SSHD"
 sed -i 's/^#*PubkeyAuthentication.*/PubkeyAuthentication yes/' "$SSHD"
 sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication yes/' "$SSHD"
 grep -q '^PermitRootLogin' "$SSHD" || echo 'PermitRootLogin prohibit-password' >>"$SSHD"
 grep -q '^PubkeyAuthentication' "$SSHD" || echo 'PubkeyAuthentication yes' >>"$SSHD"
 grep -q '^PasswordAuthentication' "$SSHD" || echo 'PasswordAuthentication yes' >>"$SSHD"
+grep -q '^ListenAddress' "$SSHD" || echo 'ListenAddress 172.16.42.1' >>"$SSHD"
+grep -q '^Port' "$SSHD" || echo 'Port 22' >>"$SSHD"
+# Make sshd's OpenRC instance the only owner of port 22.
+grep -q '^PidFile' "$SSHD" || echo 'PidFile /run/sshd.pid' >>"$SSHD"
 
 # --- boot services -------------------------------------------------------
 # Keep the proven runlevel from the bring-up rootfs; the GDM start lives in
 # local.d/50-gnome.start so it runs after dbus, elogind and polkit.
-for s in dbus elogind polkit local networkmanager bluetooth crond \
+# rmtfs and tqftpserv are deliberately owned by local.d/60-modem.start: it
+# creates the dynamic PARTNAME links before either daemon is allowed to run.
+rm -f "$ROOT/etc/runlevels/default/rmtfs" \
+	"$ROOT/etc/runlevels/default/tqftpserv"
+for s in dbus elogind polkit local networkmanager bluetooth crond wlan0 \
 	udev-postmount sshd chronyd; do
 	[ -x "$ROOT/etc/init.d/$s" ] || { echo "missing init script: $s" >&2; continue; }
 	ln -sf "/etc/init.d/$s" "$ROOT/etc/runlevels/default/$s"
