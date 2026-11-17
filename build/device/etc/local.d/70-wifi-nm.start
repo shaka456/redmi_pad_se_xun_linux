@@ -1,0 +1,18 @@
+#!/bin/sh
+# ath10k creates wlan0 ~35 s into boot, after NetworkManager has already
+# scanned devices. NM then marks the late interface as unmanaged and GNOME
+# shows "no adapter". Wait for wlan0, then nudge NM to reclaim it.
+(
+    n=0
+    while [ "$n" -lt 90 ]; do
+        [ -e /sys/class/net/wlan0 ] && break
+        n=$((n + 1))
+        sleep 1
+    done
+    [ -e /sys/class/net/wlan0 ] || exit 0
+    sleep 2
+    # A D-Bus signal via nmcli is enough to make NM re-evaluate devices;
+    # a full restart is the reliable fallback on this build.
+    rc-service networkmanager restart >/dev/null 2>&1
+) &
+exit 0
