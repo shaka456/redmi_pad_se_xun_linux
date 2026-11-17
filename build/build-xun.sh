@@ -99,48 +99,6 @@ fi
 # --- board files ---------------------------------------------------------
 cp "$ROOT/kernel-dts/sm6225-xiaomi-xun.dts" "$SRC/$DTS_DIR/"
 
-# The xun WLAN-MDSP rejects the optional MSA region-info QMI request (error
-# 90). Add a board opt-in quirk and skip only that request on xun.
-python3 - "$SRC/drivers/net/wireless/ath/ath10k/snoc.h" \
-	"$SRC/drivers/net/wireless/ath/ath10k/snoc.c" \
-	"$SRC/drivers/net/wireless/ath/ath10k/qmi.c" <<'PY'
-import sys
-snoc_h, snoc_c, qmi_c = sys.argv[1:]
-p = open(snoc_h).read()
-if 'ATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK' not in p:
-    anchor = '\tATH10K_SNOC_FLAG_SKIP_HOST_CAP_QUIRK,\n'
-    if anchor not in p:
-        raise SystemExit('ath10k flag anchor missing')
-    open(snoc_h, 'w').write(p.replace(anchor, anchor +
-        '\tATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK,\n', 1))
-p = open(snoc_c).read()
-if 'qcom,snoc-msa-info-skip-quirk' not in p:
-    anchor = ('\tif (of_property_read_bool(dev->of_node, '
-              '"qcom,snoc-host-cap-skip-quirk"))\n'
-              '\t\tset_bit(ATH10K_SNOC_FLAG_SKIP_HOST_CAP_QUIRK, '
-              '&ar_snoc->flags);\n')
-    if anchor not in p:
-        raise SystemExit('ath10k property anchor missing')
-    p = p.replace(anchor, anchor +
-        '\n\tif (of_property_read_bool(dev->of_node, '
-        '"qcom,snoc-msa-info-skip-quirk"))\n'
-        '\t\tset_bit(ATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK, '
-        '&ar_snoc->flags);\n', 1)
-    open(snoc_c, 'w').write(p)
-p = open(qmi_c).read()
-if 'skipping xun MSA region-info QMI request' not in p:
-    anchor = ('\tret = ath10k_qmi_msa_mem_info_send_sync_msg(qmi);\n'
-              '\tif (ret)\n\t\treturn;\n')
-    if anchor not in p:
-        raise SystemExit('ath10k MSA anchor missing')
-    repl = ('\tif (test_bit(ATH10K_SNOC_FLAG_SKIP_MSA_INFO_QUIRK, '
-            '&ar_snoc->flags)) {\n'
-            '\t\tqmi->nr_mem_region = 0;\n'
-            '\t\tath10k_info(ar, "skipping xun MSA region-info QMI request\\n");\n'
-            '\t} else {\n' + anchor + '\t}\n')
-    open(qmi_c, 'w').write(p.replace(anchor, repl, 1))
-PY
-
 # Build the Qualcomm shared-memory UIO driver used by the stock modem/RMTFS
 # protocol. The upstream tree has only qcom,rmtfs-mem.
 mkdir -p "$SRC/drivers/uio/msm_sharedmem"
