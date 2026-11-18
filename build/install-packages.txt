@@ -63,6 +63,18 @@ pulseaudio-openrc
 mesa-vulkan-freedreno
 mesa-utils
 libdrm-tests
+# Flatpak (bubblewrap, portals and xdg-dbus-proxy come as dependencies)
+flatpak
+flatpak-gdm
+flatpak-polkit
+gnome-software-plugin-flatpak
+# Hardware video decode/encode (Venus) via VA-API / VDPAU
+mesa-va-gallium
+mesa-vdpau-gallium
+libva
+libvdpau
+vdpauinfo
+libva-utils
 # GNOME desktop and the common apps
 gnome
 gnome-apps-core
