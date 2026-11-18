@@ -1,0 +1,9 @@
+
+### GNOME Shell crash (workaround)
+
+GNOME Shell 49 starts a libcamera monitor that enumerates `/dev/media0`
+about 47 s after login. Since the sensors do not answer on I2C, the monitor
+leaves the shell with a SIGSEGV a few minutes later (`Application
+'org.gnome.Shell.desktop' killed by signal 11` in `/tmp/session.log`).
+Until the sensors work, WirePlumber's libcamera monitor is disabled on xun
+via `/etc/wireplumber/wireplumber.conf.d/99-disable-libcamera.conf`.

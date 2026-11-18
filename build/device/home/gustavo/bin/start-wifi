@@ -39,6 +39,20 @@ if nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q disconnected; 
     [ -n "$perfil" ] && nmcli con up "$perfil" >/dev/null 2>&1
 fi
 
+# 6. Venus: re-sondear el driver ahora que el rootfs está montado (en el
+#    boot falla porque el firmware aún no está disponible)
+if [ -d /sys/bus/platform/drivers/qcom-venus ] &&
+   [ ! -e /sys/class/video4linux/video13/name ]; then
+    echo 5a00000.video-codec | sudo tee /sys/bus/platform/drivers/qcom-venus/unbind >/dev/null 2>&1
+    sleep 1
+    echo 5a00000.video-codec | sudo tee /sys/bus/platform/drivers/qcom-venus/bind >/dev/null 2>&1
+fi
+
+# 7. Hora: el RTC está muerto; sincronizar ahora que hay red
+sudo /usr/local/bin/time-sync >/dev/null 2>&1
+
 echo "== Resultado =="
 nmcli -t -f DEVICE,STATE device status | grep wlan0
 ip -4 addr show wlan0 | grep inet
+echo "Venus decoder: $(cat /sys/class/video4linux/video13/name 2>/dev/null)"
+echo "Hora: $(date)"
