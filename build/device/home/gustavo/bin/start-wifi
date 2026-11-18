@@ -1,0 +1,44 @@
+#!/bin/sh
+# Inicia el WiFi de la tablet xun manualmente (para usar desde el usuario).
+# Uso: ~/bin/start-wifi
+set -u
+
+echo "== Estado inicial =="
+ip -br link | grep -i wlan0 || echo "wlan0: no existe"
+echo "modoem: $(cat /sys/class/remoteproc/remoteproc0/state 2>/dev/null)"
+
+# 1. Servicios del DSP
+sudo rc-service rmtfs status >/dev/null 2>&1 || sudo rc-service rmtfs start
+sudo rc-service tqftpserv status >/dev/null 2>&1 || sudo rc-service tqftpserv start
+sleep 2
+
+# 2. Arrancar el módem UNA sola vez
+if [ "$(cat /sys/class/remoteproc/remoteproc0/state 2>/dev/null)" != "running" ]; then
+    echo start | sudo tee /sys/class/remoteproc/remoteproc0/state >/dev/null
+fi
+
+# 3. Esperar a ath10k (hasta 120 s)
+n=0
+while [ ! -e /sys/class/net/wlan0 ] && [ "$n" -lt 120 ]; do
+    sleep 1; n=$((n+1))
+done
+[ -e /sys/class/net/wlan0 ] || { echo "ERROR: wlan0 no apareció"; exit 1; }
+
+# 4. NetworkManager debe gestionarlo
+n=0
+while nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q unmanaged; do
+    [ "$n" -ge 6 ] && break
+    sudo pkill -f 'wpa_supplicant -Dnl80211 -iwlan0' 2>/dev/null
+    sudo rc-service networkmanager restart >/dev/null 2>&1
+    sleep 6; n=$((n+1))
+done
+
+# 5. Conectar perfil conocido
+if nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q disconnected; then
+    perfil=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null | awk -F: '$2=="wifi"{print $1; exit}')
+    [ -n "$perfil" ] && nmcli con up "$perfil" >/dev/null 2>&1
+fi
+
+echo "== Resultado =="
+nmcli -t -f DEVICE,STATE device status | grep wlan0
+ip -4 addr show wlan0 | grep inet

@@ -1,53 +1,40 @@
 #!/bin/sh
-# Bring up WiFi after GNOME has started (XDG autostart).
-#
-# Running this from the graphical session avoids the OpenRC race: the modem
-# DSP can take 80-100 s to come up and ath10k publishes wlan0 late, after
-# NetworkManager has scanned devices. This script:
-#   - starts rmtfs/tqftpserv, then the modem DSP exactly ONCE,
-#   - waits (in the background, never blocking GNOME) for wlan0,
-#   - makes NetworkManager own it (kills a stray supplicant, restarts NM).
-# It is safe to re-run: a modem already running is left alone.
-
+# Bring-up de WiFi, Venus y hora, lanzado desde el autostart de GNOME
+# (cuando la sesión gráfica ya está activa). Se ejecuta en background para
+# no bloquear GNOME; es seguro ejecutarlo a mano varias veces.
 (
-    # No-op if wlan0 is already connected.
-    if [ -e /sys/class/net/wlan0 ]; then
-        state=$(nmcli -g GENERAL.STATE device show wlan0 2>/dev/null)
-        case "$state" in
-            100|"connected"|"connected (externally)") exit 0 ;;
-        esac
+    # --- WiFi -----------------------------------------------------------
+    if [ ! -e /sys/class/net/wlan0 ] ||
+       nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q unmanaged; then
+        sudo rc-service rmtfs status >/dev/null 2>&1 || sudo rc-service rmtfs start >/dev/null 2>&1
+        sudo rc-service tqftpserv status >/dev/null 2>&1 || sudo rc-service tqftpserv start >/dev/null 2>&1
+        sleep 2
+        if [ "$(cat /sys/class/remoteproc/remoteproc0/state 2>/dev/null)" != "running" ]; then
+            echo start | sudo tee /sys/class/remoteproc/remoteproc0/state >/dev/null 2>&1
+        fi
+        n=0
+        while [ ! -e /sys/class/net/wlan0 ] && [ "$n" -lt 180 ]; do sleep 1; n=$((n+1)); done
+        n=0
+        while nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q unmanaged && [ "$n" -lt 6 ]; do
+            sudo pkill -f 'wpa_supplicant -Dnl80211 -iwlan0' 2>/dev/null
+            sudo rc-service networkmanager restart >/dev/null 2>&1
+            sleep 6; n=$((n+1))
+        done
+        if nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q disconnected; then
+            p=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null | awk -F: '$2=="wifi"{print $1; exit}')
+            [ -n "$p" ] && nmcli con up "$p" >/dev/null 2>&1
+        fi
     fi
 
-    # 1. helpers + modem (one shot)
-    rc-service rmtfs status >/dev/null 2>&1 || rc-service rmtfs start >/dev/null 2>&1
-    rc-service tqftpserv status >/dev/null 2>&1 || rc-service tqftpserv start >/dev/null 2>&1
-    if [ "$(cat /sys/class/remoteproc/remoteproc0/state 2>/dev/null)" != "running" ]; then
-        echo start >/sys/class/remoteproc/remoteproc0/state 2>/dev/null
-    fi
-
-    # 2. wait for wlan0 (up to 180 s; single start above, no re-nudging)
-    n=0
-    while [ ! -e /sys/class/net/wlan0 ] && [ "$n" -lt 180 ]; do
+    # --- Venus: re-sondear el driver ahora que el rootfs está montado ---
+    if [ -d /sys/bus/platform/drivers/qcom-venus ] &&
+       [ ! -e /sys/class/video4linux/video13/name ]; then
+        echo 5a00000.video-codec | sudo tee /sys/bus/platform/drivers/qcom-venus/unbind >/dev/null 2>&1
         sleep 1
-        n=$((n + 1))
-    done
-    [ -e /sys/class/net/wlan0 ] || exit 1
-
-    # 3. NM must own the late interface
-    n=0
-    while nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q 'unmanaged'; do
-        [ "$n" -ge 6 ] && break
-        pkill -f 'wpa_supplicant -Dnl80211 -iwlan0' 2>/dev/null
-        rc-service networkmanager restart >/dev/null 2>&1
-        sleep 6
-        n=$((n + 1))
-    done
-
-    # 4. connect a known profile if still disconnected
-    if nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q disconnected; then
-        profile=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null |
-            awk -F: '$2=="wifi"{print $1; exit}')
-        [ -n "$profile" ] && nmcli con up "$profile" >/dev/null 2>&1
+        echo 5a00000.video-codec | sudo tee /sys/bus/platform/drivers/qcom-venus/bind >/dev/null 2>&1
     fi
+
+    # --- Hora: el RTC está muerto; sincronizar cuando ya hay red --------
+    sudo /usr/local/bin/time-sync >/dev/null 2>&1
 ) >/dev/null 2>&1 &
 exit 0
