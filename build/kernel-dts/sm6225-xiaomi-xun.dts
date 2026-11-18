@@ -1266,3 +1266,10 @@
 		};
 	};
 };
+
+/* Qualcomm Venus video codec (hardware H.264/HEVC decode/encode).
+ * The node is present in sm6225.dtsi but disabled by default; enable it
+ * so the built-in qcom-venus driver can probe and expose /dev/video*. */
+&venus {
+	status = "okay";
+};

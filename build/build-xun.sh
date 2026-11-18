@@ -355,10 +355,13 @@ fi
 # codec may probe before Alpine's root filesystem is mounted.
 VENUSROOT="$ROOT/firmware/qcom/sm6225/xiaomi/xun"
 if [ -f "$VENUSROOT/venus.mbn" ]; then
+	# The qcom-venus driver requests qcom/venus-6.0/venus.mbn on xun
+	# (the sm6225 Venus firmware generation), so stage it there.
 	cat >>"$WORK/initramfs.list" <<'EOF5'
-dir /lib/firmware/qcom/sm6225/xiaomi/xun 755 0 0
+dir /lib/firmware/qcom 755 0 0
+dir /lib/firmware/qcom/venus-6.0 755 0 0
 EOF5
-	echo "file /lib/firmware/qcom/sm6225/xiaomi/xun/venus.mbn $VENUSROOT/venus.mbn 644 0 0" >>"$WORK/initramfs.list"
+	echo "file /lib/firmware/qcom/venus-6.0/venus.mbn $VENUSROOT/venus.mbn 644 0 0" >>"$WORK/initramfs.list"
 fi
 
 # --- config --------------------------------------------------------------
