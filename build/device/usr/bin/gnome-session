@@ -1,5 +1,12 @@
 #!/bin/sh
 [ -n "$XDG_RUNTIME_DIR" ] || export XDG_RUNTIME_DIR=/run/user/$(id -u)
+# Include Flatpak per-user exports so GNOME Software/app grid see its apps
+# and their .desktop files even though GDM does not source /etc/profile.
+FP="$HOME/.local/share/flatpak/exports/share"
+case ":${XDG_DATA_DIRS}:" in
+    *":$FP:"*) ;;
+    *) export XDG_DATA_DIRS="${XDG_DATA_DIRS:+$XDG_DATA_DIRS:}$FP:/usr/local/share:/usr/share" ;;
+esac
 export LANG=es_MX.UTF-8
 export LC_ALL=es_MX.UTF-8
 export LANGUAGE=es_MX:es
