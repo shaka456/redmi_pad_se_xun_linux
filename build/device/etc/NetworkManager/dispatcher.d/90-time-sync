@@ -1,4 +1,4 @@
 #!/bin/sh
-# The boot-time time-sync runs before Wi-Fi is associated; try again whenever
-# a connection comes up.
+# Re-sync the clock whenever a connection comes up: at boot the RTC is dead
+# and xun-time may have run before Wi-Fi was associated.
 [ "$2" = up ] && /usr/local/bin/time-sync >/dev/null 2>&1 &
