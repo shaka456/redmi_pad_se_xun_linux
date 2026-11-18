@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=xun WiFi bring-up
+Comment=Start the modem and WiFi after GNOME is up
+Exec=/usr/bin/xun-wifi-start
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3
