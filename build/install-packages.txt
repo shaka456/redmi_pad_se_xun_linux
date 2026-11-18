@@ -78,6 +78,7 @@ libva-utils
 # GNOME desktop and the common apps
 gnome
 gnome-apps-core
+gnome-shell-extensions
 gdm
 firefox
 file-roller
