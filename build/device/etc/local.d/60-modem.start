@@ -30,6 +30,19 @@ for f in board.bin board-2.bin firmware-5.bin; do
 	fi
 done
 
-# The modem DSP, rmtfs, tqftpserv and ath10k are owned by the xun-wifi
-# service now; starting them here as well caused a race (rmtfs/tqftpserv
-# were stopped here just as xun-wifi started them).
+# rmtfs owns QRTR service 14; tqftpserv must start after it.
+rc-service rmtfs stop 2>/dev/null
+rc-service tqftpserv stop 2>/dev/null
+rc-service rmtfs start 2>/dev/null
+sleep 2
+if [ -e /sys/class/remoteproc/remoteproc0/state ]; then
+	echo start > /sys/class/remoteproc/remoteproc0/state
+fi
+sleep 5
+rc-service tqftpserv start 2>/dev/null
+sleep 2
+if [ -e /sys/bus/platform/drivers/ath10k_snoc ]; then
+	echo c800000.wifi > /sys/bus/platform/drivers/ath10k_snoc/unbind 2>/dev/null
+	sleep 1
+	echo c800000.wifi > /sys/bus/platform/drivers/ath10k_snoc/bind 2>/dev/null
+fi

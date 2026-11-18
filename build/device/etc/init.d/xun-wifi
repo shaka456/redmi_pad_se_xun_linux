@@ -11,10 +11,7 @@ description="Robust WiFi bring-up: modem + wlan0 + NetworkManager"
 
 depend() {
 	need localmount
-	# Start early and own the whole modem/WiFi chain; do NOT wait for
-	# 'local' (60-modem.start no longer touches the modem or ath10k).
-	after udev
-	before networkmanager
+	after networkmanager udev local
 }
 
 _modem_up() {
