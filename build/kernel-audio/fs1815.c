@@ -263,8 +263,10 @@ static int fs1815_probe(struct i2c_client *client)
 				   &dev_addr);
 	if (ret)
 		dev_addr = client->addr;
-	/* 0x34/0x36 are one channel, 0x35/0x37 the other (preset tables). */
-	amp->position = (dev_addr == 0x35 || dev_addr == 0x37);
+	/* From the stock fs1815.fsm (M84): 0x34 and 0x35 share channel
+	 * select 0x000a, while 0x36 and 0x37 share 0x0009. Group by I2C
+	 * bus, not by parity of the address. */
+	amp->position = (dev_addr == 0x34 || dev_addr == 0x35);
 
 	ret = fs1815_start(amp);
 	if (ret)
