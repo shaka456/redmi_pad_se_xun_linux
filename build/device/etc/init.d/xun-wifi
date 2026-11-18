@@ -1,0 +1,73 @@
+#!/sbin/openrc-run
+# Robust WiFi bring-up for xun.
+#
+# ath10k creates wlan0 ~35 s into boot, after NetworkManager has scanned
+# devices, and sometimes the modem (which serves the WLAN firmware over
+# QRTR) is left offline. This service:
+#   1. ensures rmtfs/tqftpserv are up and the modem is running,
+#   2. waits for wlan0 to appear,
+#   3. makes sure NetworkManager owns it (not a stray wpa_supplicant),
+#   4. restarts NM if the device shows up as unmanaged.
+
+description="Robust WiFi bring-up: modem + wlan0 + NetworkManager"
+
+depend() {
+	need localmount
+	after networkmanager udev
+	keyword -timeout
+}
+
+_modem_up() {
+	[ "$(cat /sys/class/remoteproc/remoteproc0/state 2>/dev/null)" = "running" ]
+}
+
+_wlan_present() {
+	[ -e /sys/class/net/wlan0 ]
+}
+
+_nm_owns_wlan() {
+	nmcli -t -f DEVICE,STATE device status 2>/dev/null |
+		grep -q '^wlan0:'
+}
+
+start() {
+	ebegin "Bringing up WiFi"
+	(
+		# 1. modem helpers + DSP
+		rc-service rmtfs status >/dev/null 2>&1 || rc-service rmtfs start >/dev/null 2>&1
+		rc-service tqftpserv status >/dev/null 2>&1 || rc-service tqftpserv start >/dev/null 2>&1
+		if ! _modem_up; then
+			echo start >/sys/class/remoteproc/remoteproc0/state 2>/dev/null
+		fi
+
+		# 2. wait for ath10k to publish wlan0 (up to 120 s)
+		n=0
+		while ! _wlan_present && [ "$n" -lt 120 ]; do
+			sleep 1
+			n=$((n + 1))
+		done
+		_wlan_present || exit 1
+
+		# 3/4. ensure NM manages it; a late interface is 'unmanaged' until
+		#      NM is nudged. Kill any standalone supplicant that would
+		#      steal the device from NM.
+		sleep 3
+		if ! _nm_owns_wlan || nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q unmanaged; then
+			pkill -f 'wpa_supplicant -Dnl80211 -iwlan0' 2>/dev/null
+			rc-service networkmanager restart >/dev/null 2>&1
+			sleep 8
+		fi
+		# connect if there is a known profile and we are still disconnected
+		if nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q disconnected; then
+			profile=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null |
+				awk -F: '$2=="wifi"{print $1; exit}')
+			[ -n "$profile" ] && nmcli con up "$profile" >/dev/null 2>&1
+		fi
+		_nm_owns_wlan
+	)
+	eend $?
+}
+
+stop() {
+	:
+}
