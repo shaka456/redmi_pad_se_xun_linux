@@ -1,20 +1,17 @@
 #!/sbin/openrc-run
 # Robust WiFi bring-up for xun.
 #
-# ath10k creates wlan0 ~35 s into boot, after NetworkManager has scanned
-# devices, and sometimes the modem (which serves the WLAN firmware over
-# QRTR) is left offline. This service:
-#   1. ensures rmtfs/tqftpserv are up and the modem is running,
-#   2. waits for wlan0 to appear,
-#   3. makes sure NetworkManager owns it (not a stray wpa_supplicant),
-#   4. restarts NM if the device shows up as unmanaged.
+# On this device the modem DSP (which serves the WLAN firmware via QRTR/TFTP)
+# can take 100+ s to come up after boot, and ath10k publishes wlan0 late —
+# often after NetworkManager has already scanned devices (leaving it
+# 'unmanaged'). Do the whole sequence in the foreground so a failure is
+# visible, and retry until wlan0 is actually managed by NM.
 
 description="Robust WiFi bring-up: modem + wlan0 + NetworkManager"
 
 depend() {
 	need localmount
-	after networkmanager udev
-	keyword -timeout
+	after networkmanager udev local
 }
 
 _modem_up() {
@@ -25,46 +22,58 @@ _wlan_present() {
 	[ -e /sys/class/net/wlan0 ]
 }
 
-_nm_owns_wlan() {
-	nmcli -t -f DEVICE,STATE device status 2>/dev/null |
-		grep -q '^wlan0:'
+_wlan_managed() {
+	nmcli -t -f DEVICE,STATE device status 2>/dev/null | grep -q '^wlan0:'
+	# 'unmanaged' devices still show as ^wlan0: so check the state field too
+	! nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q 'unmanaged'
 }
 
 start() {
-	ebegin "Bringing up WiFi"
-	(
-		# 1. modem helpers + DSP
-		rc-service rmtfs status >/dev/null 2>&1 || rc-service rmtfs start >/dev/null 2>&1
-		rc-service tqftpserv status >/dev/null 2>&1 || rc-service tqftpserv start >/dev/null 2>&1
-		if ! _modem_up; then
+	ebegin "Bringing up WiFi (modem + wlan0 + NetworkManager)"
+
+	# 1. modem helpers + DSP (rmtfs/tqftpserv can be stopped by a previous
+	#    run of 60-modem.start, so start them if needed)
+	rc-service rmtfs status >/dev/null 2>&1 || rc-service rmtfs start >/dev/null 2>&1
+	rc-service tqftpserv status >/dev/null 2>&1 || rc-service tqftpserv start >/dev/null 2>&1
+	if ! _modem_up; then
+		echo start >/sys/class/remoteproc/remoteproc0/state 2>/dev/null
+	fi
+
+	# 2. wait for ath10k to publish wlan0 (up to 180 s: the modem can take
+	#    100+ s to boot on a cold start)
+	n=0
+	while ! _wlan_present && [ "$n" -lt 180 ]; do
+		# nudge the modem again in case the first write was missed
+		if ! _modem_up && [ $((n % 10)) -eq 0 ]; then
 			echo start >/sys/class/remoteproc/remoteproc0/state 2>/dev/null
 		fi
+		sleep 1
+		n=$((n + 1))
+	done
 
-		# 2. wait for ath10k to publish wlan0 (up to 120 s)
-		n=0
-		while ! _wlan_present && [ "$n" -lt 120 ]; do
-			sleep 1
-			n=$((n + 1))
-		done
-		_wlan_present || exit 1
+	if ! _wlan_present; then
+		eend 1
+		return 1
+	fi
 
-		# 3/4. ensure NM manages it; a late interface is 'unmanaged' until
-		#      NM is nudged. Kill any standalone supplicant that would
-		#      steal the device from NM.
-		sleep 3
-		if ! _nm_owns_wlan || nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q unmanaged; then
-			pkill -f 'wpa_supplicant -Dnl80211 -iwlan0' 2>/dev/null
-			rc-service networkmanager restart >/dev/null 2>&1
-			sleep 8
-		fi
-		# connect if there is a known profile and we are still disconnected
-		if nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q disconnected; then
-			profile=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null |
-				awk -F: '$2=="wifi"{print $1; exit}')
-			[ -n "$profile" ] && nmcli con up "$profile" >/dev/null 2>&1
-		fi
-		_nm_owns_wlan
-	)
+	# 3/4. NM must own the device. A late interface is 'unmanaged'; kill
+	#      any standalone supplicant and restart NM, retrying a few times.
+	n=0
+	while ! _wlan_managed && [ "$n" -lt 6 ]; do
+		pkill -f 'wpa_supplicant -Dnl80211 -iwlan0' 2>/dev/null
+		rc-service networkmanager restart >/dev/null 2>&1
+		sleep 6
+		n=$((n + 1))
+	done
+
+	# connect a known profile if still disconnected
+	if nmcli -g GENERAL.STATE device show wlan0 2>/dev/null | grep -q disconnected; then
+		profile=$(nmcli -t -f NAME,TYPE connection show 2>/dev/null |
+			awk -F: '$2=="wifi"{print $1; exit}')
+		[ -n "$profile" ] && nmcli con up "$profile" >/dev/null 2>&1
+	fi
+
+	_wlan_managed
 	eend $?
 }
 
