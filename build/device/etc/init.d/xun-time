@@ -1,7 +1,8 @@
 #!/sbin/openrc-run
 # Sync the clock over NTP once internet is up. The kernel has no RTC that
 # survives a power loss on xun, so the date resets to a stale value at boot.
-# busybox ntpd -q queries the pool once and exits.
+# busybox ntpd -d -q queries the server once and steps the clock. The
+# non-debug -q form silently fails to step on this build, so use -d -q.
 
 description="Sync the system clock over NTP"
 
@@ -20,7 +21,7 @@ start() {
 	n=0
 	while [ "$n" -lt 120 ]; do
 		getent hosts time.google.com >/dev/null 2>&1 || { n=$((n + 1)); sleep 1; continue; }
-		ntpd -q -p time.google.com >/dev/null 2>&1 && break
+		ntpd -d -q -p time.google.com >/dev/null 2>&1 && break
 		n=$((n + 1))
 		sleep 2
 	done

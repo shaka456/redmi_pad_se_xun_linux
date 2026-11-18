@@ -1,0 +1,52 @@
+#!/bin/sh
+# Minimal timedatectl shim for Alpine + GNOME on xun.
+# GNOME Settings (no systemd) calls timedatectl to show/change date, time,
+# timezone and NTP. busybox provides date/ntpd; there is no timedated D-Bus
+# service here, so implement the handful of commands GNOME actually uses.
+
+SCRIPT=$(basename "$0")
+
+usage() {
+    echo "Usage: $SCRIPT [STATUS|set-time TIME|set-timezone ZONE|set-ntp BOOL|set-local-rtc BOOL]"
+}
+
+case "$1" in
+    ""|status)
+        echo "               Local time: $(date '+%a %Y-%m-%d %H:%M:%S %Z')"
+        echo "           Universal time: $(date -u '+%a %Y-%m-%d %H:%M:%S UTC')"
+        echo "                 Timezone: $(cat /etc/timezone 2>/dev/null)"
+        echo "     System clock synced: $( [ -e /etc/init.d/xun-time ] && echo yes || echo no )"
+        echo "   Network time on: $(rc-service xun-time status >/dev/null 2>&1 && echo yes || echo no)"
+        ;;
+    set-time)
+        [ -z "$2" ] && { echo "Missing TIME" >&2; exit 1; }
+        date -s "$2" >/dev/null 2>&1 || { echo "Failed to set time (need root)" >&2; exit 1; }
+        ;;
+    set-timezone)
+        [ -z "$2" ] && { echo "Missing ZONE" >&2; exit 1; }
+        [ -e "/usr/share/zoneinfo/$2" ] || { echo "Unknown timezone: $2" >&2; exit 1; }
+        echo "$2" > /etc/timezone
+        cp "/usr/share/zoneinfo/$2" /etc/localtime
+        ;;
+    set-ntp)
+        # GNOME toggles NTP; our NTP is the xun-time service.
+        if [ "$2" = "true" ] || [ "$2" = "1" ] || [ "$2" = "yes" ]; then
+            rc-update add xun-time default >/dev/null 2>&1
+            rc-service xun-time start >/dev/null 2>&1
+        else
+            rc-service xun-time stop >/dev/null 2>&1
+            rc-update del xun-time default >/dev/null 2>&1
+        fi
+        ;;
+    set-local-rtc)
+        # No RTC on xun; ignore the toggle but accept it.
+        ;;
+    -h|--help|help)
+        usage
+        ;;
+    *)
+        echo "Unknown command: $1" >&2
+        usage >&2
+        exit 1
+        ;;
+esac
