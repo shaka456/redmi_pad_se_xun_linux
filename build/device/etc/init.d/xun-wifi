@@ -40,13 +40,11 @@ start() {
 	fi
 
 	# 2. wait for ath10k to publish wlan0 (up to 180 s: the modem can take
-	#    100+ s to boot on a cold start)
+	#    100+ s to boot on a cold start). Do NOT write to remoteproc here:
+	#    60-modem.start owns the one-shot modem start. Re-issuing 'start'
+	#    on a running/crashing DSP makes it restart in a loop (error -22).
 	n=0
 	while ! _wlan_present && [ "$n" -lt 180 ]; do
-		# nudge the modem again in case the first write was missed
-		if ! _modem_up && [ $((n % 10)) -eq 0 ]; then
-			echo start >/sys/class/remoteproc/remoteproc0/state 2>/dev/null
-		fi
 		sleep 1
 		n=$((n + 1))
 	done
