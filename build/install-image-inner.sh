@@ -44,7 +44,9 @@ for b in gnome-session gnome-shell; do
 done
 cp -a "$BASE/device/." "$ROOT/"
 chmod 755 "$ROOT"/etc/local.d/*.start "$ROOT"/usr/local/bin/time-sync \
-	"$ROOT"/usr/libexec/elogind/system-sleep/*.sh
+	"$ROOT"/usr/libexec/elogind/system-sleep/*.sh \
+	"$ROOT"/usr/bin/xun-switch-slot "$ROOT"/usr/libexec/xun-slot-set
+chmod 440 "$ROOT"/etc/sudoers.d/xun-slot
 
 mkdir -p "$ROOT/usr/share/alsa/ucm2"
 cp -a "$BASE/ucm2/." "$ROOT/usr/share/alsa/ucm2/"
@@ -59,7 +61,9 @@ cp -a "$BASE/firmware/." "$ROOT/lib/firmware/"
 chown -R root:root "$ROOT/etc/local.d" "$ROOT/etc/dconf" \
 	"$ROOT/etc/gdm" "$ROOT/etc/NetworkManager" "$ROOT/etc/bluetooth" \
 	"$ROOT/etc/xdg" "$ROOT/etc/greetd" "$ROOT/etc/dnsmasq-xun.conf" \
-	"$ROOT/usr/local" "$ROOT/usr/libexec/elogind" \
+	"$ROOT/etc/sudoers.d" \
+	"$ROOT/usr/local" "$ROOT/usr/libexec/elogind" "$ROOT/usr/libexec/xun-slot-set" \
+	"$ROOT/usr/bin/xun-switch-slot" "$ROOT/usr/share/applications" \
 	"$ROOT/usr/share/alsa/ucm2" "$ROOT/lib/firmware" \
 	"$ROOT/usr/bin/gnome-session" "$ROOT/usr/bin/gnome-shell"
 # cp -a also copied the directory attributes of build/device/etc and
@@ -77,7 +81,11 @@ cat >"$ROOT/etc/hosts" <<'HOSTS'
 HOSTS
 printf 'nameserver 223.5.5.5\nnameserver 1.1.1.1\n' >"$ROOT/etc/resolv.conf"
 cat >"$ROOT/etc/fstab" <<'FSTAB'
-LABEL=tapas_root / ext4 defaults,noatime 0 1
+LABEL=droidspaces-root / ext4 defaults,noatime 0 1
+proc /proc proc nosuid,noexec,nodev 0 0
+sysfs /sys sysfs nosuid,noexec,nodev 0 0
+devtmpfs /dev devtmpfs mode=0755,nosuid 0 0
+tmpfs /tmp tmpfs mode=1777,nosuid,nodev,noexec 0 0
 FSTAB
 cat >"$ROOT/etc/locale.conf" <<'LOCALE'
 LANG=zh_CN.UTF-8

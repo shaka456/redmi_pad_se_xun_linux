@@ -302,6 +302,15 @@ grep -q 'sm6225-xiaomi-xun.dtb' "$SRC/$DTS_DIR/Makefile" ||
 	echo 'dtb-$(CONFIG_ARCH_QCOM) += sm6225-xiaomi-xun.dtb' >>"$SRC/$DTS_DIR/Makefile"
 
 # --- initramfs ------------------------------------------------------------
+# xun: teach the bring-up init to mount the rootfs directly from the SD's
+# ext4 partition (p3) instead of a loopback image on exFAT. tapas-bringup is
+# fetched by fetch-sources.sh, so the change is kept as a patch here.
+if ! grep -q droidspaces-root "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
+	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-p3.patch" || {
+		echo "ERROR: failed to apply initramfs-xun-p3.patch" >&2
+		exit 1
+	}
+fi
 BUSYBOX=$ROOT/tools/bin/busybox.static
 cat >"$WORK/initramfs.list" <<EOF
 dir /bin 755 0 0

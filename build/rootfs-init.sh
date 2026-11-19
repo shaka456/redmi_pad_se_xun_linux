@@ -19,6 +19,11 @@ mountpoint -q /dev/pts || mount -t devpts devpts /dev/pts
 mountpoint -q /run || mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
 mkdir -p /run/systemd/seats /run/user
 
+# /tmp has to live in RAM: GNOME and the browsers write a lot of small
+# temporary files and this root filesystem is a microSD. localmount is not
+# enabled in this image, so the fstab entry alone never takes effect.
+mountpoint -q /tmp || mount -t tmpfs -o mode=1777,nosuid,nodev,noexec tmpfs /tmp
+
 # udev: devtmpfs only creates the nodes, the seat devices have to be coldplugged
 if command -v udevd >/dev/null 2>&1; then
 	udevd --daemon

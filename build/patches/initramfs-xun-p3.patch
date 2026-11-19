@@ -1,0 +1,20 @@
+--- a/initramfs/init
++++ b/initramfs/init
+@@ -201,6 +201,17 @@
+ 	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
+ }
+ find_root() {
++	# xun: the rootfs now lives directly on the SD card's third partition,
++	# written there with dd from rootfs.img. Its ext4 label is
++	# "droidspaces-root". Enumeration swaps mmcblk0/mmcblk1 between boots,
++	# so probe every mmcblk*p3 instead of hardcoding a device number.
++	for p in /dev/mmcblk*p3; do
++		[ -b "$p" ] || continue
++		[ "$(ext4_label "$p")" = droidspaces-root ] || continue
++		root=$p
++		return 0
++	done
++	# Older images used a partition labelled tapas_root.
+ 	for b in /sys/class/block/*; do
+ 		[ -b "/dev/${b##*/}" ] && [ "$(ext4_label "/dev/${b##*/}")" = tapas_root ] &&
+ 			root=/dev/${b##*/} && return 0

@@ -1,0 +1,17 @@
+#!/bin/sh
+# One-click switch to Android (slot A) for the GNOME application grid.
+# Only the privileged write is delegated to /usr/libexec/xun-slot-set via sudo.
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+if ! zenity --question \
+	--title="Cambiar a Android" \
+	--text="El equipo se reiniciara para arrancar en Android (slot A).\n\nGuarda tu trabajo antes de continuar." \
+	--ok-label="Cambiar a Android" \
+	--cancel-label="Cancelar" \
+	--width=400; then
+	exit 0
+fi
+
+notify-send "Cambiar a Android" "Reiniciando en slot A..." -i system-reboot
+sudo -n /usr/libexec/xun-slot-set a

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Cambiar a Android
+GenericName=Reiniciar en Android
+Comment=Reinicia el equipo en Android (slot A)
+Exec=/usr/bin/xun-switch-slot
+Icon=system-reboot
+Terminal=false
+Categories=System;
+Keywords=android;slot;reiniciar;arrancar;
+StartupNotify=true
+NoDisplay=false

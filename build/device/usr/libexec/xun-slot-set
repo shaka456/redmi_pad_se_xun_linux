@@ -1,0 +1,44 @@
+#!/bin/sh
+# Root-only helper for the GNOME "Cambiar slot" app.
+#
+# qbootctl hardcodes the eMMC path at compile time and xun swaps mmcblk0 /
+# mmcblk1 between boots, so pick the binary that matches the real eMMC
+# (the ~233 GiB device; the microSD is ~119 GiB).
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+emmc=
+for d in /dev/mmcblk0 /dev/mmcblk1; do
+	[ -b "$d" ] || continue
+	sectors=$(cat "/sys/class/block/${d##*/}/size" 2>/dev/null) || continue
+	[ "$sectors" -gt 400000000 ] && { emmc=$d; break; }
+done
+
+case "$emmc" in
+/dev/mmcblk0) QBOOTCTL=/usr/bin/qbootctl ;;
+/dev/mmcblk1) QBOOTCTL=/usr/local/bin/qbootctl-xun ;;
+*) echo "ERROR: no se encontro el eMMC" >&2; exit 1 ;;
+esac
+
+active=$($QBOOTCTL 2>/dev/null | awk '
+	/SLOT _a/ { s = "a" }
+	/SLOT _b/ { s = "b" }
+	/Active/ && $NF == 1 { print s }
+')
+
+case "$1" in
+status)
+	[ -n "$active" ] || exit 1
+	echo "$active"
+	;;
+a | b)
+	[ "$1" != "$active" ] || exit 2 # already running that slot
+	$QBOOTCTL -s "$1" || exit 1
+	sleep 1
+	reboot
+	;;
+*)
+	echo "usage: $0 status|a|b" >&2
+	exit 1
+	;;
+esac

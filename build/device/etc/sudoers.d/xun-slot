@@ -1,0 +1,1 @@
+gustavo ALL=(root) NOPASSWD: /usr/libexec/xun-slot-set

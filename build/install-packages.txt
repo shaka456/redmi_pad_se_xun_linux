@@ -83,6 +83,7 @@ gdm
 firefox
 file-roller
 gnome-usage
+zenity
 # Input methods and fonts
 ibus
 ibus-libpinyin
