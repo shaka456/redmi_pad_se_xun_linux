@@ -1,0 +1,49 @@
+#!/bin/sh
+# Switch the USB-C port between device (gadget: ECM network + ACM console)
+# and host (OTG: USB mass storage, keyboards, etc.).
+# Usage: xun-usb-mode host | gadget
+#
+# root helper invoked by the .desktop entries via sudo (NOPASSWD rule).
+MODE="$1"
+G=/sys/kernel/config/usb_gadget/g1
+DWC=/sys/bus/platform/drivers/dwc3
+ROLE=/sys/class/typec/port0/data_role
+LOG=/var/log/xun-usb-mode.log
+
+log() { echo "$(date '+%F %T') $*" >>"$LOG" 2>/dev/null; }
+
+case "$MODE" in
+host)
+	log "switching to HOST"
+	# Detach the configfs gadget so the UDC is free. The actual device/host
+	# role is decided by the WUSB3801 CC controller from the cable/adapter:
+	# with a USB peripheral attached it enumerates as host. data_role in
+	# sysfs is read-only here (the TYPEC driver owns it), so do not write it.
+	# Do NOT unbind/bind dwc3: that re-registers the UDC and trips ep0out
+	# errors without changing the role.
+	[ -e "$G/UDC" ] && echo "" >"$G/UDC" 2>/dev/null
+	log "data_role=$(cat "$ROLE" 2>/dev/null) udc=$(cat "$G/UDC" 2>/dev/null)"
+	;;
+gadget)
+	log "switching to GADGET"
+	# data_role is read-only (WUSB3801 owns it); just rebind the gadget.
+	if [ -e "$DWC/unbind" ]; then
+		echo 4e00000.usb >"$DWC/unbind" 2>/dev/null
+		sleep 0.5
+		echo 4e00000.usb >"$DWC/bind" 2>/dev/null
+		sleep 1
+	fi
+	udc=$(ls /sys/class/udc 2>/dev/null | head -n1)
+	[ -n "$udc" ] && [ -e "$G/UDC" ] && echo "$udc" >"$G/UDC" 2>/dev/null
+	ip link set usb0 up 2>/dev/null
+	ip addr replace 172.16.42.1/24 dev usb0 2>/dev/null
+	pkill -x dnsmasq 2>/dev/null
+	/usr/sbin/dnsmasq --conf-file=/etc/dnsmasq-xun.conf 2>/dev/null
+	log "data_role=$(cat "$ROLE" 2>/dev/null) udc=$(cat "$G/UDC" 2>/dev/null)"
+	;;
+*)
+	echo "usage: $0 host|gadget" >&2
+	exit 1
+	;;
+esac
+exit 0

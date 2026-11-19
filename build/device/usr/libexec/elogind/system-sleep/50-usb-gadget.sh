@@ -3,12 +3,22 @@
 # reset the controller and bind the UDC again so the host gets the ECM
 # network and the ACM console back. Also recreate the GNOME session's IBus
 # input context, which goes stale across suspend.
-[ "$1" = "post" ] || exit 0
-
 log=/var/log/xun-sleep.log
 G=/sys/kernel/config/usb_gadget/g1
-echo "resume hook: $(date)" >>"$log"
 [ -d "$G" ] || exit 0
+
+if [ "$1" = "pre" ]; then
+	# dwc3_gadget_suspend() crashes (-11) when the configfs gadget is still
+	# bound to the UDC: the whole suspend aborts and the tablet "wakes" after
+	# ~4 s. Unbind the UDC first so dwc3 has no active gadget to suspend.
+	# bind_udc() in the post hook restores it after resume.
+	echo "" >"$G/UDC" 2>>"$log"
+	echo "pre-suspend: UDC unbound $(date)" >>"$log"
+	exit 0
+fi
+
+[ "$1" = "post" ] || exit 0
+echo "resume hook: $(date)" >>"$log"
 
 bind_udc()
 {

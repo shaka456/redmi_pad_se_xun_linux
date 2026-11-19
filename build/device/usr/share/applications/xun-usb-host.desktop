@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=USB como Host (OTG)
+GenericName=USB Host Mode
+Comment=Desactivar el gadget USB y usar el puerto como host OTG
+Exec=/usr/bin/xun-usb-mode-gui host
+Icon=media-usb
+Terminal=false
+Categories=System;
+Keywords=usb;otg;host;
+StartupNotify=true
+NoDisplay=false

@@ -1,0 +1,24 @@
+#!/bin/sh
+# GUI wrapper: asks for confirmation, then switches the USB role.
+# MODE and the description are passed by the .desktop file.
+MODE="$1"
+case "$MODE" in
+host)
+	TITLE="USB como HOST (OTG)"
+	TEXT="Se desactivará el gadget USB (red ECM y consola ACM).\n\nEl rol físico lo decide el chip Type-C según lo que conectes: con un\npendrive o teclado en el puerto USB-C, la tablet actuará como host.\nPerderás la conexión por USB con el PC (us WiFi/SSH si hace falta).\n\n¿Continuar?"
+	OK="Liberar USB (HOST)"
+	;;
+gadget)
+	TITLE="USB como DISPOSITIVO"
+	TEXT="Se reactivará el gadget USB (red ECM 172.16.42.1 y consola ACM).\n\nLa tablet volverá a aparecer como dispositivo USB ante el PC.\n\n¿Continuar?"
+	OK="Cambiar a DISPOSITIVO"
+	;;
+*) exit 1 ;;
+esac
+
+zenity --question --title="$TITLE" --text="$TEXT" \
+	--ok-label="$OK" --cancel-label="Cancelar" --width=420 || exit 0
+
+sudo -n /usr/bin/xun-usb-mode "$MODE"
+zenity --info --title="$TITLE" --text="Modo USB cambiado a $MODE." \
+	--width=300 2>/dev/null || true

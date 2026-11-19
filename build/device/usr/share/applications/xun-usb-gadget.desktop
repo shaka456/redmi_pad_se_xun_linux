@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=USB como Dispositivo
+GenericName=USB Device Mode
+Comment=Reactivar el gadget USB (red ECM y consola ACM)
+Exec=/usr/bin/xun-usb-mode-gui gadget
+Icon=media-usb
+Terminal=false
+Categories=System;
+Keywords=usb;gadget;device;network;
+StartupNotify=true
+NoDisplay=false

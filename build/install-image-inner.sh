@@ -49,8 +49,9 @@ cp -a "$BASE/device/." "$ROOT/"
 sed -i '/date -s "20[0-9][0-9]-/d' "$ROOT"/etc/local.d/*.start 2>/dev/null || true
 chmod 755 "$ROOT"/etc/local.d/*.start \
 	"$ROOT"/usr/libexec/elogind/system-sleep/*.sh \
-	"$ROOT"/usr/bin/xun-switch-slot "$ROOT"/usr/libexec/xun-slot-set
-chmod 440 "$ROOT"/etc/sudoers.d/xun-slot
+	"$ROOT"/usr/bin/xun-switch-slot "$ROOT"/usr/libexec/xun-slot-set \
+	"$ROOT"/usr/bin/xun-usb-mode "$ROOT"/usr/bin/xun-usb-mode-gui
+chmod 440 "$ROOT"/etc/sudoers.d/xun-slot "$ROOT"/etc/sudoers.d/xun-usb-mode
 
 mkdir -p "$ROOT/usr/share/alsa/ucm2"
 cp -a "$BASE/ucm2/." "$ROOT/usr/share/alsa/ucm2/"
@@ -67,7 +68,8 @@ chown -R root:root "$ROOT/etc/local.d" "$ROOT/etc/dconf" \
 	"$ROOT/etc/xdg" "$ROOT/etc/greetd" "$ROOT/etc/dnsmasq-xun.conf" \
 	"$ROOT/etc/sudoers.d" \
 	"$ROOT/usr/local" "$ROOT/usr/libexec/elogind" "$ROOT/usr/libexec/xun-slot-set" \
-	"$ROOT/usr/bin/xun-switch-slot" "$ROOT/usr/share/applications" \
+	"$ROOT/usr/bin/xun-switch-slot" "$ROOT/usr/bin/xun-usb-mode" \
+	"$ROOT/usr/bin/xun-usb-mode-gui" "$ROOT/usr/share/applications" \
 	"$ROOT/usr/share/alsa/ucm2" "$ROOT/lib/firmware" \
 	"$ROOT/usr/bin/gnome-session" "$ROOT/usr/bin/gnome-shell"
 # cp -a also copied the directory attributes of build/device/etc and
