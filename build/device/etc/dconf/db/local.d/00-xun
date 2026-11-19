@@ -1,10 +1,12 @@
 # Defaults for the xun desktop session, installed as the dconf system database
 # by build/deploy-rootfs.sh (dconf update).
 #
-# A short press of the power key opens the shutdown dialog; suspend is
-# reachable from the quick settings menu and through loginctl.
+# A short press of the power key suspends (the natural tablet behaviour).
+# The shutdown dialog stays reachable from the quick settings menu.
+# A long press is handled by the PMIC as a hard reset; GNOME has no separate
+# setting for it, so it cannot be turned into a software dialog.
 [org/gnome/settings-daemon/plugins/power]
-power-button-action='interactive'
+power-button-action='suspend'
 
 # Keep the system awake while on external power: the USB gadget (ECM network
 # and ACM console) is the development link, and the host does not always

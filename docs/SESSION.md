@@ -83,20 +83,25 @@ loginctl unlock-session      # unlocks, as root
 
 ## Power key
 
-Suspend works (see "Suspend and resume"), but a short press of the power key
-opens the shutdown dialog rather than suspending. The system dconf database
-(`build/device/etc/dconf/db/local.d/00-xun`, installed by
-`deploy-rootfs.sh`) sets it to:
+A **short press suspends**. That is the natural tablet behaviour and it is set
+in the system dconf database (`build/device/etc/dconf/db/local.d/00-xun`,
+installed by `deploy-rootfs.sh`):
 
 ```ini
 [org/gnome/settings-daemon/plugins/power]
-power-button-action='interactive'
+power-button-action='suspend'
 ```
 
-A short press opens the shutdown dialog with Restart / Power Off / Cancel;
-suspend is in the system menu / quick settings and via `loginctl suspend`. A
-long press still does what the PMIC does on its own (hard reset), independent
-of the OS.
+The allowed values for this key are `nothing`, `suspend`, `hibernate` and
+`interactive`. It was `interactive` during bring-up, which made a short press
+open the shutdown dialog (Restart / Power Off / Cancel) — inconvenient on a
+touch device, so it was changed to `suspend`. The shutdown dialog remains in
+the quick settings menu and is reachable with `loginctl poweroff`.
+
+A **long press is not handled by GNOME**: the PMIC enforces a hard reset on its
+own, independent of the OS. There is no separate GNOME setting to make a long
+press show a software dialog, so that behaviour cannot be changed from the
+desktop configuration (it would require reprogramming the PMIC PON block).
 
 ## Power off through the PMIC
 
