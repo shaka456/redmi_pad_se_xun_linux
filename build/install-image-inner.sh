@@ -43,7 +43,11 @@ for b in gnome-session gnome-shell; do
 	fi
 done
 cp -a "$BASE/device/." "$ROOT/"
-chmod 755 "$ROOT"/etc/local.d/*.start "$ROOT"/usr/local/bin/time-sync \
+# xun has no RTC. An old SSH-recovery local.d used to hardcode "date -s
+# 2026-11-15 20:00:00" to work around 1969 timestamps; chronyd owns the clock
+# now, so strip any stale hardcoded date from local.d scripts.
+sed -i '/date -s "20[0-9][0-9]-/d' "$ROOT"/etc/local.d/*.start 2>/dev/null || true
+chmod 755 "$ROOT"/etc/local.d/*.start \
 	"$ROOT"/usr/libexec/elogind/system-sleep/*.sh \
 	"$ROOT"/usr/bin/xun-switch-slot "$ROOT"/usr/libexec/xun-slot-set
 chmod 440 "$ROOT"/etc/sudoers.d/xun-slot
@@ -59,7 +63,7 @@ cp -a "$BASE/firmware/." "$ROOT/lib/firmware/"
 # Only the copied files are touched here: a recursive chown of /usr/libexec
 # would clear the setuid bit on dbus-daemon-launch-helper.
 chown -R root:root "$ROOT/etc/local.d" "$ROOT/etc/dconf" \
-	"$ROOT/etc/gdm" "$ROOT/etc/NetworkManager" "$ROOT/etc/bluetooth" \
+	"$ROOT/etc/gdm" "$ROOT/etc/NetworkManager" "$ROOT/etc/bluetooth" "$ROOT/etc/chrony" \
 	"$ROOT/etc/xdg" "$ROOT/etc/greetd" "$ROOT/etc/dnsmasq-xun.conf" \
 	"$ROOT/etc/sudoers.d" \
 	"$ROOT/usr/local" "$ROOT/usr/libexec/elogind" "$ROOT/usr/libexec/xun-slot-set" \

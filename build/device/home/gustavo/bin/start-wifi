@@ -48,8 +48,7 @@ if [ -d /sys/bus/platform/drivers/qcom-venus ] &&
     echo 5a00000.video-codec | sudo tee /sys/bus/platform/drivers/qcom-venus/bind >/dev/null 2>&1
 fi
 
-# 7. Hora: el RTC está muerto; sincronizar ahora que hay red
-sudo /usr/local/bin/time-sync >/dev/null 2>&1
+# 7. Hora: chronyd corre como servicio y sincroniza desde el arranque
 
 echo "== Resultado =="
 nmcli -t -f DEVICE,STATE device status | grep wlan0

@@ -34,7 +34,6 @@
         echo 5a00000.video-codec | sudo tee /sys/bus/platform/drivers/qcom-venus/bind >/dev/null 2>&1
     fi
 
-    # --- Hora: el RTC está muerto; sincronizar cuando ya hay red --------
-    sudo /usr/local/bin/time-sync >/dev/null 2>&1
+    # --- Hora: chronyd corre como servicio y sincroniza desde el arranque -
 ) >/dev/null 2>&1 &
 exit 0
