@@ -97,3 +97,7 @@ linux-firmware-qcom
 # Media codecs for Showtime and Firefox
 gst-libav
 gst-plugins-ugly
+# Metadata indexer used by GNOME Music (tracker3 is now tinysparql/localsearch).
+# Its audio extractor needs the Landlock LSM in the kernel (CONFIG_SECURITY_LANDLOCK).
+tinysparql
+localsearch
