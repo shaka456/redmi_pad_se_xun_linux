@@ -33,5 +33,6 @@ build/*
 !build/kernel-panel/
 !build/kernel-touch/
 !build/patches/
+!build/initramfs-wifi/
 !build/topology/
 !build/ucm2/

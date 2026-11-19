@@ -1,0 +1,15 @@
+--- a/initramfs/init
++++ b/initramfs/init
+@@ -260,6 +260,13 @@
+ 	done
+ 	if [ -n "$init" ]; then
++		log "bringing wlan0 up from initramfs"
++		if [ -x /wifi-init.sh ]; then
++			/wifi-init.sh
++		fi
++		# wlan0 is up; stop the initramfs helpers so the rootfs can own them.
++		pkill -x rmtfs 2>/dev/null
++		pkill -x tqftpserv 2>/dev/null
+ 		log "root filesystem on $root, starting $init in 10 s (run 'stay' on USB serial to stop)"
+ 		sleep 10
+ 		if [ ! -e /tmp/stay ]; then

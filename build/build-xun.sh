@@ -311,6 +311,12 @@ if ! grep -q droidspaces-root "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; 
 		exit 1
 	}
 fi
+if ! grep -q wifi-init.sh "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
+	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-wifi.patch" || {
+		echo "ERROR: failed to apply initramfs-xun-wifi.patch" >&2
+		exit 1
+	}
+fi
 BUSYBOX=$ROOT/tools/bin/busybox.static
 cat >"$WORK/initramfs.list" <<EOF
 dir /bin 755 0 0
@@ -357,6 +363,42 @@ EOF4
 		[ -f "$ATHROOT/$f" ] || continue
 		echo "file /lib/firmware/ath10k/WCN3990/hw1.0/xiaomi-xun/$f $ATHROOT/$f 644 0 0" >>"$WORK/initramfs.list"
 		echo "file /lib/firmware/ath10k/WCN3990/hw1.0/$f $ATHROOT/$f 644 0 0" >>"$WORK/initramfs.list"
+	done
+fi
+
+# xun: bring wlan0 up from the initramfs.  ath10k (WCN3990) needs the modem
+# DSP, which loads wlanmdsp.mbn through rmtfs/tqftpserv.  Stage the modem
+# firmware and the two musl daemons in the initramfs so /init can start them
+# before switch_root; any distro can then claim the already-created wlan0.
+WIFIBIN=$ROOT/initramfs-wifi
+if [ -x "$WIFIBIN/rmtfs" ] && [ -x "$WIFIBIN/tqftpserv" ]; then
+	cat >>"$WORK/initramfs.list" <<EOF_WIFI
+dir /lib 755 0 0
+dir /usr 755 0 0
+dir /usr/bin 755 0 0
+dir /usr/lib 755 0 0
+dir /var 755 0 0
+dir /var/lib 755 0 0
+dir /var/lib/tqftpserv 755 0 0
+dir /var/lib/tqftpserv/readwrite 755 0 0
+file /lib/ld-musl-aarch64.so.1 $WIFIBIN/ld-musl-aarch64.so.1 755 0 0
+file /lib/libc.musl-aarch64.so.1 $WIFIBIN/libc.musl-aarch64.so.1 755 0 0
+file /usr/lib/libqrtr.so.1 $WIFIBIN/libqrtr.so.1 755 0 0
+file /usr/lib/liblzma.so.5 $WIFIBIN/liblzma.so.5 755 0 0
+file /usr/lib/libzstd.so.1 $WIFIBIN/libzstd.so.1 755 0 0
+file /usr/bin/rmtfs $WIFIBIN/rmtfs 755 0 0
+file /usr/bin/tqftpserv $WIFIBIN/tqftpserv 755 0 0
+file /wifi-init.sh $WIFIBIN/wifi-init.sh 755 0 0
+EOF_WIFI
+	for f in "$FWROOT"/modem.mdt "$FWROOT"/modem.b* "$FWROOT"/wlanmdsp.mbn "$FWROOT"/bdwlan.*; do
+		[ -f "$f" ] || continue
+		echo "file /lib/firmware/qcom/sm6225/xiaomi/xun/${f##*/} $f 644 0 0" >>"$WORK/initramfs.list"
+	done
+	# The FT8203 touch firmware is also built into the kernel (CONFIG_EXTRA_FIRMWARE),
+	# but stage it here too so request_firmware resolves it from the initramfs.
+	for f in "$ROOT/firmware"/focaltech_ts_fw_*_ft8203.bin; do
+		[ -f "$f" ] || continue
+		echo "file /lib/firmware/${f##*/} $f 644 0 0" >>"$WORK/initramfs.list"
 	done
 fi
 
