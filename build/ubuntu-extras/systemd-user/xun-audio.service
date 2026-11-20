@@ -1,0 +1,12 @@
+[Unit]
+Description=xun audio: activate WCD937x speaker path before PipeWire
+Before=pipewire.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sleep 2
+ExecStart=/usr/local/sbin/xun-audio-setup
+
+[Install]
+WantedBy=default.target

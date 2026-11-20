@@ -1,0 +1,122 @@
+--- a/initramfs/init
++++ b/initramfs/init
+@@ -198,12 +198,57 @@
+ 	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
+ }
+ find_root() {
++	# xun: prefer the real Linux root partition (p92, label droidspaces-root)
++	# on the eMMC. Enumeration may be mmcblk0 or mmcblk1 depending on boot,
++	# so probe every mmcblk*p92. This is now the primary Ubuntu rootfs.
++	for p in /dev/mmcblk*p92; do
++		[ -b "$p" ] || continue
++		[ "$(ext4_label "$p")" = droidspaces-root ] || continue
++		root=$p
++		log "root filesystem on real partition $p"
++		return 0
++	done
++	# Fallback: rootfs.img on the SD card's FAT partition (old Ubuntu test).
++	# The card is exFAT, so try both exfat and vfat before giving up.
++	mkdir -p /sd
++	for p in /dev/mmcblk*p1 /dev/mmcblk0; do
++		[ -b "$p" ] || continue
++		for fs in exfat vfat; do
++			mount -t "$fs" -o rw,noatime "$p" /sd 2>/dev/null || continue
++			for img in /sd/rootfs.img /sd/tapas/rootfs.img; do
++				[ -f "$img" ] || continue
++				root=$(losetup -f) || continue
++				losetup "$root" "$img" || { root=; continue; }
++				if [ "$(ext4_label "$root")" = droidspaces-root ] ||
++				   [ "$(ext4_label "$root")" = tapas_root ]; then
++					sd=$p
++					log "root filesystem image on $p: $img"
++					return 0
++				fi
++				losetup -d "$root" 2>/dev/null
++				root=
++			done
++			umount /sd 2>/dev/null
++		done
++	done
++	# xun: the rootfs now lives directly on the SD card's third partition,
++	# written there with dd from rootfs.img. Its ext4 label is
++	# "droidspaces-root". Enumeration swaps mmcblk0/mmcblk1 between boots,
++	# so probe every mmcblk*p3 instead of hardcoding a device number.
++	for p in /dev/mmcblk*p3; do
++		[ -b "$p" ] || continue
++		[ "$(ext4_label "$p")" = droidspaces-root ] || continue
++		root=$p
++		return 0
++	done
++	# Older images used a partition labelled tapas_root.
+ 	for b in /sys/class/block/*; do
+ 		[ -b "/dev/${b##*/}" ] && [ "$(ext4_label "/dev/${b##*/}")" = tapas_root ] &&
+ 			root=/dev/${b##*/} && return 0
+ 	done
+ 	return 1
+ }
++
+ root=
+ find_root
+ 
+@@ -246,27 +291,53 @@
+ 	sleep 1
+ 	mdev -s
+ 	mkdir -p /sd
+-	for p in /dev/mmcblk0p1 /dev/mmcblk0; do
++	for p in /dev/mmcblk*p1 /dev/mmcblk0; do
+ 		[ -b "$p" ] || continue
+ 		mount -t vfat -o rw,noatime "$p" /sd 2>/dev/null || continue
+-		if [ -f /sd/tapas/rootfs.img ] &&
+-			root=$(losetup -f) && losetup "$root" /sd/tapas/rootfs.img &&
+-			[ "$(ext4_label "$root")" = tapas_root ]; then
+-			sd=$p
+-			log "root filesystem image on $p: tapas/rootfs.img"
+-			break
+-		fi
++		for img in /sd/tapas/rootfs.img /sd/rootfs.img; do
++			[ -f "$img" ] || continue
++			root=$(losetup -f) || continue
++			losetup "$root" "$img" || { root=; continue; }
++			if [ "$(ext4_label "$root")" = tapas_root ] ||
++			   [ "$(ext4_label "$root")" = droidspaces-root ]; then
++				sd=$p
++				log "root filesystem image on $p: $img"
++				break 2
++			fi
++			losetup -d "$root" 2>/dev/null
++			root=
++		done
+ 		[ -n "$root" ] && losetup -d "$root" 2>/dev/null
+ 		root=
+ 		umount /sd
+ 	done
+ fi
+ if [ -n "$root" ] && mount -t ext4 -o rw,noatime "$root" /newroot; then
++	# Re-mount the SD so the debug file lands there and survives the panic.
++	mkdir -p /sd
++	[ -n "$sd" ] && mount -t exfat -o rw,noatime "$sd" /sd 2>/dev/null
++	DBG=/sd/xun-debug.txt
++	dbg() { log "DEBUG $*"; echo "DEBUG $*" >>"$DBG" 2>/dev/null; }
++	rm -f "$DBG" 2>/dev/null
++	dbg "root=$root label=$(ext4_label "$root") sd=$sd"
++	dbg "/sbin/init: $(ls -l /newroot/sbin/init 2>&1)"
++	dbg "systemd: $(ls -l /newroot/lib/systemd/systemd 2>&1)"
++	dbg "loader: $(ls -l /newroot/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 2>&1)"
++	dbg "os-release: $(cat /newroot/etc/os-release 2>/dev/null | head -1)"
+ 	init=
+ 	for i in /sbin/init /usr/lib/systemd/systemd; do
+ 		[ -x "/newroot$i" ] || [ -L "/newroot$i" ] && init=$i && break
+ 	done
++	dbg "selected init='$init'"
++	sync 2>/dev/null
+ 	if [ -n "$init" ]; then
++		log "bringing wlan0 up from initramfs"
++		if [ -x /wifi-init.sh ]; then
++			/wifi-init.sh
++		fi
++		# wlan0 is up; stop the initramfs helpers so the rootfs can own them.
++		pkill -x rmtfs 2>/dev/null
++		pkill -x tqftpserv 2>/dev/null
+ 		log "root filesystem on $root, starting $init in 10 s (run 'stay' on USB serial to stop)"
+ 		sleep 10
+ 		if [ ! -e /tmp/stay ]; then

@@ -1,0 +1,21 @@
+#!/bin/sh
+# xun (SM6225 / WCD937x) speaker path for the Ubuntu/systemd rootfs.
+#
+# The bring-up repo ships an ALSA UCM2 profile (build/ucm2/.../xun/HiFi.conf)
+# that works on Alpine, but Ubuntu 26.10's ALSA cannot import it ("cdev is not
+# defined" / "${CardId}" parse errors). Rather than fight the UCM parser, set
+# the essential mixer switches directly with amixer. This is the same path the
+# UCM sequence would enable on Alpine:
+#
+#   MultiMedia1 Playback -> RX_CODEC_DMA_RX_0 -> RX macro -> AUX_RDAC -> CLSH PA
+#
+# Without this, hw:0,0 opens with EINVAL, PipeWire falls back to "Dummy Output"
+# and there is no sound. xun-audio.service runs this before pipewire.service.
+amixer -c 0 sset 'RX_CODEC_DMA_RX_0 Audio Mixer MultiMedia1' on >/dev/null 2>&1
+amixer -c 0 sset 'AUX_RDAC' on >/dev/null 2>&1
+amixer -c 0 sset 'CLSH PA' on >/dev/null 2>&1
+amixer -c 0 sset 'RX_MACRO RX0 MUX' AIF1_PB >/dev/null 2>&1
+amixer -c 0 sset 'RX_MACRO RX1 MUX' AIF1_PB >/dev/null 2>&1
+amixer -c 0 sset 'RX INT2_1 MIX1 INP0' RX0 >/dev/null 2>&1
+amixer -c 0 sset 'RX INT2_1 MIX1 INP1' RX1 >/dev/null 2>&1
+exit 0

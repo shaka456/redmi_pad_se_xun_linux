@@ -317,6 +317,12 @@ if ! grep -q wifi-init.sh "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
 		exit 1
 	}
 fi
+if ! grep -q '/sd/rootfs.img' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
+	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-ubuntu-img.patch" || {
+		echo "ERROR: failed to apply initramfs-xun-ubuntu-img.patch" >&2
+		exit 1
+	}
+fi
 BUSYBOX=$ROOT/tools/bin/busybox.static
 cat >"$WORK/initramfs.list" <<EOF
 dir /bin 755 0 0

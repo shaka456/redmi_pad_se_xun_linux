@@ -34,5 +34,6 @@ build/*
 !build/kernel-touch/
 !build/patches/
 !build/initramfs-wifi/
+!build/ubuntu-extras/
 !build/topology/
 !build/ucm2/

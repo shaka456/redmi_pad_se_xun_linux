@@ -61,6 +61,7 @@ ADSP sensor core and the cameras are the main pieces still missing.
 | [`docs/TIME.md`](docs/TIME.md) | Clock sync with chrony (no RTC) and the old hardcoded-date trap |
 | [`docs/USB-MODES.md`](docs/USB-MODES.md) | Switching the USB-C port between gadget (ECM/ACM) and host (OTG) |
 | [`docs/MEDIA.md`](docs/MEDIA.md) | Music indexing (TinySPARQL + Landlock) and Venus hardware decode status |
+| [`docs/UBUNTU.md`](docs/UBUNTU.md) | Ubuntu 26.10 on p92: initramfs selection, rsync migration, audio under systemd |
 | [`docs/DOWNLOADS.md`](docs/DOWNLOADS.md) | Every downloaded artifact with its URL and revision, where it lands, and how to rebuild it |
 | [`docs/PLAN.md`](docs/PLAN.md) | Phased port plan, boot strategy, acceptance criteria, risks, estimate |
 | [`docs/BRINGUP.md`](docs/BRINGUP.md) | Unlocked-bootloader bring-up runbook: data collection, first v4 boot, minimal DTS, debug checklist |
