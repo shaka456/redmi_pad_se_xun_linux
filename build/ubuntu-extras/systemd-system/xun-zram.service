@@ -1,0 +1,11 @@
+[Unit]
+Description=xun: compressed swap in RAM (zram)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/xun-zram-setup
+
+[Install]
+WantedBy=multi-user.target

@@ -91,6 +91,69 @@ Notes:
   `/lib/firmware/ath10k/WCN3990/hw1.0/`; our uncompressed xun files live in
   `hw1.0/xiaomi-xun/` and are copied over at boot by the initramfs.
 
+## Snap / snapd on xun
+
+snapd used to be masked because its self-refresh got stuck in a restart loop.
+The root cause was in **our kernel**, not in snapd: `CONFIG_SQUASHFS` had only
+ZLIB enabled, while snaps are squashfs images compressed with **xz**, **lzo**
+(the Ubuntu 26.10 seed uses lzo + xz), zstd or lz4. Mounting a snap failed with
+`wrong fs type, bad option, bad superblock on /dev/loopN`, snapd declared the
+system unsupported and the self-refresh looped (~1.5 GB peak RSS).
+
+`build/config/xun.config` now enables:
+
+```
+CONFIG_SQUASHFS_XZ=y
+CONFIG_SQUASHFS_ZSTD=y
+CONFIG_SQUASHFS_LZO=y
+CONFIG_SQUASHFS_LZ4=y
+CONFIG_SQUASHFS_XATTR=y
+CONFIG_SECURITY_APPARMOR=y
+CONFIG_LSM="landlock,lockdown,yama,loadpin,safesetid,ipe,apparmor,bpf"
+```
+
+AppArmor is required for confinement; `CONFIG_LSM` must list it explicitly.
+After reflashing `boot_b`, the units had to be unmasked again:
+
+```sh
+systemctl unmask snapd.service snapd.socket snapd.apparmor.service \
+  snapd.seeded.service snapd.snap-repair.service snapd.snap-repair.timer \
+  snapd.mounts.target snapd.mounts-pre.target snapd.system-shutdown.service
+systemctl enable --now snapd.socket snapd.service snapd.apparmor.service
+```
+
+The rootfs came from a squashfs, which had stripped the file capabilities of
+`snap-confine` — snaps then failed with `cap_dac_override not found`. Restore
+them the same way the snapd postinst does:
+
+```sh
+setcap -q - /usr/lib/snapd/snap-confine < /usr/lib/snapd/snap-confine.caps
+```
+
+After that, the seeded snaps install on first boot (`snap wait system
+seed.loaded` confirms it) and **Ubuntu Software is the `snap-store` snap** —
+no need for the deb `gnome-software`. The ratings provider may log gRPC errors
+connecting to `ratings.ubuntu.com:43312`; that is cosmetic.
+
+## /tmp and zram
+
+`/tmp` is a **tmpfs** (RAM), mounted by systemd's `tmp.mount`. The drop-in
+`build/ubuntu-extras/tmp-mount.d/10-xun.conf` makes it explicit:
+`mode=1777,strictatime,nosuid,nodev,size=50%,nr_inodes=1048576`. With 7.4 GiB
+RAM that yields a ~3.7 GiB `/tmp`.
+
+There is no flash swap. zram is provided by a best-effort oneshot service,
+mirroring the Alpine `15-zram.start` script:
+
+| File (this repo) | Installed as |
+| --- | --- |
+| `build/ubuntu-extras/xun-zram-setup` | `/usr/local/sbin/xun-zram-setup` (root:root 0755) |
+| `build/ubuntu-extras/systemd-system/xun-zram.service` | `/etc/systemd/system/xun-zram.service` (enabled) |
+
+It creates a 2 GiB `lzo-rle` zram device (the only algorithms this kernel
+offers), enables it as priority-100 swap and sets `vm.swappiness=120`. A
+failure never blocks boot. Verify with `cat /proc/swaps` and `zramctl`.
+
 ## Unattended upgrades
 
 `unattended-upgrades` installs generic `linux-image/headers/modules 7.3.0-*`
@@ -108,3 +171,5 @@ future installs blocked via `/etc/apt/apt.conf.d/` `Package-Blacklist`.
 | `docs/TIME.md` | chrony clock sync |
 | `docs/SPEAKERS-LIMITATION.md` | Why only 1 of 4 speakers works |
 | `docs/UBUNTU.md` | This document |
+| `build/ubuntu-extras/` | Ubuntu-only extras: audio unit, snap fixes, zram, tmp drop-in |
+| `build/config/xun.config` | Kernel config (squashfs compressors, AppArmor, Landlock, drivers) |

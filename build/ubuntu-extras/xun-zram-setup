@@ -1,0 +1,11 @@
+#!/bin/sh
+# xun: compressed swap in RAM (zram). Best-effort and non-fatal: a failure
+# here must never keep the tablet from booting. The kernel has zram built in.
+grep -q '/dev/zram' /proc/swaps 2>/dev/null && exit 0
+command -v zramctl >/dev/null 2>&1 || exit 0
+
+dev=$(zramctl --find --size 2G --algorithm lzo-rle 2>/dev/null) || exit 0
+mkswap "$dev" >/dev/null 2>&1 || exit 0
+swapon -p 100 "$dev" >/dev/null 2>&1 || exit 0
+sysctl -w vm.swappiness=120 >/dev/null 2>&1 || true
+exit 0
