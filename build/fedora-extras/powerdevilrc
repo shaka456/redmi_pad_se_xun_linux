@@ -1,0 +1,18 @@
+# xun: short power press suspends (tablet behaviour). PowerDevil 6.8 enum:
+# PowerButtonAction::Sleep = 1, SleepMode::SuspendToRam = 1.
+# Keep actions nonzero so PowerDevil loads the action at all.
+
+[AC][SuspendAndShutdown]
+PowerButtonAction=1
+SleepMode=1
+AutoSuspendIdleTimeoutSec=0
+
+[Battery][SuspendAndShutdown]
+PowerButtonAction=1
+SleepMode=1
+AutoSuspendIdleTimeoutSec=0
+
+[LowBattery][SuspendAndShutdown]
+PowerButtonAction=1
+SleepMode=1
+AutoSuspendIdleTimeoutSec=0
