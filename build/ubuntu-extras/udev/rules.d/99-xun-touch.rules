@@ -1,0 +1,12 @@
+# FT8203 X calibration on the xun panel.
+#
+# Measured with evtest on this unit: a touch at the physical LEFT edge
+# reports X ~= 30 and at the RIGHT edge ~= 1199, i.e. the sensor does not
+# cover 0..1199 but 30..1199. A pure scale (a*x) cannot align both ends:
+# shrinking X fixed the right edge but pushed the left edge right by ~1 cm.
+# Use an affine matrix that maps the real sensor range onto the panel:
+#   x' = 1.0257 * x - 0.0257   (normalized: 30/1199 -> 0, 1199/1199 -> 1)
+#   y' = y
+# Verified by drawing with a finger in Pinta: the stroke lands exactly
+# under the touch point on both edges.
+ACTION=="add|change", KERNEL=="event*", ATTRS{name}=="Focaltech FT8203 Touchscreen", ENV{LIBINPUT_CALIBRATION_MATRIX}="1.0257 0 -0.0257 0 1 0"

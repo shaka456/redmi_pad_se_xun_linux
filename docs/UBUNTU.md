@@ -209,6 +209,7 @@ future installs blocked via `/etc/apt/apt.conf.d/` `Package-Blacklist`.
 | `build/ubuntu-extras/install-audio.sh` | Install full UCM2 tree + AudioReach topology (the real audio fix) |
 | `build/ubuntu-extras/install-dconf.sh` | Install GNOME dconf defaults (power key → suspend) |
 | `build/ubuntu-extras/install-xdg-dirs.sh` | Create Gustavo's library folders in Spanish (Descargas, Documentos, Imágenes, Música, Vídeos, …) |
+| `build/ubuntu-extras/install-touch.sh` | Install the FT8203 libinput X-axis calibration (`99-xun-touch.rules`) |
 | `build/config/xun.config` | Kernel config (squashfs compressors, AppArmor, Landlock, drivers) |
 
 ## Power key in GNOME
@@ -236,3 +237,19 @@ Gustavo's XDG user directories are in Spanish, created by
 `~/.config/user-dirs.dirs`: `Escritorio`, `Descargas`, `Documentos`, `Imágenes`,
 `Música`, `Vídeos`, `Plantillas`, `Público`, `Proyectos` (plus `Capturas de
 pantalla`). Verify with `xdg-user-dir DOWNLOAD` → `/home/gustavo/Descargas`.
+
+## Touchscreen calibration
+
+The FT8203 touch X axis does not cover 0..1199 but 30..1199 on this panel, so
+libinput needs an affine calibration matrix. Without it taps land ~30 px to the
+right of the finger. The same rule is used on the Alpine rootfs and is installed
+on Ubuntu by `build/ubuntu-extras/install-touch.sh`:
+
+```
+/etc/udev/rules.d/99-xun-touch.rules:
+ACTION=="add|change", KERNEL=="event*", ATTRS{name}=="Focaltech FT8203 Touchscreen", \
+  ENV{LIBINPUT_CALIBRATION_MATRIX}="1.0257 0 -0.0257 0 1 0"
+```
+
+Verify under GNOME with `libinput debug-events` (or draw with a finger in Pinta):
+the stroke must land exactly under the touch point.
