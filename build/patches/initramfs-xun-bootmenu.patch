@@ -19,7 +19,7 @@
 +boot_menu() {
 +	log "boot menu: enumerating rootfs candidates"
 +	: >"$MENU_ENTRIES"
-+	local dev lbl rootfs pretty sub d e init
++	local dev lbl rootfs pretty sub d e f init
 +	for dev in /dev/mmcblk*p*; do
 +		[ -b "$dev" ] || continue
 +		lbl=$(ext4_label "$dev" 2>/dev/null) || continue
@@ -58,6 +58,20 @@
 +					[ -n "$p3" ] || p3="$pretty"
 +					add_menu_entry "$dev" "$sub2" "$init" "$p3 ($lbl:$sub2)"
 +				fi
++			for f in "$e"/*; do
++				[ -d "$f" ] || continue
++				# only real rootfs (with os-release) at depth 3, e.g. Linux/Fedora/rootfs
++				[ -f "$f/etc/os-release" ] || continue
++				sub3=/${f#$rootfs}
++				init=
++				[ -e "$f/sbin/init" ] && init="$sub3/sbin/init"
++				[ -z "$init" ] && [ -e "$f/lib/systemd/systemd" ] && init="$sub3/lib/systemd/systemd"
++				if [ -n "$init" ]; then
++					p4=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$f/etc/os-release" 2>/dev/null)
++					[ -n "$p4" ] || p4="$pretty"
++					add_menu_entry "$dev" "$sub3" "$init" "$p4 ($lbl:$sub3)"
++				fi
++			done
 +			done
 +		done
 +		umount /tmp/xun-probe 2>/dev/null

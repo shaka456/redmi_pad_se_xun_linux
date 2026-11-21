@@ -37,3 +37,4 @@ build/*
 !build/ubuntu-extras/
 !build/topology/
 !build/ucm2/
+!build/fedora-extras/
