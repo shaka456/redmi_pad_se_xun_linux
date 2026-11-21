@@ -329,6 +329,12 @@ if ! grep -q 'ROOTSUBDIR=/Ubuntu/rootfs' "$ROOT/tapas-bringup/initramfs/init" 2>
 		exit 1
 	}
 fi
+if ! grep -q 'boot menu: enumerating' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
+	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-bootmenu.patch" || {
+		echo "ERROR: failed to apply initramfs-xun-bootmenu.patch" >&2
+		exit 1
+	}
+fi
 BUSYBOX=$ROOT/tools/bin/busybox.static
 cat >"$WORK/initramfs.list" <<EOF
 dir /bin 755 0 0
@@ -406,6 +412,10 @@ EOF_WIFI
 		[ -f "$f" ] || continue
 		echo "file /lib/firmware/qcom/sm6225/xiaomi/xun/${f##*/} $f 644 0 0" >>"$WORK/initramfs.list"
 	done
+	# xun boot menu key reader (Volume Up/Down + Power)
+	if [ -x "$ROOT/initramfs-keymenu/xun-keymenu" ]; then
+		echo "file /usr/bin/xun-keymenu $ROOT/initramfs-keymenu/xun-keymenu 755 0 0" >>"$WORK/initramfs.list"
+	fi
 	# The FT8203 touch firmware is also built into the kernel (CONFIG_EXTRA_FIRMWARE),
 	# but stage it here too so request_firmware resolves it from the initramfs.
 	for f in "$ROOT/firmware"/focaltech_ts_fw_*_ft8203.bin; do

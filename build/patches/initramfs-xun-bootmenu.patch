@@ -1,0 +1,144 @@
+--- a/initramfs/init
++++ b/initramfs/init
+@@ -197,6 +197,113 @@
+ 		return 1
+ 	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
+ }
++
++# ---- xun boot menu: enumerate rootfs on all ext4 partitions and subdirs ----
++MENU_TTY=/dev/tty0
++[ -w "$MENU_TTY" ] || MENU_TTY=/dev/console
++MENU_ENTRIES=/tmp/xun-menu.entries
++MENU_INIT=
++MENU_SELECTED=
++
++add_menu_entry() { # dev sub init desc
++	echo "$1	$2	$3	$4" >>"$MENU_ENTRIES"
++}
++
++boot_menu() {
++	log "boot menu: enumerating rootfs candidates"
++	: >"$MENU_ENTRIES"
++	local dev lbl rootfs pretty sub d e init
++	for dev in /dev/mmcblk*p*; do
++		[ -b "$dev" ] || continue
++		lbl=$(ext4_label "$dev" 2>/dev/null) || continue
++		mkdir -p /tmp/xun-probe
++		mount -t ext4 -o ro "$dev" /tmp/xun-probe 2>/dev/null || continue
++		rootfs=/tmp/xun-probe
++		pretty=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$rootfs/etc/os-release" 2>/dev/null)
++		[ -n "$pretty" ] || pretty="$lbl"
++		init=
++		[ -e "$rootfs/sbin/init" ] && init=/sbin/init
++		[ -z "$init" ] && [ -e "$rootfs/lib/systemd/systemd" ] && init=/lib/systemd/systemd
++		if [ -n "$init" ]; then
++			add_menu_entry "$dev" "" "$init" "$pretty ($lbl raiz)"
++		fi
++		for d in "$rootfs"/*; do
++			[ -d "$d" ] || continue
++			case "$d" in */lost+found|*/proc|*/sys|*/dev|*/snap) continue;; esac
++			sub=/${d#$rootfs}
++			init=
++			[ -e "$d/sbin/init" ] && init="$sub/sbin/init"
++			[ -z "$init" ] && [ -e "$d/lib/systemd/systemd" ] && init="$sub/lib/systemd/systemd"
++			if [ -n "$init" ]; then
++				p2=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$d/etc/os-release" 2>/dev/null)
++				[ -n "$p2" ] || p2="$pretty"
++				add_menu_entry "$dev" "$sub" "$init" "$p2 ($lbl:$sub)"
++			fi
++			for e in "$d"/*; do
++				[ -d "$e" ] || continue
++				case "$e" in */lost+found|*/proc|*/sys|*/dev|*/snap) continue;; esac
++				sub2=/${e#$rootfs}
++				init=
++				[ -e "$e/sbin/init" ] && init="$sub2/sbin/init"
++				[ -z "$init" ] && [ -e "$e/lib/systemd/systemd" ] && init="$sub2/lib/systemd/systemd"
++				if [ -n "$init" ]; then
++					p3=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$e/etc/os-release" 2>/dev/null)
++					[ -n "$p3" ] || p3="$pretty"
++					add_menu_entry "$dev" "$sub2" "$init" "$p3 ($lbl:$sub2)"
++				fi
++			done
++		done
++		umount /tmp/xun-probe 2>/dev/null
++	done
++	local N=$(wc -l <"$MENU_ENTRIES")
++	if [ "$N" -eq 0 ]; then
++		log "boot menu: sin candidatos, usando find_root"
++		return 1
++	fi
++	local idx=0 last=0 n ev chosen=0 i=0 line
++	draw_menu() {
++		printf '\033[2J\033[H' >"$MENU_TTY"
++		echo "=== xun boot menu ===" >"$MENU_TTY"
++		local k=0 l
++		while [ $k -lt $N ]; do
++			l=$(sed -n "$((k+1))p" "$MENU_ENTRIES" | cut -f4)
++			if [ $k -eq $idx ]; then echo " > $l" >"$MENU_TTY"; else echo "   $l" >"$MENU_TTY"; fi
++			k=$((k+1))
++		done
++		echo "" >"$MENU_TTY"
++		echo "Volumen: mover   Encendido: seleccionar (20s)" >"$MENU_TTY"
++	}
++	draw_menu
++	: >/tmp/xun-keymenu.out
++	if [ -x /usr/bin/xun-keymenu ]; then
++		/usr/bin/xun-keymenu >>/tmp/xun-keymenu.out 2>/dev/kmsg &
++		local KP=$!
++		while [ $i -lt 20 ] && kill -0 $KP 2>/dev/null; do
++			n=$(wc -l </tmp/xun-keymenu.out)
++			while [ $last -lt $n ]; do
++				last=$((last+1))
++				ev=$(sed -n "${last}p" /tmp/xun-keymenu.out | tr -d '\r')
++				case "$ev" in
++					UP) idx=$((idx+1)); [ $idx -ge $N ] && idx=0; draw_menu;;
++					DOWN) idx=$((idx-1)); [ $idx -lt 0 ] && idx=$((N-1)); draw_menu;;
++					SELECT) chosen=1; break 2;;
++					*) log "menu: evento ignorado: <$ev>";;
++				esac
++			done
++			sleep 1
++			i=$((i+1))
++		done
++		kill $KP 2>/dev/null
++	fi
++	line=$(sed -n "$((idx+1))p" "$MENU_ENTRIES")
++	root=$(echo "$line" | cut -f1)
++	ROOTSUBDIR=$(echo "$line" | cut -f2)
++	MENU_INIT=$(echo "$line" | cut -f3)
++	MENU_SELECTED=1
++	log "boot menu: elegido '$line'"
++	return 0
++}
++
+ find_root() {
+ 	# xun: Ubuntu rootfs lives in /Ubuntu/rootfs on the ext4 partition
+ 	# labelled Linux (p91). Enumeration swaps mmcblk0/mmcblk1, so probe all.
+@@ -273,7 +380,9 @@
+ }
+ 
+ root=
+-find_root
++if ! boot_menu; then
++	find_root
++fi
+ 
+ # The SD card is set up as UHS-I SDR50 (&sdhc_2 in the DTS). If the root
+ # filesystem does not show up on it, drop the UHS modes through the mmc
+@@ -365,9 +474,13 @@
+ 	dbg "loader: $(ls -l /newroot/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 2>&1)"
+ 	dbg "os-release: $(cat /newroot/etc/os-release 2>/dev/null | head -1)"
+ 	init=
+-	for i in /sbin/init /usr/lib/systemd/systemd; do
+-		[ -x "/newroot$i" ] || [ -L "/newroot$i" ] && init=$i && break
+-	done
++	if [ -n "$MENU_INIT" ]; then
++		init=$MENU_INIT
++	else
++		for i in /sbin/init /usr/lib/systemd/systemd; do
++			[ -x "/newroot$i" ] || [ -L "/newroot$i" ] && init=$i && break
++		done
++	fi
+ 	dbg "selected init='$init'"
+ 	sync 2>/dev/null
+ 	if [ -n "$init" ]; then
