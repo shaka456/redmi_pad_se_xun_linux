@@ -1,6 +1,6 @@
 --- a/initramfs/init
 +++ b/initramfs/init
-@@ -197,6 +197,113 @@
+@@ -197,6 +197,119 @@
  		return 1
  	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
  }
@@ -106,6 +106,12 @@
 +	root=$(echo "$line" | cut -f1)
 +	ROOTSUBDIR=$(echo "$line" | cut -f2)
 +	MENU_INIT=$(echo "$line" | cut -f3)
++	# The subdir is already bind-mounted at /newroot, so strip it from the
++	# init path: /Ubuntu/rootfs/sbin/init -> /sbin/init
++	if [ -n "$ROOTSUBDIR" ]; then
++		MENU_INIT=${MENU_INIT#$ROOTSUBDIR}
++		[ -n "$MENU_INIT" ] || MENU_INIT=/sbin/init
++	fi
 +	MENU_SELECTED=1
 +	log "boot menu: elegido '$line'"
 +	return 0
@@ -114,7 +120,7 @@
  find_root() {
  	# xun: Ubuntu rootfs lives in /Ubuntu/rootfs on the ext4 partition
  	# labelled Linux (p91). Enumeration swaps mmcblk0/mmcblk1, so probe all.
-@@ -273,7 +380,9 @@
+@@ -273,7 +386,9 @@
  }
  
  root=
@@ -125,7 +131,7 @@
  
  # The SD card is set up as UHS-I SDR50 (&sdhc_2 in the DTS). If the root
  # filesystem does not show up on it, drop the UHS modes through the mmc
-@@ -365,9 +474,13 @@
+@@ -365,9 +480,13 @@
  	dbg "loader: $(ls -l /newroot/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 2>&1)"
  	dbg "os-release: $(cat /newroot/etc/os-release 2>/dev/null | head -1)"
  	init=
