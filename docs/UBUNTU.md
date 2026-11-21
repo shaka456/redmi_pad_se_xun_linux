@@ -208,6 +208,7 @@ future installs blocked via `/etc/apt/apt.conf.d/` `Package-Blacklist`.
 | `build/ubuntu-extras/` | Ubuntu-only extras: audio, zram, tmp drop-in, dconf |
 | `build/ubuntu-extras/install-audio.sh` | Install full UCM2 tree + AudioReach topology (the real audio fix) |
 | `build/ubuntu-extras/install-dconf.sh` | Install GNOME dconf defaults (power key → suspend) |
+| `build/ubuntu-extras/install-xdg-dirs.sh` | Create Gustavo's library folders in Spanish (Descargas, Documentos, Imágenes, Música, Vídeos, …) |
 | `build/config/xun.config` | Kernel config (squashfs compressors, AppArmor, Landlock, drivers) |
 
 ## Power key in GNOME
@@ -227,3 +228,11 @@ database installed by `build/ubuntu-extras/install-dconf.sh`:
 `sleep-inactive-ac-type='nothing'` keeps the tablet awake on external power so
 the USB gadget (ECM network + ACM console) survives. The shutdown dialog is
 still in the quick settings menu, and `loginctl poweroff` still works.
+
+## User folders (Spanish)
+
+Gustavo's XDG user directories are in Spanish, created by
+`build/ubuntu-extras/install-xdg-dirs.sh` and declared in
+`~/.config/user-dirs.dirs`: `Escritorio`, `Descargas`, `Documentos`, `Imágenes`,
+`Música`, `Vídeos`, `Plantillas`, `Público`, `Proyectos` (plus `Capturas de
+pantalla`). Verify with `xdg-user-dir DOWNLOAD` → `/home/gustavo/Descargas`.
