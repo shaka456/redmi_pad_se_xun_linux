@@ -9,9 +9,10 @@
 +	# so probe every mmcblk*p92. This is now the primary Ubuntu rootfs.
 +	for p in /dev/mmcblk*p92; do
 +		[ -b "$p" ] || continue
-+		[ "$(ext4_label "$p")" = droidspaces-root ] || continue
++		l=$(ext4_label "$p")
++		[ "$l" = Linux ] || [ "$l" = droidspaces-root ] || continue
 +		root=$p
-+		log "root filesystem on real partition $p"
++		log "root filesystem on real partition $p (label $l)"
 +		return 0
 +	done
 +	# Fallback: rootfs.img on the SD card's FAT partition (old Ubuntu test).

@@ -323,6 +323,12 @@ if ! grep -q '/sd/rootfs.img' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; 
 		exit 1
 	}
 fi
+if ! grep -q 'ROOTSUBDIR=/Ubuntu/rootfs' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
+	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-p91-ubuntu-dir.patch" || {
+		echo "ERROR: failed to apply initramfs-xun-p91-ubuntu-dir.patch" >&2
+		exit 1
+	}
+fi
 BUSYBOX=$ROOT/tools/bin/busybox.static
 cat >"$WORK/initramfs.list" <<EOF
 dir /bin 755 0 0

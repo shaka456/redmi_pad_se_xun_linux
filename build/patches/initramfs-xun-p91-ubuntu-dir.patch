@@ -1,0 +1,47 @@
+--- a/initramfs/init
++++ b/initramfs/init
+@@ -198,6 +198,18 @@
+ 	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
+ }
+ find_root() {
++	# xun: Ubuntu rootfs lives in /Ubuntu/rootfs on the ext4 partition
++	# labelled Linux (p91). Enumeration swaps mmcblk0/mmcblk1, so probe all.
++	for p in /dev/mmcblk*p91; do
++		[ -b "$p" ] || continue
++		l=$(ext4_label "$p")
++		[ "$l" = Linux ] || [ "$l" = droidspaces-root ] || continue
++		# cannot test here (not mounted yet); accept and verify after mount
++		root=$p
++		ROOTSUBDIR=/Ubuntu/rootfs
++		log "root filesystem directory $ROOTSUBDIR on $p (label $l)"
++		return 0
++	done
+ 	# xun: RECOVERY MODE. Boot the Alpine rootfs on the microSD's third
+ 	# partition first (label tapas_root or droidspaces-root).
+ 	for p in /dev/mmcblk*p3; do
+@@ -323,7 +335,24 @@
+ 		umount /sd
+ 	done
+ fi
+-if [ -n "$root" ] && mount -t ext4 -o rw,noatime "$root" /newroot; then
++if [ -n "$ROOTSUBDIR" ]; then
++	mkdir -p /p91root
++	if ! mount -t ext4 -o rw,noatime "$root" /p91root; then
++		log "no se pudo montar $root en /p91root"
++		ROOTSUBDIR=
++	else
++		if [ -d "/p91root$ROOTSUBDIR" ]; then
++			mkdir -p /newroot
++			mount --bind "/p91root$ROOTSUBDIR" /newroot
++			log "bind de /p91root$ROOTSUBDIR a /newroot"
++		else
++			log "no existe /p91root$ROOTSUBDIR"
++			ROOTSUBDIR=
++			umount /p91root
++		fi
++	fi
++fi
++if { [ -n "$ROOTSUBDIR" ] && [ -x /newroot/sbin/init ]; } || { [ -n "$root" ] && [ -z "$ROOTSUBDIR" ] && mount -t ext4 -o rw,noatime "$root" /newroot; }; then
+ 	# Re-mount the SD so the debug file lands there and survives the panic.
+ 	mkdir -p /sd
+ 	[ -n "$sd" ] && mount -t exfat -o rw,noatime "$sd" /sd 2>/dev/null

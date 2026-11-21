@@ -76,15 +76,49 @@ RX_MACRO RX0/RX1 MUX = AIF1_PB
 RX INT2_1 MIX1 INP0/INP1 = RX0/RX1
 ```
 
-Result: `hw:0,0` opens at 48 kHz/2ch, PipeWire creates the sink
-`Audio Interno Pro` (no more "Dummy Output"), and sound works from boot.
+Result: `hw:0,0` opens at 48 kHz/2ch. **But the sink is not enough**: by default
+PipeWire/WirePlumber uses ALSA Card Profile (ACP) on this card, cannot import a
+valid UCM2 profile, and exposes only **"Dummy Output"**. Ubuntu 26.10 needs an
+extra WirePlumber rule to disable ACP for the platform sound card:
+
+| File (this repo) | Installed as |
+| --- | --- |
+| `build/ubuntu-extras/wireplumber/99-xun-audio.conf` | `/etc/wireplumber/wireplumber.conf.d/99-xun-audio.conf` |
+
+```
+monitor.alsa.rules = [
+  {
+    matches = [ { device.name = "alsa_card.platform-sound" } ]
+    actions = { update-props = {
+      api.alsa.use-acp = false
+      api.alsa.acp.device = false
+    } }
+  }
+]
+```
+
+After `systemctl --user restart wireplumber.service`, `wpctl status` shows a
+real sink **`Audio Interno`** (id varies) backed by `api.alsa.path = hw:0,0`.
+Verify with:
+
+```sh
+wpctl get-volume @DEFAULT_AUDIO_SINK@
+pw-play /tmp/tone.wav
+```
+
+Status of the bring-up: the sink is created and the ALSA switches are correct,
+but **audible output is still not confirmed** on the current build — this is
+the remaining audio issue. Do not assume "sink exists" means "sound works".
 
 Notes:
 - The "Front Right" half of the `MultiMedia1` switch is switched off again by
-  the AudioReach/q6apm DSP when no stereo graph is loaded — harmless; audio
-  still comes out of the one physically working speaker.
+  the AudioReach/q6apm DSP when no stereo graph is loaded. The working speaker
+  is on the left channel; a mono tone must be played as stereo (duplicate the
+  sample to both channels) or it will be silence.
+- `amixer -c 0 sget 'stream0.vol_ctrl0 MultiMedia1 Playback Volu'` reports a
+  bogus `[8192.00dB]` at 8192/65535; do not trust the dB value, use the percent.
 - GNOME's sound test may report "0 speakers" because the DSP does not expose a
-  channel count to the desktop, even though sound is audible.
+  channel count to the desktop.
 - Only **one of the four speakers** works in mainline (SIA8159/OWI limitation,
   see `SPEAKERS-LIMITATION.md`) — unchanged by this setup.
 - `linux-firmware` updates replace `board-2.bin` with a `.zst` copy in
@@ -134,6 +168,28 @@ After that, the seeded snaps install on first boot (`snap wait system
 seed.loaded` confirms it) and **Ubuntu Software is the `snap-store` snap** —
 no need for the deb `gnome-software`. The ratings provider may log gRPC errors
 connecting to `ratings.ubuntu.com:43312`; that is cosmetic.
+
+## Time / GNOME Settings (chrony)
+
+`systemd-timedated` (used by GNOME Settings) delegates NTP to
+`chrony.service` on this system. If `/etc/chrony/chrony.conf` is missing,
+chrony exits with `Could not open /etc/chrony/chrony.conf`, `timedatectl
+set-ntp true` silently does nothing and the clock stays at the ISO/OEM date
+(2026-10-02), ~49 days slow. Restore the xun config:
+
+```
+server time.google.com iburst
+initstepslew 30 time.google.com
+driftfile /var/lib/chrony/chrony.drift
+rtcsync
+makestep 1.0 3
+cmdport 0
+```
+
+Then `systemctl restart chrony.service`. Verify `timedatectl` shows
+`System clock synchronized: yes` and `NTP service: active`, and
+`sudo chronyc sources` shows `^* time.google.com`. The RTC on xun is not
+battery-backed reliably, so the initial step is required.
 
 ## /tmp and zram
 
