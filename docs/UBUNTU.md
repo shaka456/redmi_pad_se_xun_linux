@@ -46,69 +46,45 @@ rsync -aHAX --numeric-ids \
 timestamps, symlinks, hardlinks, ACLs and xattrs (SELinux labels/xattrs) so the
 copy is a faithful rootfs, not just a pile of files.
 
-## Audio under systemd (the important part)
+## Audio on Ubuntu 26.10 — the real fix (UCM2, not ACP bypass)
 
-Ubuntu's ALSA (26.10) **cannot import the Alpine UCM2 profile** shipped in
-`build/ucm2/Qualcomm/sm6225/xun/HiFi.conf` — it fails with:
+**Sound works.** The fix is to install a **complete, readable UCM2 profile
+tree** so that ALSA Card Profile (ACP) / WirePlumber can import it. The
+previous attempts (driving `amixer` by hand, and disabling ACP with a
+WirePlumber rule) were wrong turns: they create a sink but `Dummy Output` or
+silence. Do **not** disable ACP.
 
-```
-cdev is not defined
-failed to parse value 'PlaybackPCM'   (with ${CardId})
-```
-
-So UCM is bypassed for Ubuntu and the same switches are driven directly with
-`amixer`, via a user systemd unit:
-
-| File (this repo) | Installed as |
-| --- | --- |
-| `build/ubuntu-extras/xun-audio-setup` | `/usr/local/sbin/xun-audio-setup` (root:root 0755) |
-| `build/ubuntu-extras/systemd-user/xun-audio.service` | `~/.config/systemd/user/xun-audio.service` (gustavo) |
-
-`xun-audio.service` is a `Type=oneshot` unit with `Before=pipewire.service`,
-`WantedBy=default.target`, enabled for gustavo. It runs after a 2 s delay (so
-the sound card has probed) and sets:
-
-```
-RX_CODEC_DMA_RX_0 Audio Mixer MultiMedia1 = on
-AUX_RDAC = on
-CLSH PA  = on                 # class-D amplifier; without it you only get pops
-RX_MACRO RX0/RX1 MUX = AIF1_PB
-RX INT2_1 MIX1 INP0/INP1 = RX0/RX1
-```
-
-Result: `hw:0,0` opens at 48 kHz/2ch. **But the sink is not enough**: by default
-PipeWire/WirePlumber uses ALSA Card Profile (ACP) on this card, cannot import a
-valid UCM2 profile, and exposes only **"Dummy Output"**. Ubuntu 26.10 needs an
-extra WirePlumber rule to disable ACP for the platform sound card:
+The card is named `SM6225-Xun` (long name `SM6225-Xun`, driver `sm4250`), and
+ACP looks up `/usr/share/alsa/ucm2/conf.d/sm4250/SM6225-Xun.conf`. That file
+must exist, must be **world-readable**, and the top-level `ucm.conf`, the
+`codecs/`, `lib/` and `Qualcomm/sm6225/xun/HiFi.conf` files must all be present.
 
 | File (this repo) | Installed as |
 | --- | --- |
-| `build/ubuntu-extras/wireplumber/99-xun-audio.conf` | `/etc/wireplumber/wireplumber.conf.d/99-xun-audio.conf` |
+| `build/ubuntu-extras/ucm2-final/ucm2.tar` | `/usr/share/alsa/ucm2/` (full tree, root:root, dirs 755 / files 644) |
+| `build/firmware/qcom/sm4250/SM6225-Xun-tplg.bin` | `/lib/firmware/qcom/sm4250/SM6225-Xun-tplg.bin` (root:root 0644) |
+| `build/ubuntu-extras/install-audio.sh` | helper that installs both into a rootfs |
 
-```
-monitor.alsa.rules = [
-  {
-    matches = [ { device.name = "alsa_card.platform-sound" } ]
-    actions = { update-props = {
-      api.alsa.use-acp = false
-      api.alsa.acp.device = false
-    } }
-  }
-]
-```
-
-After `systemctl --user restart wireplumber.service`, `wpctl status` shows a
-real sink **`Audio Interno`** (id varies) backed by `api.alsa.path = hw:0,0`.
-Verify with:
+Apply with:
 
 ```sh
-wpctl get-volume @DEFAULT_AUDIO_SINK@
-pw-play /tmp/tone.wav
+sudo build/ubuntu-extras/install-audio.sh /
+systemctl --user restart wireplumber.service
 ```
 
-Status of the bring-up: the sink is created and the ALSA switches are correct,
-but **audible output is still not confirmed** on the current build — this is
-the remaining audio issue. Do not assume "sink exists" means "sound works".
+Verify:
+
+```sh
+alsaucm -c SM6225-Xun set _verb HiFi   # must not print an error
+wpctl status                            # sink: "Audio Interno Speaker"
+pw-play /tmp/tone.wav                   # audible
+```
+
+Result: sink **`Audio Interno Speaker`** (source `Audio Interno Internal
+microphone`), `hw:0,0` at 48 kHz/2ch, sound audible from boot. The UCM `Speaker`
+device enables the correct path: `LO Switch`, `AUX_RDAC`, `RX0/RX1` macro muxes
+and `RX INT2_1 MIX1 INP0/INP1` — so the separate `xun-audio.service`/`amixer`
+hack is not required (leave it installed; it is harmless).
 
 Notes:
 - The "Front Right" half of the `MultiMedia1` switch is switched off again by
@@ -121,6 +97,8 @@ Notes:
   channel count to the desktop.
 - Only **one of the four speakers** works in mainline (SIA8159/OWI limitation,
   see `SPEAKERS-LIMITATION.md`) — unchanged by this setup.
+- Do not install a WirePlumber rule with `api.alsa.use-acp = false` — it was
+  tried and only produced a silent `Audio Interno` sink / `Dummy Output`.
 - `linux-firmware` updates replace `board-2.bin` with a `.zst` copy in
   `/lib/firmware/ath10k/WCN3990/hw1.0/`; our uncompressed xun files live in
   `hw1.0/xiaomi-xun/` and are copied over at boot by the initramfs.
