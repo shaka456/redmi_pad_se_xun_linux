@@ -1,0 +1,7 @@
+# xun: power key behaviour for GNOME on Ubuntu.
+# Short press suspends (natural tablet behaviour); the shutdown dialog stays
+# in the quick settings menu. Do not sleep on external power so the USB gadget
+# (ECM network + ACM console) does not disappear after resume.
+[org/gnome/settings-daemon/plugins/power]
+power-button-action='suspend'
+sleep-inactive-ac-type='nothing'

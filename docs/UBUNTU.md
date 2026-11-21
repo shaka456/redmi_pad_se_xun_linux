@@ -205,5 +205,25 @@ future installs blocked via `/etc/apt/apt.conf.d/` `Package-Blacklist`.
 | `docs/TIME.md` | chrony clock sync |
 | `docs/SPEAKERS-LIMITATION.md` | Why only 1 of 4 speakers works |
 | `docs/UBUNTU.md` | This document |
-| `build/ubuntu-extras/` | Ubuntu-only extras: audio unit, snap fixes, zram, tmp drop-in |
+| `build/ubuntu-extras/` | Ubuntu-only extras: audio, zram, tmp drop-in, dconf |
+| `build/ubuntu-extras/install-audio.sh` | Install full UCM2 tree + AudioReach topology (the real audio fix) |
+| `build/ubuntu-extras/install-dconf.sh` | Install GNOME dconf defaults (power key → suspend) |
 | `build/config/xun.config` | Kernel config (squashfs compressors, AppArmor, Landlock, drivers) |
+
+## Power key in GNOME
+
+A short press of the power key **suspends** instead of showing the shutdown
+dialog. Set for the user with `gsettings set
+org.gnome.settings-daemon.plugins.power power-button-action 'suspend'` (needs
+the session `DBUS_SESSION_BUS_ADDRESS`), and permanently via the system dconf
+database installed by `build/ubuntu-extras/install-dconf.sh`:
+
+```
+/etc/dconf/profile/user:      user-db:user / system-db:local
+/etc/dconf/db/local.d/00-xun: power-button-action='suspend'
+                              sleep-inactive-ac-type='nothing'
+```
+
+`sleep-inactive-ac-type='nothing'` keeps the tablet awake on external power so
+the USB gadget (ECM network + ACM console) survives. The shutdown dialog is
+still in the quick settings menu, and `loginctl poweroff` still works.
