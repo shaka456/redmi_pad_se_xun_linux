@@ -118,6 +118,25 @@ in the Plasma session. Root causes found on the live rootfs:
    Enabled=true
    ```
 
+4. **Autologin** (2026-11-22): since the greeter has no working virtual
+   keyboard (cannot log in → no WiFi → no SSH), plasmalogin is configured to
+   log in `gustavo` automatically. Drop-in
+   `/etc/plasmalogin.conf.d/50-xun-autologin.conf`:
+
+   ```ini
+   [Autologin]
+   User=gustavo
+   Session=plasma.desktop
+   Relogin=true
+   ```
+
+   This bypasses the greeter entirely: Arch boots straight into the Plasma
+   Wayland session, WiFi/SSH come up, and the Qt6 virtual keyboard works in
+   the session (where `VirtualKeyboardEnabled=true` applies).
+
+Also generated the `es_MX.UTF-8` locale (`/etc/locale.gen` + `locale-gen`,
+`/etc/locale.conf`) to stop setlocale warnings in the session.
+
 Also copied Fedora's `/etc/plasmalogin{,.conf,.conf.d/}` config and
 `/etc/sysconfig/plasmalogin` (QML cache workaround) to match the working
 Fedora setup. Fedora itself needs no explicit virtual-keyboard config — it
