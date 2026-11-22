@@ -335,6 +335,12 @@ if ! grep -q 'boot menu: enumerating' "$ROOT/tapas-bringup/initramfs/init" 2>/de
 		exit 1
 	}
 fi
+if ! grep -q 'no configfs/gadget' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
+	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-host-only.patch" || {
+		echo "ERROR: failed to apply initramfs-xun-host-only.patch" >&2
+		exit 1
+	}
+fi
 BUSYBOX=$ROOT/tools/bin/busybox.static
 cat >"$WORK/initramfs.list" <<EOF
 dir /bin 755 0 0

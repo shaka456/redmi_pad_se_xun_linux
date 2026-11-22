@@ -529,7 +529,7 @@
 	phys = <&usb_hsphy>;
 	phy-names = "usb2-phy";
 	maximum-speed = "high-speed";
-	dr_mode = "peripheral";
+	dr_mode = "host";
 };
 
 &usb_hsphy {
