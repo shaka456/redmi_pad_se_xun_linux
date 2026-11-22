@@ -47,3 +47,33 @@ evtest /dev/input/event3        # grep ABS_MT_POSITION_X
 #   a = 1199 / (R - L)
 #   c = -a * L / 1199
 ```
+
+## X11 vs Wayland — IMPORTANT
+
+The matrix above (`1.0257 0 -0.0257 0 1 0`) is correct **only under Wayland**.
+On this panel the kernel driver already mirrors both axes (`x_out = 1199 - x`,
+`y_out = 1919 - y`), so under Wayland — which honours that orientation — the
+touch lands correctly with the plain affine X correction.
+
+Under **X11**, however, the X server applies an additional 180-degree flip on
+top of the kernel mapping, so the touch ends up inverted on **both** X and Y.
+On those rootfs (Ubuntu GNOME on X11, Fedora KDE on X11, Deepin DDE on X11) we
+compensate in userspace with an inverted matrix that keeps the sensor offset:
+
+```
+# X11 only (Ubuntu/Fedora/Deepin):
+LIBINPUT_CALIBRATION_MATRIX = "-1.0257 0 1.0257 0 -1 1"
+#   x' = -1.0257*x + 1.0257  ; y' = -y + 1
+```
+
+Summary per rootfs (as of 2026-11-22):
+
+| Rootfs | Session | Matrix |
+|---|---|---|
+| Ubuntu 26.10 | GNOME / X11 | `-1.0257 0 1.0257 0 -1 1` |
+| Fedora 45 KDE | KDE / X11 | `-1.0257 0 1.0257 0 -1 1` |
+| Deepin 25 | DDE (KWin) / X11 | `-1.0257 0 1.0257 0 -1 1` |
+| Arch Linux ARM | Plasma / **Wayland** | `1.0257 0 -0.0257 0 1 0` (no flip) |
+
+So the fix belongs in the udev rule of each rootfs, matched to its display
+server — NOT in the kernel. Do not "fix" the kernel again for this.
