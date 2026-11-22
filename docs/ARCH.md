@@ -137,6 +137,32 @@ in the Plasma session. Root causes found on the live rootfs:
 Also generated the `es_MX.UTF-8` locale (`/etc/locale.gen` + `locale-gen`,
 `/etc/locale.conf`) to stop setlocale warnings in the session.
 
+### Full Plasma applications + NetworkManager (2026-11-22, continued)
+
+`plasma-desktop` alone was not enough: no KDE apps and the WiFi could not be
+managed (NetworkManager was installed but **disabled**, `systemd-networkd` was
+active instead). Fixed:
+
+```sh
+pacman -S --needed plasma-meta kde-applications-meta
+# 562 new packages: 768 -> 1330 total
+systemctl disable systemd-networkd
+systemctl enable NetworkManager
+```
+
+Note: the ALARM mirror is slow for large files — set `LowSpeedLimit = 0` in
+`pacman.conf` and be patient (the 1 GB download took several retries). The
+mirrorlist is set to `http://mirror.archlinuxarm.org/$arch/$repo`. Also
+`/etc/resolv.conf` is a dangling symlink in this rootfs — replace it with a
+real file (`nameserver 8.8.8.8` / `1.1.1.1`) or pacman inside the chroot cannot
+resolve the mirror.
+
+The full meta pulled in **`plasma-keyboard 6.8.3`** — the native Plasma Wayland
+on-screen keyboard (better than generic `qt6-virtualkeyboard`). KWin rewrites
+`~/.config/kwinrc` on each session, so `VirtualKeyboardEnabled=true` under
+`[Wayland]` has to be (re)applied after the first boot. Apps now present:
+`dolphin`, `konsole`, `kate`, `okular`, `gwenview`, `ark`, `discover`, etc.
+
 Also copied Fedora's `/etc/plasmalogin{,.conf,.conf.d/}` config and
 `/etc/sysconfig/plasmalogin` (QML cache workaround) to match the working
 Fedora setup. Fedora itself needs no explicit virtual-keyboard config — it
