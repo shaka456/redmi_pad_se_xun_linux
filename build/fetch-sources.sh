@@ -15,21 +15,14 @@ DL=$ROOT/downloads
 mkdir -p "$SRC/patches" "$DL" "$ROOT/tools/bin" "$ROOT/tapas-images" \
 	"$ROOT/rootfs-work"
 
-KERNEL=7.2.1
+KERNEL=7.3.5
 KERNEL_URL="https://mirrors.tuna.tsinghua.edu.cn/kernel/v7.x/linux-$KERNEL.tar.xz"
-SM6225_URL="https://gitlab.postmarketos.org/sm6225-mainline/kernels/linux-v.$KERNEL"
 ALPINE_URL="https://mirrors.tuna.tsinghua.edu.cn/alpine/latest-stable"
 
-# Commits of the sm6225-mainline stable-sm6225 branch that the plain kernel
-# tarball needs to support xun, applied in this order. They are SM6225 SoC
-# support (DPU/DSI/DSC, GPU, remoteprocs, GENI, WCN3990, PMIC). Patches for
-# later kernels (ae725a2c, b8463e4b) do not apply to 7.2.1.
-SM6225_COMMITS="
-650f459de5b9eb6f4f73728fd935d34677074965
-8b6545f79b5ff3e589436c0746fc3014739dc12c
-f5a976a8334c7563137352eaafe8d49a2a3b8c6a
-e127de2a6297931b1abce1fb5b13a415163c325e
-"
+# All SM6225 support is consolidated in build/patches/xun-all-changes.patch
+# (a unified diff of vanilla 7.3.5 vs our complete tree). It includes the
+# sm6225-mainline commits plus every xun patch, and applies cleanly with -p1.
+# See docs/KERNEL-PROVENANCE.md and docs/KERNEL-REBASE-735.md.
 
 # Bring-up tree for the Redmi Note 12 4G (tapas): its initramfs init, v4 boot
 # shim and kernel base config are the starting point of this port.
@@ -56,15 +49,12 @@ fetch() { # fetch <url> <file>
 	mv "$2.part" "$2"
 }
 
-# --- kernel and SM6225 support -------------------------------------------
+# --- kernel ---------------------------------------------------------------
 fetch "$KERNEL_URL" "$SRC/linux-$KERNEL.tar.xz"
 if [ ! -d "$SRC/linux-$KERNEL" ]; then
 	echo "extracting linux-$KERNEL"
 	tar -xJf "$SRC/linux-$KERNEL.tar.xz" -C "$SRC"
 fi
-for sha in $SM6225_COMMITS; do
-	fetch "$SM6225_URL/-/commit/$sha.patch" "$SRC/patches/${sha:0:8}.patch"
-done
 
 # --- tapas bring-up tree and its boot image (source of the shim) ---------
 if [ ! -d "$ROOT/tapas-bringup" ]; then

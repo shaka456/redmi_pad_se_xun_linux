@@ -3,7 +3,7 @@
 # patches from stable-sm6225, our DTS and the M84 panel drivers.
 set -eu
 ROOT=$(cd "$(dirname "$0")" && pwd)
-SRC=$ROOT/src/linux-7.2.1
+SRC=$ROOT/src/linux-7.3.5
 WORK=$ROOT/work
 OUT=$ROOT/out
 KO=$WORK/kernel-out
@@ -26,16 +26,14 @@ mkdir -p "$WORK" "$OUT"
 }
 
 # --- patches -------------------------------------------------------------
+# All SM6225 + xun changes are consolidated in one unified diff of vanilla
+# 7.3.5 vs our complete tree. Verified clean with `patch -p1 --dry-run`.
 if [ ! -e "$WORK/.patched" ]; then
-	for c in 650f459d 8b6545f7 f5a976a8 e127de2a; do
-		p=$PATCHES/$c.patch
-		[ -f "$p" ] || { echo "missing patch $c" >&2; exit 1; }
-		echo "applying $c"
-		patch -d "$SRC" -p1 -s -N <"$p" || {
-			echo "patch $c did not apply cleanly" >&2
-			exit 1
-		}
-	done
+	echo "applying xun-all-changes.patch (SM6225 + xun, for 7.3.5)"
+	patch -d "$SRC" -p1 -s <"$ROOT/patches/xun-all-changes.patch" || {
+		echo "xun-all-changes.patch did not apply cleanly" >&2
+		exit 1
+	}
 	touch "$WORK/.patched"
 fi
 
