@@ -96,6 +96,33 @@ ln -sfn /usr/lib/systemd/system/plasmalogin.service \
 `/usr/share/wayland-sessions/plasma.desktop` (no xsessions dir). SDDM remains
 installed but is no longer the display manager.
 
+## Virtual keyboard / on-screen keyboard gotchas (2026-11-22)
+
+The Qt6 virtual keyboard (used by both the plasmalogin greeter and the Plasma
+Wayland session — `onboard` is X11-only and must not be used) failed to appear
+in the Plasma session. Root causes found on the live rootfs:
+
+1. **Home ownership mismatch**: `/home/gustavo` was owned by `installer` (uid
+   1000 from the ALARM bootstrap), while `gustavo` is uid 1001. The session
+   could not write its config, so KWin never got `VirtualKeyboardEnabled`.
+   Fix: `chown -R gustavo:gustavo /home/gustavo`.
+2. **Missing `input` group**: `gustavo` was not in the `input` group, so
+   libinput/Qt did not see the touchscreen as an input device. Fix:
+   `usermod -aG input gustavo`.
+3. Pre-created `~/.config/kwinrc` with:
+
+   ```ini
+   [Wayland]
+   VirtualKeyboardEnabled=true
+   [Compositing]
+   Enabled=true
+   ```
+
+Also copied Fedora's `/etc/plasmalogin{,.conf,.conf.d/}` config and
+`/etc/sysconfig/plasmalogin` (QML cache workaround) to match the working
+Fedora setup. Fedora itself needs no explicit virtual-keyboard config — it
+works on pure defaults once ownership/groups are right.
+
 ## Hardware extras (from `build/fedora-extras/` and `build/ubuntu-extras/`)
 
 - UCM2 tree → `/usr/share/alsa/ucm2/` + `SM6225-Xun-tplg.bin`
