@@ -101,7 +101,7 @@ installed but is no longer the display manager.
 - UCM2 tree → `/usr/share/alsa/ucm2/` + `SM6225-Xun-tplg.bin`
 - `99-xun-touch.rules` — see the **X11 vs Wayland** note in `TOUCH.md`.
   Arch is **Wayland**, so it uses the plain matrix `1.0257 0 -0.0257 0 1 0`
-  (NOT the inverted one used by the X11 rootfs).
+  (NOT the inverted one used by Deepin, the only X11 rootfs).
 - root + `gustavo` with password `astronema`
 - `sshd` enabled
 - hostname `xun-arch`, simplified fstab
