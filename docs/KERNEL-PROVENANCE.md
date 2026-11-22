@@ -1,8 +1,14 @@
 # Kernel provenance and complete patch set
 
-## Origin
+> **Status (2026-11-22)**: the running/permanent kernel is now **7.3.5-xun**.
+> The original port below was based on 7.2.1; it was rebased to 7.3.5 (see
+> `docs/KERNEL-REBASE-735.md`) and `build/patches/xun-all-changes.patch` now
+> applies against vanilla 7.3.5. 7.3.5 is the current stable release and the
+> 7.2 series is EOL.
 
-Our kernel `7.2.1-xun` is built from:
+## Origin (historical — the port started on 7.2.1)
+
+The original `7.2.1-xun` kernel was built from:
 
 - **Base**: vanilla Linux **7.2.1** tarball from
   `https://mirrors.tuna.tsinghua.edu.cn/kernel/v7.x/linux-7.2.1.tar.xz`
@@ -27,27 +33,29 @@ Our kernel `7.2.1-xun` is built from:
 
 ## Complete diff (the deliverable)
 
-`build/patches/xun-all-changes.patch` (8.6 MB) is a full unified diff between:
+`build/patches/xun-all-changes.patch` (5.3 MB) is a full unified diff between:
 
-- the **vanilla 7.2.1** tree (no patches), and
-- our **build/src/linux-7.2.1** tree (all 4 SM6225 commits + all xun patches).
+- the **vanilla 7.3.5** tree (current stable, no patches), and
+- our **build/src/linux-7.3.5** tree (all SM6225 support + all xun patches).
 
-It contains **239 changed/added files**, applies cleanly with `patch -p1`
-(verified: 0 failures, 0 reversed hunks), and therefore captures **every
-single kernel change** needed for the SM6225 / xun in one file.
+It contains **272 changed/added files**, applies cleanly with `patch -p1`
+(verified: **0 failures, 0 fuzz, 0 reversed hunks**), and therefore captures
+**every single kernel change** needed for the SM6225 / xun in one file. It is
+applied by `build/build-xun.sh` as the only patch step — the old 4 per-commit
+SM6225 patches are no longer downloaded or applied.
 
 Reproduce the diff:
 
 ```sh
-# extract vanilla 7.2.1
-mkdir -p /tmp/opencode/linux-7.2.1-clean
-tar -xJf build/src/linux-7.2.1.tar.xz -C /tmp/opencode/linux-7.2.1-clean \
+# extract vanilla 7.3.5
+mkdir -p /tmp/opencode/linux-735-clean
+tar -xJf build/src/linux-7.3.5.tar.xz -C /tmp/opencode/linux-735-clean \
     --strip-components=1
-# regenerate
-diff -Nur /tmp/opencode/linux-7.2.1-clean build/src/linux-7.2.1 \
+# regenerate (source tree must be clean: make -C build/src/linux-7.3.5 mrproper)
+diff -Nur /tmp/opencode/linux-735-clean build/src/linux-7.3.5 \
     > build/patches/xun-all-changes.patch
 # verify
-cd /tmp/opencode/linux-7.2.1-clean && patch -p1 --dry-run \
+cd /tmp/opencode/linux-735-clean && patch -p1 --dry-run \
     < /path/to/xun-all-changes.patch
 ```
 
@@ -78,6 +86,10 @@ configfs/UDC/telnetd setup from the bring-up initramfs (the old code made
 
 ## Upstream status (2026-11-22)
 
-kernel.org latest: mainline **7.4-rc3**, stable **7.3.5**; the 7.2 series is
-EOL (7.2.15). Updating this port to 7.3/7.4 means re-basing `xun-all-changes.patch`
-onto the new mainline and resolving conflicts — out of scope for now.
+- **Running / permanent kernel: 7.3.5-xun** (stable, flashed to boot_b, commit
+  `fe7aa21`). 7.2.1 was EOL; the port was rebased to 7.3.5 and the full patch
+  regenerated against it, so the 7.2 → 7.3 upgrade is **done**.
+- kernel.org latest: mainline **7.4-rc3**, stable **7.3.5**.
+- A future move to 7.4 would mean re-basing `xun-all-changes.patch` onto the
+  new mainline and resolving any new conflicts (see `docs/KERNEL-REBASE-735.md`
+  for how the 7.3 rebase was done). Not planned at this time.
