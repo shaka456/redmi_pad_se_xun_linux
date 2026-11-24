@@ -1,0 +1,194 @@
+# Nura (formerly postmarketOS) rootfs on xun — build, sensors, rotation, audio (2026-11-24)
+
+Nura (the project formerly called postmarketOS, renamed 2026-09-27) has **no
+device package for `xun` / SM6225**. There is no `device/xiaomi/xun` in
+pmaports; SM6225 devices in Nura's device list are absent. The only other
+project carrying an `xun` (SM6225) port is UniXNU, which is an XNU/iOS-like
+port, not Linux.
+
+## Why this rootfs exists (Option B)
+
+We build a **generic aarch64 rootfs** and boot it with **our own kernel
+7.3.5-xun** from `boot_b` (slot B), instead of building a device port:
+
+- Our kernel already has all the xun hardware working (display, touch, GPU,
+  WiFi, ADSP, audio).
+- The tapa initramfs (in `boot_b`) mounts p91 and `switch_root`s to
+  `Linux/<distro>/rootfs`; it detects depth 3, so `Linux/Nura/rootfs` is found
+  automatically by the boot menu.
+- Nura carries the exact sensor stack that works on Alpine: `hexagonrpcd`,
+  `iio-sensor-proxy` (with SSC), `libssc`, `qrtr`.
+
+The project rename does **not** change pmbootstrap/pmaports/package/channel
+names or the repository paths (compatibility aliases). Only branding/docs
+URLs moved to `nura.eco`.
+
+## Building the rootfs (from Alpine on the tablet)
+
+pmbootstrap from the Alpine repo (`3.10.3`) is too old: pmaports requires
+`>= 3.11.0`. Clone current pmbootstrap from git:
+
+```sh
+git clone --depth 1 https://gitlab.nura.eco/nura/pmbootstrap.git ~/pmbootstrap-git
+```
+
+`pmbootstrap init` device/UI choices:
+
+- channel: `edge` (default)
+- vendor `qemu`, device codename `aarch64` (NOT `qemu-aarch64`: the codename
+  alone is `aarch64`)
+- kernel: `stable`
+- username: `gustavo`
+- UI: **`plasma-mobile`** (KDE Plasma Mobile; `plasma-desktop` also available)
+- service manager: `systemd` (plasma-mobile does not support OpenRC)
+
+If the interactive init ends up with the wrong UI, set it afterwards (the
+config lives in `~/.config/pmbootstrap_v3.cfg`):
+
+```sh
+python3 ~/pmbootstrap-git/pmbootstrap.py config ui plasma-mobile
+```
+
+Known issues during `pmbootstrap install` on Alpine:
+
+- **sudo**: pmbootstrap calls `sudo` without a tty from its own process, so
+  the password cache is not shared. Add a temporary
+  `/etc/sudoers.d/zz-gustavo-nopass` with `gustavo ALL=(ALL) NOPASSWD: ALL`
+  (the `zz-` prefix makes it load last, after the system's password rule).
+- **`/tmp` is `noexec`** on Alpine: pmbootstrap executes a downloaded
+  `apk.static` from its temp dir and fails with `Permission denied`. Set
+  `TMPDIR` to an executable directory (e.g. `~/tmp-exec`).
+- **Truncated downloads** on the tablet's network: large apks (kwin,
+  postmarketos-artwork-wallpapers) fail with `Connection aborted`. Download
+  those two `.apk` files on the PC and drop them into
+  `~/.local/var/pmbootstrap/cache_apk_aarch64/` with the correct
+  `<name>-<ver>-<rel>.<hash>.apk` filenames (reuse the names from the log).
+
+Build command:
+
+```sh
+TMPDIR=/home/gustavo/tmp-exec python3 ~/pmbootstrap-git/pmbootstrap.py install \
+  --add "hexagonrpcd,iio-sensor-proxy,libssc,qrtr" --password astronema
+```
+
+Then `pmbootstrap export` produces `qemu-aarch64.img` (boot FAT32 + root ext4,
+~4.2G). Extract the root partition and copy it into p91:
+
+- root partition starts at sector `999424` (offset `999424 * 512`);
+- mount with `mount -o ro,loop,offset=... qemu-aarch64.img /mnt`;
+- `cp -a /mnt/. /tmp/p91mnt/Linux/Nura/rootfs/` (~2.9G).
+
+## Rootfs fixes applied (userspace, on p91)
+
+1. `etc/fstab`: single comment line (the initramfs mounts the root; the
+   qemu image's UUIDs do not exist here).
+2. `etc/hostname`: `xun-nura`; `/etc/hosts` match.
+3. `etc/sudoers.d/zz-gustavo-nopass` for the local account.
+4. `gustavo` added to the `audio` group (gid 18) — see Audio below.
+
+## Sensors (accelerometer / rotation) — VERIFIED WORKING
+
+The served tree must be copied from the working Alpine rootfs (mount
+`/dev/mmcblk?p3` and copy `/usr/share/qcom/sm6225/xiaomi/xun` → Nura's same
+path). It contains 213 registry files from `persist` plus `sns_reg_version`
+(9 bytes, `version=1`). `chown -R fastrpc:fastrpc` it.
+
+Create the `fastrpc` user **with gid 119 and a free uid** (uid 110 is taken by
+`dnsmasq` in Nura; we used 111):
+
+```sh
+addgroup -g 119 -S fastrpc
+adduser -S -D -u 111 -G fastrpc -h /var/lib/fastrpc fastrpc
+```
+
+**CRITICAL**: Nura's `hexagonrpcd-adsp-sensorspd.service` lacks the `-R`
+flag that Alpine's conf.d adds. Without it hexagonrpcd serves the wrong root
+and the ADSP dies with `sns_registry_sensor.c:154 SNS_RC_SUCCESS == rc`
+(no `fastrpc-adsp` node, no audio card either). Fix `ExecStart`:
+
+```
+ExecStart=/usr/bin/hexagonrpcd -f /dev/fastrpc-adsp -d adsp -s -R /usr/share/qcom/sm6225/xiaomi/xun
+```
+
+`systemctl daemon-reload` + reboot (a plain restart while the ADSP is crashed
+just loops). After a clean reboot:
+
+- `remoteproc1` (adsp) = `running`, 0 crashes
+- `hexagonrpcd-adsp-sensorspd` = active
+- `iio-sensor-proxy` = active
+- `HasAccelerometer=true`; `AccelerometerOrientation` changes
+  (`normal`/`bottom-up`/`left-up`) when the tablet is turned
+
+KDE Plasma Mobile (`kwin_wayland` + `plasmashell`) consumes the sensor; the
+panel is advertised upside-down by the cmdline
+`video=DSI-1:panel_orientation=upside_down`. The mount matrix from the udev
+rule is `1.0257 0 -0.0257 0 1 0` (Wayland-style, see TOUCH.md).
+
+## Audio — VERIFIED WORKING (after a long chain of fixes)
+
+The audio path is Apps → PipeWire → ALSA UCM2 → AudioReach in ADSP → WCD937x.
+Fixes needed on the generic Nura rootfs:
+
+1. **Firmware**: copy Alpine's `/lib/firmware/qcom/sm6225/xiaomi/xun` (127
+   files, incl. `adsp.*` and `a610_zap*`) into Nura's same path. Same firmware
+   as Alpine; `CONFIG_EXTRA_FIRMWARE` in our kernel does not include ADSP, so
+   it comes from the rootfs at runtime.
+2. **UCM2 files**: copy `build/ucm2/` into `/usr/share/alsa/ucm2/` **including
+   the `ucm2/` subdirectory** (`conf.d/sm4250/SM6225-Xun.conf` and
+   `Qualcomm/sm6225/xun/HiFi.conf`). Also place `SM6225-Xun.conf` in
+   `/usr/share/alsa/ucm2/sm4250/` (alsa-lib looks up the card by its driver
+   name `sm4250`).
+3. **Topology**: `build/fedora-extras/SM6225-Xun-tplg.bin` →
+   `/usr/lib/firmware/qcom/sm4250/`.
+4. **Permissions**: `chmod -R a+rX /usr/share/alsa/` (the `cp -a` from the
+   repo preserved `1000:1000` and `drwx------`, so `gustavo` could not read
+   `alsa.conf` and WirePlumber fell back to `auto_null`).
+5. **Groups**: `gustavo` must be in `audio` (gid 18).
+6. **Packages**: `pipewire-pulse` + `pipewire-pulse-systemd` from the pmOS repo
+   (without it `pactl` has no socket and only `auto_null` exists).
+7. **WirePlumber ACP off**: write
+   `/etc/wireplumber/wireplumber.conf.d/99-xun-ucm.conf`:
+   ```
+   monitor.alsa.rules = [
+     { matches = [ { device.name = "alsa_card.platform-sound" } ]
+       actions = { update-props = { api.alsa.use-acp = false
+                                    api.acp.auto-profile = false
+                                    api.acp.auto-port = false } } }
+   ]
+   ```
+   ACP only exposes `pro-audio` (0 sinks); UCM2 exposes the real sink
+   `alsa_output.platform-sound.playback.0.0` on `hw:0,0`.
+8. **Enable the speaker UCM verb** (the missing piece from Alpine's
+   `xun-audio` init script; run after each boot or on cold boot when the card
+   registers late):
+   ```sh
+   printf 'set _verb HiFi\nset _enadev Speaker\n' >/run/ucm-speaker.txt
+   alsaucm -c SM6225-Xun -b /run/ucm-speaker.txt
+   ```
+   Without this, `qcom-apm ... CMD timeout` appears and the amplifier is not
+   enabled even though a sink exists.
+
+Final state: default sink real (not `auto_null`), volume controllable via
+`pactl`, `aplay -l` lists `card 0: SM6225-Xun`, no APM timeouts.
+
+## GPU / performance
+
+Our kernel goes up to 1.114 GHz (`simple_ondemand`, min 320 MHz). On battery
+it sits at 320 MHz; to force max for testing:
+
+```sh
+echo 1114800000 >/sys/devices/platform/soc@0/5900000.gpu/devfreq/5900000.gpu/min_freq
+echo 1114800000 >/sys/devices/platform/soc@0/5900000.gpu/devfreq/5900000.gpu/max_freq
+```
+
+The `spmi spmi-0: disallowed SPMI write to sid=0, addr=0x6046` flood is from
+the firmware/sensor probe and is present on Alpine too. When the system gets
+degraded by it, `sysctl -w kernel.printk="0 4 1 7"` reduces the console noise
+(it does not stop the underlying writes).
+
+## Status (2026-11-24)
+
+- Plasma Mobile boots from `p91/Linux/Nura/rootfs` with our 7.3.5-xun kernel.
+- Sensors: working, orientation reported, ADSP stable after reboot.
+- Audio: sink + UCM + speaker verb working; no APM timeouts.
+- All fixes are userspace on p91 (no kernel changes, no commits to pmaports).

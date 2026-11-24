@@ -75,6 +75,7 @@ Summary per rootfs (as of 2026-11-22):
 | Fedora 45 KDE | Plasma / **Wayland** | plasmalogin | `1.0257 0 -0.0257 0 1 0` |
 | **Deepin 25** | DDE / **X11** | lightdm | **`-1.0257 0 1.0257 0 -1 1`** |
 | Arch Linux ARM | Plasma / **Wayland** | plasmalogin | `1.0257 0 -0.0257 0 1 0` |
+| Nura edge (generic aarch64) | Plasma Mobile / **Wayland** | kwin_wayland | `1.0257 0 -0.0257 0 1 0` |
 
 Only the X11 rootfs (Deepin) carries the inverted matrix. Verified 2026-11-22
 from the live rootfs (`/usr/share/{x,xdg}/sessions`, display-manager symlink).
