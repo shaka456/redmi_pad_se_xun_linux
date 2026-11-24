@@ -259,3 +259,31 @@ Investigation after the Alpine `-110` defeat (docs/MEDIA.md):
   (`dnsmasq-dnssec-dbus` missing); the flatpak runtimes supply the tools
   but Chromium cannot use v4l2m2m and GStreamer's V4L2 decoder needs the
   plugin path override above.
+
+## VA-API hardware decode attempt (2026-11-24) — blocked by msm_vidc vs qcom-venus
+
+Goal: make Chromium/mpv/players use Venus via VA-API. Found two projects:
+- `lfdevs/termux-va` — MediaCodec bridge via Android daemon (not usable here).
+- `Re-s/droidspaces-media-decode` — **VA-API driver talking directly to
+  msm_vidc V4L2**, no Android daemon/root. Built v0.4.6 + git HEAD
+  (`5543c8e6`) cross-compiled on PC with aarch64 gcc and libva/libdrm headers
+  from Debian arm64 .debs (installed in flatpak runtimes and /usr/lib/dri).
+
+Status: the driver loads and initialises (`DroidSpaces V4L2 VA-API driver
+0.4.6`), opens `/dev/video13` (we symlinked `/dev/video32` → video13) and
+`/dev/dma_heap/system` (chgrp video), but **0 frames decode**:
+`vaEndPicture ... operation failed`, `Failed to sync surface`, 2348 decode
+errors. strace shows the exact cause: DMD sets **private Qualcomm controls**
+`V4L2_S_CTRL id=V4L2_CTRL_CLASS_CODEC+0x2003/0x2011/0x2038/0x2016` which
+`qcom-venus` (mainline stateful V4L2) does not implement → `EINVAL` on every
+S_CTRL, session never configures. DMD was written for downstream msm_vidc
+(kernel 4.14/6.6, `msm_vidc_decoder` card) which has those private controls.
+GStreamer `v4l2h264dec` works because it uses standard V4L2 stateful API only
+(proved: H.264→VP9 conversion succeeded after adding `HW_CTRL_TRIGGER`).
+
+Native mpv (musl) additionally cannot dlopen the glibc-built `.so`
+(`ld-linux-aarch64.so.1` missing) — mixing musl/glibc loaders is impossible.
+
+Conclusion: VA-API hardware decode needs a port of DMD's control setup to
+mainline `qcom-venus` (drop/conditionalise the private V4L2_CID_MPEG_VIDC_*
+controls), or a mainline-aware VAAPI driver. Not achieved in this session.
