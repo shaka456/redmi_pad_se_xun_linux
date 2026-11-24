@@ -287,3 +287,77 @@ Native mpv (musl) additionally cannot dlopen the glibc-built `.so`
 Conclusion: VA-API hardware decode needs a port of DMD's control setup to
 mainline `qcom-venus` (drop/conditionalise the private V4L2_CID_MPEG_VIDC_*
 controls), or a mainline-aware VAAPI driver. Not achieved in this session.
+
+## VA-API funcionando con `venus-vaapi-driver` (2026-11-24) — RESUELTO
+
+El finding de Porthole ("no existe VA driver para un decoder V4L2 stateful")
+quedó **refutado en la práctica**: `snowf14k3/venus-vaapi-driver` (v0.12.0,
+MIT) es un backend VA-API escrito específicamente para `qcom-venus` stateful
+V4L2 M2M. Reconstruye los SPS/PPS y los slices que VA-API entrega ya parseados
+a un Annex-B que el firmware pueda consumir; detecta el dispositivo por
+`VIDIOC_QUERYCAP` (`driver == "qcom-venus"`, `card` contiene `decoder`), sin
+hardcodear SoC ni número de `/dev/videoN`.
+
+### Estado anterior aclarado
+
+El port casero sobre `droidspaces-media-decode` (saltar los `S_CTRL` privados
+`V4L2_CTRL_CLASS_CODEC+0x2003/0x2011/0x2038/0x2016`) **colgó la tablet** y fue
+descartado. Se restauró el release estable v0.4.6 en `/usr/lib/dri/`,
+`/usr/lib/aarch64-linux-gnu/dri/` y los flatpaks. Ese driver carga pero no
+decodifica en `qcom-venus` mainline; no es la ruta a seguir.
+
+### Compilación e instalación en Nura (musl)
+
+```sh
+sudo apk add --no-cache build-base meson ninja libva-dev libdrm-dev
+# source: https://github.com/snowf14k3/venus-vaapi-driver @ main (v0.12.0)
+cd /tmp/venus-vaapi-driver-main
+meson setup --prefix=/usr build
+meson compile -C build
+sudo install -m 0644 build/venus_drv_video.so /usr/lib/dri/venus_drv_video.so
+```
+
+Requisitos previos ya presentes en la tablet: `/dev/dma_heap/system` en
+`root:video 660` (se resetea en cada boot), `/dev/dri/renderD128` accesible,
+usuario `gustavo` en `video` y `render`.
+
+### Dos parches necesarios para SM6225 (`docs/venus-vaapi-xun.patch`)
+
+1. **`src/h264_annexb.c`**: el SPS reconstruido no emitía VUI. Sin él, Venus
+   no entrega frames para H.264 Main con B-frames (el SPS original sí tiene
+   `bitstream_restriction` / `max_num_reorder_frames`). Se añade un VUI
+   conservador con `max_num_reorder_frames=2`, `max_dec_frame_buffering=4`.
+2. **`src/backend_internal.h`**: `VENUS_MIN_WIDTH/HEIGHT` bajados de 48x32 a
+   16x16. ffmpeg crea una superficie auxiliar de 16x16 para el uploader; con
+   el mínimo original fallaba con `VA_STATUS_ERROR_INVALID_PARAMETER` (18)
+   y la ruta zero-copy (`--hwdec=vaapi`) caía a software.
+
+### Verificación
+
+`vainfo` carga `Qualcomm Venus stateful V4L2 VA-API backend 0.12.0` y expone
+H.264 Baseline/Main/High VLD + EncSlice, HEVC Main EncSlice y VP9 Profile 0 VLD.
+
+Con `LIBVA_DRIVER_NAME=venus`, mpv nativo (musl) y ffmpeg dentro de flatpak
+(variante glibc compilada con `aarch64-linux-gnu-g++`, instalada en los 4
+directorios `dri` de flatpak) decodifican por hardware:
+
+| Archivo | `mpv --hwdec=vaapi` (zero-copy) | ffmpeg flatpak `-hwaccel vaapi` |
+|---|---|---|
+| `test-baseline.mp4` (H.264 Baseline) | `Using hardware decoding (vaapi)`, exit 0 | 72 frames / 3 s |
+| `videoplayback.mp4` (H.264 Main + B) | `Using hardware decoding (vaapi)`, exit 0 | 72 frames / 3 s |
+| `videoplayback-venus.webm` (VP9 P0) | `Using hardware decoding (vaapi)`, exit 0 | 72 frames / 3 s |
+
+Durante la reproducción `/dev/video13` tiene un usuario (confirmado con
+`fuser`). No se recompiló el kernel: el único cambio previo necesario,
+`HW_CTRL_TRIGGER` en `gcc-sm6225.c`, ya estaba flasheado.
+
+### Límites conocidos
+
+- HEVC decode queda desactivado por defecto en el driver (`VENUS_VAAPI_EXPERIMENTAL_HEVC_DECODE=1`);
+  en el hardware de referencia bloquea el encoder hasta reboot.
+- No hay navegadores nativos en Nura; los flatpak (Firefox/Chromium) tienen
+  sus propios issues reportados (parpadeo/fault de GPU, primer frame verde)
+  y no se probaron aquí. La ruta verificada es mpv/ffmpeg.
+- `AUTO` de libva: hace falta `LIBVA_DRIVER_NAME=venus` (o el alias
+  `msm_drv_video.so` que crea `scripts/install.sh`) porque el nombre derivado
+  del render node es `msm_drm`.

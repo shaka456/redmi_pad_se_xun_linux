@@ -1,0 +1,49 @@
+--- a/src/h264_annexb.c	2026-10-07 03:30:45.000000000 -0400
++++ b/src/h264_annexb.c	2026-11-24 16:15:10.676202465 -0400
+@@ -160,8 +160,33 @@
+     venus_bits_write(&bits, 1, 1);
+     venus_bits_write(
+         &bits, picture->seq_fields.bits.direct_8x8_inference_flag, 1);
++    /* frame_cropping_flag */
+     venus_bits_write(&bits, 0, 1);
++    /* vui_parameters_present_flag */
++    venus_bits_write(&bits, 1, 1);
++    /* aspect_ratio_info_present_flag */
++    venus_bits_write(&bits, 0, 1);
++    /* overscan_info_present_flag */
++    venus_bits_write(&bits, 0, 1);
++    /* video_signal_type_present_flag */
++    venus_bits_write(&bits, 0, 1);
++    /* chroma_loc_info_present_flag */
++    venus_bits_write(&bits, 0, 1);
++    /* timing_info_present_flag */
+     venus_bits_write(&bits, 0, 1);
++    /* nal_hrd / vcl_hrd / pic_struct_present */
++    venus_bits_write(&bits, 0, 1);
++    venus_bits_write(&bits, 0, 1);
++    venus_bits_write(&bits, 0, 1);
++    /* bitstream_restriction_flag */
++    venus_bits_write(&bits, 1, 1);
++    venus_bits_write(&bits, 1, 1);
++    venus_bits_write_ue(&bits, 0);
++    venus_bits_write_ue(&bits, 0);
++    venus_bits_write_ue(&bits, 16);
++    venus_bits_write_ue(&bits, 16);
++    venus_bits_write_ue(&bits, 2);
++    venus_bits_write_ue(&bits, 4);
+     venus_bits_finish_rbsp(&bits);
+ 
+     if (!venus_bits_ok(&bits))
+--- a/src/backend_internal.h	2026-10-07 03:30:45.000000000 -0400
++++ b/src/backend_internal.h	2026-11-24 16:17:37.620560035 -0400
+@@ -32,8 +32,8 @@
+  * Keep them separate from the V4L2 formats: the kernel may report aligned
+  * coded dimensions while the VA client still owns the visible dimensions.
+  */
+-#define VENUS_MIN_WIDTH 48u
+-#define VENUS_MIN_HEIGHT 32u
++#define VENUS_MIN_WIDTH 16u
++#define VENUS_MIN_HEIGHT 16u
+ #define VENUS_MAX_WIDTH 4096u
+ #define VENUS_MAX_HEIGHT 4096u
+ #define VENUS_H264_MAX_MACROBLOCKS 36864u
