@@ -43,10 +43,20 @@ sed -i 's/es_MX\.UTF-8/es_ES.UTF-8/g; s/es_MX:es/es_ES:es/g' \
 sync && umount /tmp/alpine-root
 ```
 
-Also make sure the translation packages are installed (`apk add lang` adds
-the `-lang` packages of the installed applications; GNOME/GTK translations
-live in `/usr/share/locale/es`), and `musl-locales` provides the `locale`
-binary and the locale definitions.
+Also make sure the translation packages are installed (**this is the other
+half of the fix**): `apk add lang` is the official Alpine meta-package that
+pulls in the `-lang` packages of **every installed application**. Without it,
+even with `LANG=es_ES.UTF-8` the apps stay in English (mixed UI). `lang`
+depends on `musl-locales` and installs `.mo` files into
+`/usr/share/locale/es/LC_MESSAGES/` (NetworkManager, WebKitGTK, appstream,
+accounts-service, at-spi2-core, …). If Alpine is not booted, run it against
+the rootfs from another distro:
+
+```sh
+apk --root /tmp/alpine-root add lang
+```
+
+`musl-locales` provides the `locale` binary and the locale definitions.
 
 ## Verification after next Alpine boot
 
