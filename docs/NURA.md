@@ -226,3 +226,36 @@ automatic suspend and turn the screen off instead (applied to Nura's rootfs):
 Originals backed up to `~/config-backup/{sleep,logind}.conf.orig`.
 After a reboot Plasma comes back normally (`kwin_wayland`, `plasmashell`,
 `display-manager active`) and the settings persist.
+
+## Venus video decoder status on Nura (2026-11-24) — opens but no frames
+
+Investigation after the Alpine `-110` defeat (docs/MEDIA.md):
+
+- Nura lacked `/lib/firmware/qcom/venus-6.0/venus.mbn` (Alpine had it).
+  Copied from Alpine's rootfs (`venus-6.0`, 1.7M, md5
+  39143501d82a590dc676d285c3eadba4). After reboot the driver probes cleanly
+  (`qcom-venus 5a00000.video-codec: non legacy binding`) with **no `-110`**.
+- `gustavo` was added to the `video` group (gid 27). With
+  `flatpak run --device=all --filesystem=home
+  --env=GST_PLUGIN_PATH=<freedesktop runtime>/lib/aarch64-linux-gnu/gstreamer-1.0`
+  the `v4l2h264dec` element appears and `/dev/video13` opens:
+  `Card type: Qualcomm Venus video decoder`, formats **H264, VP90, HEVC**.
+- **But decoding a real H.264 file fails**: `v4l2h264dec ... Could not read
+  from resource ... poll error 1: Success (0)` with both `capture-io-mode=4`
+  (mmap) and `2` (userptr). No kernel error in dmesg. The conversion to VP9
+  produced a 0-byte file. So the firmware loads and the decoder negotiates,
+  but no frames come out — same underlying firmware/GDSC problem as Alpine's
+  `wait for cpu and video core idle fail (-110)`.
+- Root cause suspected (from upstream QCM2290 work): the video GDSC needs
+  `HW_CTRL_TRIGGER` in gcc-sm6225, and Venus firmware must be >= 6.0.55
+  (ours is the 1.7M `venus-6.0` blob from Xiaomi; Qualcomm tested 6.0.52-54
+  on RB1). Note QCM2290 (same AR50_LITE core) is the fallback compatible in
+  our DTB (`qcom,sm6225-venus`, `qcom,qcm2290-venus`).
+- Chromium/Angelfish does **not** use Venus: `/dev/video13` has no users
+  while playing video. QtWebEngine needs VAAPI, and there is no VAAPI driver
+  for Venus here (`libva` present but no `v4l2`/`msm` VAAPI .so).
+  YouTube playback used ~70% CPU; a local mp4 ~20% (still software decode).
+- `apk add v4l-utils ffmpeg` fails because edge has a broken dependency
+  (`dnsmasq-dnssec-dbus` missing); the flatpak runtimes supply the tools
+  but Chromium cannot use v4l2m2m and GStreamer's V4L2 decoder needs the
+  plugin path override above.
