@@ -58,6 +58,21 @@ apk --root /tmp/alpine-root add lang
 
 `musl-locales` provides the `locale` binary and the locale definitions.
 
+### LANGUAGE order matters
+
+In our Alpine rootfs the `.mo` translations are under `/usr/share/locale/es/`
+(124 files: nautilus, epiphany, gnome-control-center, …), while `es_ES/`
+has only 2. Set **`LANGUAGE=es:es_ES`** (generic Spanish first) in
+`10-locale.sh` and `/etc/environment`. With `LANGUAGE=es_ES:es`, apps that
+look up `es_ES/LC_MESSAGES` find nothing and fall back to English, producing
+the mixed UI (Settings in Spanish, Files/browser in English).
+
+For apps that are not Alpine packages (Flatpak, or KDE apps such as Dolphin
+when running from another rootfs), `lang` cannot help: they need their own
+translation bundles / `-lang` subpackages in that distro. Check with
+`find /usr/share/locale/es -name '<app>*.mo'` and install the matching
+package (e.g. `dolphin-lang`, `firefox-lang`) where available.
+
 ## Verification after next Alpine boot
 
 ```sh
