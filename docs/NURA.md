@@ -192,3 +192,37 @@ degraded by it, `sysctl -w kernel.printk="0 4 1 7"` reduces the console noise
 - Sensors: working, orientation reported, ADSP stable after reboot.
 - Audio: sink + UCM + speaker verb working; no APM timeouts.
 - All fixes are userspace on p91 (no kernel changes, no commits to pmaports).
+
+## Suspend / resume on Nura (2026-11-24)
+
+Nura uses **s2idle** (`/sys/power/mem_sleep` = `[s2idle]`): while "suspended"
+the WiFi stays up and the tablet still answers ping/SSH. Resume is **broken**:
+the kernel logs `geni_i2c ... -13`, `xhci-hcd ... xHC error in resume,
+USBSTS 0x401`, `PM: failed to resume async: error -110`, kwin loses the
+FT8203 wake-key input device and the graphical session gets stuck on the tty
+(the compositor processes stay alive but stop rendering). Restarting
+`display-manager` sometimes recovers it; a clean reboot always does.
+
+To avoid the broken deep-suspend path while still saving battery, disable
+automatic suspend and turn the screen off instead (applied to Nura's rootfs):
+
+- `/etc/systemd/sleep.conf.d/99-xun-sleep.conf`:
+  ```
+  [Sleep]
+  SuspendState=freeze
+  ```
+  so `loginctl suspend` uses `freeze` (light, no s2idle) if ever called.
+- `/etc/systemd/logind.conf.d/99-xun-idle.conf`:
+  ```
+  [Login]
+  IdleAction=lock
+  IdleActionSec=15min
+  ```
+  → `busctl get-property ... IdleAction` = `"lock"`, `IdleActionUSec` =
+  900000000. The tablet never auto-suspends on idle; it only locks.
+- `~/.config/kscreenlockerrc`: `[Daemon] Timeout=5` → the screen blank after
+  5 minutes of inactivity (the actual battery saving; no kernel suspend).
+
+Originals backed up to `~/config-backup/{sleep,logind}.conf.orig`.
+After a reboot Plasma comes back normally (`kwin_wayland`, `plasmashell`,
+`display-manager active`) and the settings persist.
