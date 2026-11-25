@@ -361,3 +361,64 @@ Durante la reproducción `/dev/video13` tiene un usuario (confirmado con
 - `AUTO` de libva: hace falta `LIBVA_DRIVER_NAME=venus` (o el alias
   `msm_drv_video.so` que crea `scripts/install.sh`) porque el nombre derivado
   del render node es `msm_drm`.
+
+## Chromium con VA-API sobre Venus — solución final (2026-11-24)
+
+`mpv` funciona con VA-API desde antes; Chromium no porque su contrato de
+VA-API es distinto:
+
+- Chromium **nunca llama `vaSyncSurface`**. Exporta el render target apenas
+  vuelve `vaEndPicture`. Nuestro driver entregaba el frame de forma
+  asíncrona y exportaba una superficie todavía no escrita — el mismo bug que
+  `droidspaces-media-decode` corrigió en v0.4.6.
+- Venus entrega en **orden de display** por defecto y retiene varias imágenes
+  para reordenar (`droidspaces-media-decode` midió hasta 7 frames de retraso),
+  así que esperar el frame dentro de `vaEndPicture` bloqueaba 30 s y
+  congelaba el navegador.
+- El driver de Radxa/CFM880 requiere `/dev/dma_heap/system` accesible y una
+  ruta EGLImage que en Adreno/KGSL+Wayland no funciona; mpv tiene
+  `--vo=dmabuf-wayland`, Chrome no.
+
+### Fix aplicado (userspace, sin recompilar kernel)
+
+Patch: `docs/venus-vaapi-xun-full.patch` (aplica limpio sobre
+`snowf14k3/venus-vaapi-driver` v0.12.0). Añade sobre los fixes anteriores
+(VUI en SPS y mínimo de superficie 16x16):
+
+1. `VENUS_VAAPI_SYNC_END=1`: con esa variable, `vaEndPicture` espera a que
+   el frame esté escrito en la superficie antes de devolver. No afecta a
+   mpv/ffmpeg (no la definen).
+2. `S_CTRL(VIDIOC_DECODER_CMD...)`: fuerza salida en **orden de decode** con
+   `V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY=0` y
+   `..._DISPLAY_DELAY_ENABLE=1`, para que no haya lag de reordenamiento.
+3. Timeout del sync síncrono reducido de 30 s a 3 s.
+
+### Resultado medido
+
+- `/dev/video13` en uso por el GPU process de Chromium (`fuser` = PID del GPU).
+- YouTube H.264 forzado (extensión h264ify), **720p**: 6 drops / 925 frames
+  (0,65 %) en ~54 s, `corrupt=0`; 1080p daba 34/1010 (3,4 %) y software
+  59/1388 (4,25 %) en tiempo comparable.
+- Sin `System error`, sin `-110`, sin `rcg didn't update` en `dmesg`.
+- mpv sigue con VA-API y 0 drops a 720p con `video-sync=display-resample`.
+
+### Launcher persistente
+
+`~/.local/share/applications/org.chromium.Chromium-xun-vaapi.desktop`
+(“Chromium (VA-API xun)”) llama a `~/bin/chromium-vaapi`, que fija:
+
+```sh
+LIBVA_DRIVER_NAME=venus
+LIBVA_DRIVERS_PATH=/usr/lib/aarch64-linux-gnu/dri
+MESA_LOADER_DRIVER_OVERRIDE=msm
+VENUS_VAAPI_SYNC_END=1
+--ozone-platform=wayland
+--render-node-override=/dev/dri/renderD128
+--ignore-gpu-blocklist
+--enable-features=VaapiVideoDecodeLinux,VaapiVideoDecoder,VaapiVideoDecodeLinuxGL
+```
+
+Además quedó fijado `power/control=on` para `5a00000.video-codec` mediante
+`/etc/udev/rules.d/99-xun-venus-pm.rules`, para evitar el `-110` del runtime
+suspend. Reinicio necesario tras un firmware assert; el recovery del kernel
+no revive el hardware.
