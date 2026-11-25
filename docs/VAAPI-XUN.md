@@ -408,3 +408,125 @@ Archivos:
 - `docs/venus-vaapi-xun-full.patch`: patch acumulado v0.12.0 → estado final.
 - `scripts/chromium-vaapi`: wrapper del lanzador.
 - `docs/99-xun-venus-pm.rules`: regla udev de `power/control=on`.
+
+---
+
+## 9. Hipótesis a revisar (investigación en frío)
+
+Lectura adicional posterior al commit `c696857`. **No se tocó Android ni el
+plan de dual boot.** Todo lo de abajo son hipótesis con evidencia de
+documentación/código, **no mediciones propias nuevas**.
+
+### H1. Superficie reciclada sin generaciones ni fences
+
+CFM880 (`docs/architecture.md` de `iris-vaapi`) indica tres requisitos que
+Chrome necesita y nuestro driver no implementa explícitamente:
+
+- superficies exportadas estables, que sobrevivan al ciclo del context;
+- **generaciones** de superficie, para que un frame CAPTURE tardío no
+  sobrescriba una superficie ya reutilizada;
+- **fences** de reserva, para cubrir escrituras asíncronas sobre DMA-BUF
+  exportado.
+
+Nuestro `struct venus_surface` (`src/backend_internal.h`) no tiene generación
+ni fence. `venus_decode_store_frame_locked()` busca la superficie por
+`frame->tag`, que es el `VASurfaceID` enviado en el timestamp del buffer
+OUTPUT. DMD v0.4.7 encontró exactamente este problema en AV1: el cliente
+recicla `VASurfaceID` y hubo que añadir un `frame_seq` aparte.
+
+Chrome exporta toda la piscina de superficies **antes** de decodificar y
+decide con su propio DPB cuándo muestrearlas. Si un frame tardío se escribe en
+un ID ya reciclado, el resultado es un frame viejo en la superficie nueva:
+exactamente el tipo de pérdida/corrupción que estamos viendo.
+
+Cómo probarlo: instrumentar `vaExportSurfaceHandle`, `vaBeginPicture` y el
+callback de frame con `tag`, `VASurfaceID`, `frame_seq` y timestamp; buscar
+casos en los que el frame recibido corresponda a un ID ya reasignado.
+
+### H2. Mi `VENUS_VAAPI_SYNC_END` no es el contrato DMD v0.4.6
+
+DMD v0.4.6 arregló “Chrome采样未写入的surface” así:
+
+- Chrome nunca llama `vaSyncSurface` (0 llamadas; Firefox, 1500).
+- La corrección **no bloquea** esperando el frame destino: antes de que
+  vuelva `vaEndPicture`, escribe en las superficies los frames **ya listos**.
+- Además aplica un gate: solo recoge frames de superficies que Chrome ya
+  exportó como dmabuf (`s->exported`). DMD midió 33,0 → 56,1 fps.
+
+Nuestro fix actual espera hasta 3 s por **la superficie destino** concreta.
+Eso paró el congelamiento de 30 s, pero puede estar bloqueando o descartando
+frames cuando todavía no hay nada listo, o escribiendo en una superficie que
+Chrome aún no ha exportado. Es una aproximación burda del contrato real.
+
+A/B a hacer:
+
+1. Estado actual: espera bloqueante de 3 s por el target.
+2. Modelo DMD: recoger frames ya listos, sin bloquear, solo superficies
+   exportadas; `vaEndPicture` devuelve enseguida.
+
+Medir drops y `CreateContext` en ambos.
+
+### H3. `DISPLAY_DELAY` puede no ser equivalente a `OUTPUT_ORDER=1`
+
+Puse `V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY=0` y
+`V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY_ENABLE=1` para forzar salida en orden
+de decode y quitar el bloqueo de 30 s.
+
+Pero DMD usa un control privado de `msm_vidc`, `OUTPUT_ORDER=1`, y deja el
+reordenamiento al DPB del cliente. En mainline Venus, `vdec_ctrls.c` solo
+copia `display_delay` al HFI; no está demostrado que ambos controles sean
+semánticamente iguales.
+
+Cómo comprobarlo: comparar timestamps de QBUF/DQBUF y orden de
+`VAPictureParameterBuffer`; hacer A/B `DISPLAY_DELAY` 0 vs 1 y ver si cambian
+los drops o el orden de presentación.
+
+### H4. La secuencia de DRC está incompleta
+
+DMD v0.4.4 documenta la secuencia correcta sobre `msm_vidc`:
+`FLUSH_CAPTURE` → esperar `FLUSH_DONE` → `STREAMOFF(CAPTURE)` →
+`REQBUFS(CAPTURE,0)` → reconfigurar → `STREAMON(CAPTURE)` →
+`SESSION_CONTINUE`.
+
+`qcom-venus` mainline no ofrece `FLUSH_DONE` ni `SESSION_CONTINUE`, así que
+no se puede copiar. Mi intento de añadir `DEC_CMD_STOP` + drenaje disparó un
+firmware assert (ver §4.5). Hay que derivar la secuencia stateful estándar
+para `V4L2_EVENT_SOURCE_CHANGE` y probarla con ABR real de YouTube.
+
+### H5. PPS H.264 inicial: `num_ref_idx` de un IDR
+
+`append_pps()` en `src/h264_annexb.c` escribe
+`first_slice->num_ref_idx_l0_active_minus1`. DMD v0.4.6 midió que VA-API
+reporta 0 para el primer IDR y que eso corrompe las primeras imágenes en
+Chrome; su fix usa `num_ref_frames-1` cuando no hay slice parameter fiable.
+
+Nuestro writer podría tener el mismo defecto. Es barato comprobarlo comparando
+las primeras imágenes en Chrome contra la decodificación por software.
+
+### H6. Propiedad de fd / ciclo de vida de sesión (prioridad baja)
+
+DMD v0.4.7 encontró dos crashes de GPU en Chrome que no eran una carrera
+de ejecución:
+
+- `close(0)` 24 veces por session teardown, por un array `extra[]` no
+  inicializado (Chrome intercepta `close()` y valida propiedad de fd);
+- `io_busy` liberado antes de la última referencia, con `DestroyContext`
+  cerrando el fd mientras un hilo aún lo usaba.
+
+Nuestro driver no tiene ese array `extra[]` y el callback es síncrono, pero el
+cierre hace `STREAMOFF` + `REQBUFS(0)` + `close(fd)` directamente. No hay
+evidencia de que esté pasando aquí, pero conviene revisarlo si aparece un
+`GPU process exited unexpectedly`.
+
+### Orden de trabajo propuesto
+
+1. H1 + H2 juntas: instrumentar superficies y probar el modelo DMD de
+   `vaEndPicture` no bloqueante.
+2. H3: verificar `DISPLAY_DELAY` vs orden real.
+3. H4: DRC stateful correcta, con backup del `.so` y reinicio disponible.
+4. H5: PPS inicial, si quedan defectos en las primeras imágenes.
+5. H6 solo si aparece un crash de GPU.
+
+Antes de cualquier prueba: medir Android con el mismo vídeo/códec/resolución
+y duración. Sin esa base no se puede saber si el 0,65 % es aceptable o si el
+objetivo real es 0.
