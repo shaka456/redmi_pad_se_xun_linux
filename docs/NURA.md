@@ -1,5 +1,10 @@
 # Nura (formerly postmarketOS) rootfs on xun — build, sensors, rotation, audio (2026-11-24)
 
+> **VA-API / Venus / Chromium:** see [`VAAPI-XUN.md`](VAAPI-XUN.md) for the
+> full investigation (including the initial "impossible" diagnosis, all
+> failed attempts, the working recipe, and the remaining dropped-frame
+> problem). The sections below are the chronological log inside this file.
+
 Nura (the project formerly called postmarketOS, renamed 2026-09-27) has **no
 device package for `xun` / SM6225**. There is no `device/xiaomi/xun` in
 pmaports; SM6225 devices in Nura's device list are absent. The only other

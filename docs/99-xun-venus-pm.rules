@@ -1,0 +1,3 @@
+# Evita el runtime suspend de Venus (venus_suspend_3xx -> -110) en xun.
+# Instalar en /etc/udev/rules.d/99-xun-venus-pm.rules
+ACTION=="add", SUBSYSTEM=="platform", KERNEL=="5a00000.video-codec", ATTR{power/control}="on"

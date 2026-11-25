@@ -1,0 +1,22 @@
+#!/bin/sh
+# xun: Chromium con VA-API sobre qcom-venus.
+# Copiar a ~/bin/chromium-vaapi y usar desde el escritorio:
+#   ~/.local/share/applications/org.chromium.Chromium-xun-vaapi.desktop
+# No poner "Vulkan" en --enable-features: DMD midió 0 CreateContext con ese flag.
+
+export LIBVA_DRIVER_NAME=venus
+export LIBVA_DRIVERS_PATH=/usr/lib/aarch64-linux-gnu/dri
+export MESA_LOADER_DRIVER_OVERRIDE=msm
+export VENUS_VAAPI_SYNC_END=1
+
+exec flatpak run --filesystem=home \
+  --env=LIBVA_DRIVER_NAME=venus \
+  --env=LIBVA_DRIVERS_PATH=/usr/lib/aarch64-linux-gnu/dri \
+  --env=MESA_LOADER_DRIVER_OVERRIDE=msm \
+  --env=VENUS_VAAPI_SYNC_END=1 \
+  org.chromium.Chromium \
+  --ozone-platform=wayland \
+  --render-node-override=/dev/dri/renderD128 \
+  --ignore-gpu-blocklist \
+  --enable-features=VaapiVideoDecodeLinux,VaapiVideoDecoder,VaapiVideoDecodeLinuxGL \
+  "$@"
