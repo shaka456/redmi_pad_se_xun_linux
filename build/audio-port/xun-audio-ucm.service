@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply xun UCM profile (four speakers + internal mic)
+After=sound.target
+Wants=sound.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/xun-audio-ucm-apply
+
+[Install]
+WantedBy=multi-user.target

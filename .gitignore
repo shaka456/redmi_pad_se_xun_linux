@@ -23,6 +23,7 @@ build/*
 !build/install-packages.txt
 !build/lang-packages.txt
 !build/mktplg.sh
+!build/audio-port/
 !build/rootfs-init.sh
 !build/usb-proxy.py
 !build/config/

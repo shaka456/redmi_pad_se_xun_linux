@@ -1,0 +1,20 @@
+#!/bin/sh
+# Apply the xun UCM verb and enable Speaker + Mic once the sound card is up.
+# EndeavourOS uses PipeWire/WirePlumber, not PulseAudio: the ALSA UCM state
+# must be set explicitly at boot, otherwise the card stays in the generic
+# profile and the internal microphone is never exposed.
+set -u
+CARD=SM6225-Xun
+BATCH=/run/xun-ucm-batch.txt
+
+i=0
+while [ ! -e /dev/snd/controlC0 ]; do
+	i=$((i + 1))
+	[ "$i" -ge 60 ] && exit 0
+	sleep 1
+done
+
+printf 'set _verb HiFi\nset _enadev Speaker\nset _enadev Mic\n' >"$BATCH" || exit 0
+alsaucm -c "$CARD" -b "$BATCH" >/dev/null 2>&1 || exit 0
+logger -t xun-audio-ucm "UCM HiFi applied: Speaker + Mic"
+exit 0
