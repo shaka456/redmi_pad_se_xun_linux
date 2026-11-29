@@ -54,6 +54,22 @@ echo 2047 | sudo tee /sys/class/backlight/panel0-backlight/brightness
 Comprobar que la transición es suave (rampa de 96 niveles/33 ms) y que
 KTZ8866 sigue al panel DCS.
 
+## Jack de 3,5 mm (documento `docs/JACK.md`)
+
+Boot image en reconstrucción con el parche `qcom-common-jack-lineout.patch`
+(el pin `Headphone Jack` escucha también `SND_JACK_LINEOUT`). Al arrancar Linux
+con los audífonos conectados:
+
+```
+grep -i jack /proc/bus/input/devices
+evtest /dev/input/eventN
+amixer -c 0 sget 'Headphone Jack'
+wpctl status
+```
+
+Android detecta el conector de 3 polos como `LINE-OUT=1` (`getevent -S` →
+`00c0`), no como headset.
+
 ## Suspensión moderna (commit en curso, `docs/SUSPEND.md`)
 
 Boot image con `mem_sleep_default=s2idle` ya escrito en `boot_b` (MD5

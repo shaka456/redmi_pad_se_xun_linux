@@ -1,0 +1,14 @@
+--- a/sound/soc/qcom/common.c
++++ b/sound/soc/qcom/common.c
+@@ -335,7 +335,10 @@
+ 	},
+ 	{
+ 		.pin = "Headphone Jack",
+-		.mask = SND_JACK_HEADPHONE,
++		/* xun: a 3-pole plug is reported as LINEOUT by WCD MBHC, not
++		 * HEADPHONE.  Without this bit UCM never sees the jack.
++		 */
++		.mask = SND_JACK_HEADPHONE | SND_JACK_LINEOUT,
+ 	},
+ };
+ 

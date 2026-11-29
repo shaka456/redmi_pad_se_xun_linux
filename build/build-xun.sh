@@ -47,6 +47,17 @@ if ! grep -q 'get_enable_optional(&client->dev, "vddpos")' \
 	}
 fi
 
+# xun's 3.5 mm jack is reported as SND_JACK_LINEOUT (WCD MBHC) when a
+# 3-pole plug is inserted; the generic jack pin only watches HEADPHONE,
+# so UCM never enables the Headphones device.
+if ! grep -q 'SND_JACK_HEADPHONE | SND_JACK_LINEOUT' \
+	"$SRC/sound/soc/qcom/common.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/qcom-common-jack-lineout.patch" || {
+		echo "qcom-common jack-lineout patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+
 # Venus on AR50_LITE (sm6225/xun): the gcc_vcodec0 GDSC needs
 # HW_CTRL_TRIGGER or the video core never leaves reset. This hunk is not
 # included in xun-all-changes.patch, so re-apply it on a fresh tree.
