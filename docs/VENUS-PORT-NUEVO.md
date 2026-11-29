@@ -160,8 +160,13 @@ paquetes musl. En glibc habría que reconstruirlos o usar lo que ya existe en
 el multiboot (Ubuntu 26.10 con GNOME, Arch/Fedora con Plasma y
 `plasmalogin.service`).
 
-Conclusión: si el objetivo es glibc, Nura aporta poco: ya hay rootfs glibc en
-el esquema multiarranque y todos los hallazgos del decoder aplican igual.
+Conclusión corregida: si el objetivo es glibc, **no queda ningún rootfs glibc
+en la tablet**. La restauración de la tabla de particiones stock (tras el
+cuelgue en fastboot) borró Ubuntu, Arch, Fedora y Nura del eMMC. Solo está el
+Alpine musl de la SD. Los hallazgos del decoder siguen siendo válidos para
+cualquier distro glibc que se instale en el futuro, pero habría que crear ese
+rootfs desde cero (SD o nueva partición). Nura aportaría poco: su rootfs es
+musl y su UI es Plasma Mobile.
 
 ## Diferencia con el trabajo anterior
 
