@@ -128,6 +128,14 @@ Es decir, Chromium está cayendo a decode software de VP9; la medición de
 caídas es del pipeline software, no de Venus. Falta arreglar la interop
 EGL/VA-API antes de poder atribuirle el resultado al driver.
 
+### **PENDIENTE** — interop EGL/VA-API en Chromium
+
+Antes de atribuir las caídas al decoder hay que hacer que `fuser /dev/video13`
+muestre el PID del GPU process. Bloqueado por
+`EGL display does not support requested client API 'OpenGL' (supported:
+OpenGL_ES)`. Investigar `--use-gl=egl`, `--use-angle=gl-egl`, quitar
+`MESA_LOADER_DRIVER_OVERRIDE=msm` y/o `--ozone-platform=x11`.
+
 ## Diferencia con el trabajo anterior
 
 El driver anterior usaba un único diff acumulado con fuzz y HEVC decode
