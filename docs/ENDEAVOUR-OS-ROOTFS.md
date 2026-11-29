@@ -45,6 +45,12 @@ pantalla):
   `network`.
 * `hostname = xun-endeavouros`.
 * `sshd.service` habilitado en `multi-user.target.wants`.
+* Audio (mismo fix que Ubuntu/Fedora/Arch):
+  - árbol UCM2 completo en `/usr/share/alsa/ucm2/`
+    (incluye `conf.d/sm4250/SM6225-Xun.conf`),
+  - `/lib/firmware/qcom/sm4250/SM6225-Xun-tplg.bin` (16 KB, MD5
+    `7a94bf425d51fc528477efd9a172f163`),
+  - regla errónea `99-xun-audio.conf` de WirePlumber eliminada.
 * Reglas udev copiadas a `/etc/udev/rules.d/`:
   - `99-xun-touch.rules` → matriz affine de libinput
     `1.0257 0 -0.0257 0 1 0` (válida en Wayland; en X11 requiere la
