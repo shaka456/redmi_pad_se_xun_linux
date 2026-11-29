@@ -1,0 +1,8 @@
+# Make every video4linux node (/dev/video*) usable by any user on xun.
+# This covers the Venus decoder/encoder (video12/video13 in mainline) and
+# the VFE camera nodes, without depending on group membership.
+#
+# Install: sudo install -m 0644 99-xun-video.rules /etc/udev/rules.d/
+# Apply now: sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=video4linux
+
+ACTION=="add|change", SUBSYSTEM=="video4linux", GROUP="video", MODE="0666"

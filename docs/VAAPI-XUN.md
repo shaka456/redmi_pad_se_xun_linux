@@ -227,13 +227,20 @@ MD5 verificados en la sesión final:
 
 ```sh
 sudo chgrp video /dev/dma_heap/system
-sudo chmod 660 /dev/dma_heap/system
+sudo chmod 666 /dev/dma_heap/system   # zero-copy también para usuarios fuera del grupo video
 sudo tee /etc/udev/rules.d/99-xun-venus-pm.rules >/dev/null <<'EOF'
 ACTION=="add", SUBSYSTEM=="platform", KERNEL=="5a00000.video-codec", ATTR{power/control}="on"
 EOF
+
+# /dev/video* accesible para cualquier usuario (no solo el grupo video)
+sudo install -m 0644 docs/99-xun-video.rules /etc/udev/rules.d/99-xun-video.rules
+sudo udevadm control --reload
+sudo udevadm trigger --subsystem-match=video4linux
 ```
 
 `gustavo` está en `video` y `render`. `renderD128` es `root:render 666`.
+Con la regla `99-xun-video.rules` los nodos quedan `root:video 0666`, así que
+cualquier usuario puede abrir `/dev/video*` sin pertenecer al grupo `video`.
 
 ### 5.4 Launcher de Chromium
 
