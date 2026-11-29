@@ -1,130 +1,161 @@
 # Cameras
 
-Status: the modules and their wiring are known, the mainline drivers and
-device-tree nodes are in place, but the sensor dies do not answer on I2C.
-The CAMSS/CCI side works; the module EEPROM and the rear actuator on the same
-flex do answer. The remaining fault is below the configuration level (the
-sensor's VANA/DVDD feed or the dies themselves).
+Estado (2026-11-29): **cámara funcionando en Android; el root cause del fallo en
+Linux identificado y corregido en el DTS, pendiente de probar en el próximo
+arranque del kernel mainline**. Ya no se sostiene la hipótesis de "die
+dañado / VANA desconectado": el sensor responde en Android en las mismas
+patillas.
 
-## Modules on this unit
+## 1. Evidencia nueva desde Android
 
-`build/live/props.txt` holds the factory module selection and the per-module
-fuse IDs:
+Dispositivo: `192.168.0.35:36123`. App lanzada desde el asistente:
 
 ```
-persist.vendor.camera.mi.module.info = wide=aac_gc08a3_i;front=aac_hi556_i;
+adb -s 192.168.0.35:36123 shell 'am start -n org.lineageos.aperture/.CameraLauncher'
+```
+
+Propiedades reales de esta unidad (corrigen el doc anterior):
+
+```
+persist.vendor.camera.mi.module.info = wide=aac_gc08a3_i;front=aac_gc05a2_ii;
 persist.vendor.camera.wide            = aac_gc08a3_i
-persist.vendor.camera.front           = aac_hi556_i
-vendor.camera.sensor.rearMain.fuseID  = _aac0024 0A1E2543 30333436 3332…
-vendor.camera.sensor.frontMain.fuseID = _aac0022 05563830 32371600 002F21…
+persist.vendor.camera.front           = aac_gc05a2_ii
 ```
 
-The rear 8 MP camera is a GalaxyCore **GC08A3**; the front 5 MP camera is a
-Hynix **HI556**. The GC05A2 and HI556 entries in the vendor camera libraries
-are the other module variants. The fuse IDs above are read back from the
-module EEPROM at I2C address `0x51`, which matches the factory data.
+La frontal **no es HI556**, es GC05A2. dmesg limpio, al abrir y al girar:
 
-The matching mainline drivers are `drivers/media/i2c/gc08a3.c` and
-`drivers/media/i2c/hi556.c`; `ov08d10.c` and `gc05a2.c` cover the variants
-and are enabled too.
+```
+CAM_ACQUIRE_DEV Success, sensor_id:0x8a3,sensor_slave_addr:0x20   # trasera
+CAM_START_DEV   Success, sensor_id:0x8a3,sensor_slave_addr:0x20
+CAM_RELEASE_DEV Success, sensor_id:0x8a3,sensor_slave_addr:0x20
+CAM_ACQUIRE_DEV Success, sensor_id:0x5a2,sensor_slave_addr:0x7e   # frontal
+CAM_START_DEV   Success, sensor_id:0x5a2,sensor_slave_addr:0x7e
+Probe success,slot:0,slave_addr:0x20,sensor_id:0x8a3
+Probe success,slot:1,slave_addr:0x7e,sensor_id:0x5a2
+```
 
-## Board wiring
+Los `slave_addr` impresos por Qualcomm son direcciones de **8 bits**: el
+código hace `cci_client->sid = i2c_info->slave_addr >> 1`
+(`cam_sensor_update_i2c_info()`). El propio chromatix lo confirma: el EEPROM
+tiene `slaveAddress = 0xa2` y en Linux responde en `0x51`. Por tanto las
+direcciones de 7 bits son:
 
-| | Rear | Front |
+| Sensor | 8 bits (Android) | 7 bits (mainline `reg`) |
 | --- | --- | --- |
-| CCI bus | `cci_i2c0` (master 0) | `cci_i2c1` (master 1) |
-| CSI PHY | CSIPHY0 | CSIPHY2 |
-| MCLK | MCLK0, GPIO 20, 19.2 MHz | MCLK1, GPIO 21, 19.2 MHz |
-| Reset | GPIO 18 | GPIO 24 |
-| AVDD / VANA (2.8 V) | PM6125 L21 | PM6125 L21 |
-| DVDD / VDIG (1.2 V) | PM6125 L1 | PM6125 L1 |
-| DOVDD / VIO (1.8 V) | PM6125 L13 | PM6125 L13 |
-| VAF (2.8 V) | PM6125 L19 | — |
-| Data lanes | 4, 336 MHz link | 2, 437 MHz link |
+| GC08A3 trasero | `0x20` | **`0x10`** |
+| GC05A2 frontal | `0x7e` | **`0x3f`** |
 
-The nodes are in `build/kernel-dts/sm6225-xiaomi-xun.dts`:
-`rear_camera` at CCI0 address 0x31 and `front_camera` at CCI1 address 0x20,
-the CAMSS endpoints, and the MCLK pinmux on GPIO 20/21.
+El DTS mainline tenía `camera@31` (rear) y `camera@20` (front, además con
+driver HI556). Es decir, **nunca se sondearon las direcciones correctas con
+el driver correcto**. El log de arranque mainline lo corrobora:
 
-The wiring was cross-checked against the xun-specific DTBO overlay in the
-LineageOS device tree prebuilts (`prebuilts/dtbo.img`, entries with model
-"KHAJE IDP nopmi xun"). It declares the same sensor nodes and the same
-`L1A`/`L21A`/`L13A` rails, so this is not a generic IDP configuration.
+```
+gc08a3 0-0031: Error reading reg 0x03f0: -6
+gc08a3 0-0031: failed to read chip id
+hi556  1-0020: failed to find sensor: -5
+```
 
-`build/patches/hi556-dt.patch` adds OF matching to the HI556 driver and makes
-it identify at probe; upstream the driver is only reachable through ACPI.
+El ID de chip coincide con los drivers mainline: `GC08A3_CHIP_ID = 0x08a3`,
+`GC05A2_CHIP_ID = 0x05a2`, ambos en el registro `0x03f0`.
 
-## What answers on the CCI buses
+Otra diferencia real: el DTS ponía 24 MHz en MCLK0; el FDT de Android y el
+chromatix (`powerSetting` → `19200000`) dicen **19,2 MHz** para ambos sensores.
 
-| Bus | Address | Device | Note |
-| --- | --- | --- | --- |
-| CCI0 | 0x0c | CN3927V actuator | Only answers while L19 (VAF) is on |
-| CCI0 | 0x51 | module EEPROM | Returns the rear fuse ID |
-| CCI1 | 0x51 | module EEPROM | Returns the front fuse ID |
-| CCI1 | 0x59 | unknown | Answers 0xff, not a HI556 chip ID |
+## 2. Cableado (FDT de Android, `build/live-fdt.dtb`)
 
-The sensor addresses (rear 0x31/0x36/0x37, front 0x20) do not ACK. A
-0x08..0x77 scan on both buses, with all four MCLK outputs, all rails on and
-the reset candidates 18/24/19/65 at both levels, finds only the devices in
-the table above.
+| | Trasera | Frontal |
+| --- | --- | --- |
+| CCI master | 0 (`i2c-bus@0`) | 1 (`i2c-bus@1`) |
+| CSIPHY | 0 | 2 |
+| MCLK | GPIO 20, 19,2 MHz | GPIO 21, 19,2 MHz |
+| Reset | GPIO 18, activo bajo | GPIO 24, activo bajo |
+| AVDD/VANA | PM6125 L21 | PM6125 L21 |
+| DVDD/VDIG | PM6125 L1 | PM6125 L1 |
+| DOVDD/VIO | PM6125 L13 | PM6125 L13 |
+| VAF (actuator CN3927V) | PM6125 L19 | — |
+| Data lanes | 4, 336 MHz | 2, 448 MHz |
 
-## Rail isolation
+Los phandles del FDT en vivo (`cam_vdig=0x1ab`, `cam_vio=0x1b2`,
+`cam_vana=0x1b6`, `cam_clk=0x1dd`) resuelven a `pm6125_l1`, `pm6125_l13`,
+`pm6125_l21` y `gcc_camss_top_gdsc`. Las tensiones y el orden de rails del
+DTS actual ya son correctos; lo que faltaba era dirección, driver y reloj.
 
-With the module EEPROM as the probe, disabling one rail at a time gives:
+## 3. Cambio aplicado al DTS
 
-| Rail removed | EEPROM |
-| --- | --- |
-| AVDD / L21 | still answers |
-| DVDD / L1 | still answers |
-| DOVDD / L13 | stops answering (`-ETIMEDOUT`) |
+En `build/kernel-dts/sm6225-xiaomi-xun.dts`:
 
-So VIO = L13 is confirmed at the module, and the actuator confirms
-VAF = L19. The VANA (L21) and DVDD (L1) feed cannot be confirmed from the
-AP.
+* `rear_camera`: `camera@31` → `camera@10`, `reg = <0x10>`,
+  `assigned-clock-rates = <19200000>`, y se añade `207000000` al menú de
+  link-frequencies del endpoint.
+* `front_camera`: `camera@20` → `camera@3f`, `reg = <0x3f>`,
+  `compatible = "galaxycore,gc05a2"` (antes `hynix,hi556`), endpoint
+  `gc05a2_ep`, link-frequencies `448000000 224000000` (antes `437000000`,
+  valor del HI556).
+* Comentario de cabecera actualizado.
 
-## Vendor power sequence
+Verificado con `cpp` + `dtc`: compila sin errores (solo los warnings
+preexistentes de `simple_bus_reg`/`unique_unit_address`). Copiado también a
+`build/src/linux-7.3.5/...` para el siguiente `build-xun.sh`.
 
-The power-up sequence is in the module's Chromatix data
-(`com.qti.sensormodule.m84_aac_gc08a3_i.bin`, symbol `sensorDriverData` →
-`powerSetting`):
+## 4. strace de la pila Android
 
-| Step | Rail | Value | Delay |
-| --- | --- | --- | --- |
-| 1 | VIO | on | 1 ms |
-| 2 | VDIG | on | 5 ms |
-| 3 | VANA | on | 5 ms |
-| 4 | RESET | 1 | 1 ms |
-| 5 | MCLK | 19200000 | 5 ms |
-| 6 | VAF | on | 5 ms |
+Trazas en `/home/deck/xun-codec-re/traces/camera/`
+(`cam-provider.log`, `cam-server.log`, `logcat.txt`, `dmesg-cam.txt`):
 
-The driver was changed to follow this order, MCLK was set to 19.2 MHz and
-L19 (VAF) was powered. This matches the vendor configuration; the sensor
-still does not answer.
+* Proceso provider: `vendor.camera-provider-2-4-service_64`, PID 1268.
+  `cameraserver`, PID 1734. App: `org.lineageos.aperture`, PID 6303.
+* Nodos usados: `/dev/video0` (rear, 10 210 accesos) y `/dev/video1`
+  (front, 26 237 accesos), ambos `char 81:x` (video4linux).
+* ioctls dominantes sobre esos nodos:
+  * `_IOC(_IOC_READ|_IOC_WRITE, 0x56, 0xc0, 0x18)` — 27 853 veces.
+    `0x56='V'`, `0xc0 = BASE_VIDIOC_PRIVATE+0`: ioctl privado Qualcomm de
+    configuración (paquetes CRMQ/CAM), no un ioctl V4L2 estándar.
+  * `VIDIOC_DQEVENT` — 8 594 veces (eventos SOF).
+* Librerías del sensor cargadas en el provider:
+  `com.qti.sensor.m84_aac_gc08a3_i.so`,
+  `com.qti.sensor.m84_aac_gc05a2_ii.so`, más módulos
+  `com.qti.sensormodule.*.bin`, chromatix, EEPROM y actuator.
+* `Skip Frame: req … not ready on link … dev: cam-sensor` es ruido normal del
+  request-manager mientras se estabiliza el stream; no es un error de I2C.
 
-## Configurations tested without effect
+Conclusión: el camino útil para Linux no es replicar esos ioctls privados,
+sino dejar que CAMSS/mainline hable CCI y CSI directamente con el sensor.
 
-- all four MCLK outputs (GPIO 20/21/27/28) at 19.2 and 24 MHz;
-- reset candidates GPIO 18/24/19/65, both electrical levels;
-- regulator load votes matching the vendor `rgltr-load-current` values;
-- 400 kHz CCI instead of the default standard mode;
-- VAF enabled last in the vendor order (and VAF always-on);
-- CAMSS kept runtime-active so the top GDSC is on before MCLK;
-- L20 driven at 2.8 V as an alternate VANA rail.
+## 5. REA: la librería del sensor no contiene el hardware
 
-## Remaining hypotheses
+Analizado `com.qti.sensor.m84_aac_gc08a3_i.so`
+(SHA-256 `d6daf5dd268f7d96a1610495becab4ae139ee587a654bf3641e59f44b5d00d69`).
 
-1. The module's VANA/DVDD pins do not reach the board rails (connector or
-   flex fault).
-2. The sensor dies are damaged.
+Solo cuatro funciones propias: `CalculateExposure`, `FillExposureSettings`,
+`GetSensorLibraryAPIs`, `FUN_001050e0`. `GetSensorLibraryAPIs` rellena una
+tabla de cuatro entradas:
 
-Both need a hardware check: measure VANA (2.8 V) and DVDD (1.2 V) at the
-camera connector, reseat the module, or boot the stock image to see whether
-the camera works there. Software cannot distinguish them further.
+```
+api[0x10] = &DAT_00107464
+api[0x18] = CalculateExposure
+api[0x20] = FillExposureSettings
+api[0x04] = 1                       // versión
+```
 
-## Reproducing the vendor data
+No hay register maps, GPIOs, relojes ni direcciones I2C en el `.so`. Todo eso
+vive en `com.qti.sensormodule.*.bin`. Por tanto REA no aporta más para el
+bring-up una vez decodificado el chromatix; el trabajo está en el DTS y en el
+driver mainline.
 
-The vendor partition is the `vendor_a` logical partition inside `super`.
-On the tablet:
+Datos decodificados con `go-chromatix2libcamera` (guardados en
+`/home/deck/xun-codec-re/camera/sensorDriverData-*.json`):
+
+| | GC08A3 | GC05A2 |
+| --- | --- | --- |
+| `slaveAddress` (8 bits) | `0x20` | `0x7e` |
+| resolución | 3264×2448 | 2592×1944 |
+| MCLK | 19 200 000 | 19 200 000 |
+| EEPROM `slaveAddress` | `0xa2` | `0xa2` |
+| actuator | CN3927V | — |
+
+## 6. Reproducir los datos vendor
+
+El vendor partition es `vendor_a` dentro de `super`. En Android:
 
 ```
 L=$(losetup -f)
@@ -133,34 +164,30 @@ losetup -o $((11073536*512)) --sizelimit $((1009488*512)) $L \
 mount -t erofs -o ro $L /mnt/vendor
 ```
 
-The module data and camera libraries are then under
-`/mnt/vendor/lib64/camera/`. The power list is decoded with
-[go-chromatix2libcamera](https://github.com/W-Floyd/go-chromatix2libcamera):
+Decodificar el módulo:
 
 ```
 go-chromatix2libcamera dump -name sensorDriverData \
-	com.qti.sensormodule.m84_aac_gc08a3_i.bin
+	/mnt/vendor/lib64/camera/com.qti.sensormodule.m84_aac_gc08a3_i.bin
 ```
 
-The same tool decodes the EEPROM map and the actuator data.
+## 7. Siguiente paso
 
-The xun DTBO overlay is in `aosp-device-tree/prebuilts/dtbo.img` from the
-device dump; the DTB entries with model "KHAJE IDP nopmi xun" are the
-relevant ones.
-
-## Testing when a sensor probes
+1. Reconstruir kernel + DTB (`build/build-xun.sh`) y arrancar Linux desde el
+   menú del initramfs.
+2. Verificar en el primer arranque:
 
 ```
-dmesg | grep -iE 'gc08a3|hi556|camss|cci'
-ls /dev/media* /dev/video*
-```
-
-Then check the media graph and stream:
-
-```
+dmesg | grep -iE 'gc08a3|gc05a2|cci|camss'
 media-ctl -p -d /dev/media0
-v4l2-ctl -d /dev/video0 --list-formats-ext
+v4l2-ctl -d /dev/video0 --list-formats-ext   # o el nodo que corresponda
 ```
 
-`v4l-utils` and `libcamera` need the sensor subdevice to be present before
-the CAMSS pipeline can be linked.
+Esperado: `gc08a3 0-0010` y `gc05a2 1-003f` hacen probe y crean subdevs.
+Si falla con `-ETIMEDOUT`, el siguiente sospechoso es el gate de MCLK/CAMSS
+(no el address). Si hace probe pero no hay stream, comparar los registros de
+`regSetting` del chromatix con las tablas `mode_*` de los drivers mainline.
+
+Plan de reserva si el camino nativo no prospera: el bridge de Rungic
+(`docs/CAMERAS-SOURCES.md`, doc 33), APK Camera2 + socket Unix + PipeWire,
+sin depender de que los sensores probeen en Linux.

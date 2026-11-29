@@ -1166,7 +1166,10 @@
 	};
 };
 
-/* Cameras: rear GC08A3 on CSIPHY0, front HI556 on CSIPHY2 */
+/* Cameras: rear GC08A3 on CSIPHY0, front GC05A2 on CSIPHY2.
+ * Addresses are the 7-bit values derived from the Android 8-bit
+ * sensor_slave_addr (rear 0x20 >> 1 = 0x10, front 0x7e >> 1 = 0x3f).
+ */
 &tlmm {
 	cam_sensor_mclk0_default: cam-sensor-mclk0-default {
 		pins = "gpio20";
@@ -1204,8 +1207,8 @@
 
 			csiphy2_ep: endpoint {
 				data-lanes = <1 2>;
-				link-frequencies = /bits/ 64 <437000000>;
-				remote-endpoint = <&hi556_ep>;
+				link-frequencies = /bits/ 64 <448000000 224000000>;
+				remote-endpoint = <&gc05a2_ep>;
 			};
 		};
 	};
@@ -1218,13 +1221,13 @@
 /* sm6225.dtsi does not label the CCI child buses; address them by path. */
 &cci {
 	i2c-bus@0 {
-		rear_camera: camera@31 {
+		rear_camera: camera@10 {
 			compatible = "galaxycore,gc08a3";
-			reg = <0x31>;
+			reg = <0x10>;
 
 			clocks = <&gcc GCC_CAMSS_MCLK0_CLK>;
 			assigned-clocks = <&gcc GCC_CAMSS_MCLK0_CLK>;
-			assigned-clock-rates = <24000000>;
+			assigned-clock-rates = <19200000>;
 
 			reset-gpios = <&tlmm 18 GPIO_ACTIVE_LOW>;
 			avdd-supply = <&pm6125_l21>;
@@ -1234,7 +1237,7 @@
 			port {
 				gc08a3_ep: endpoint {
 					data-lanes = <1 2 3 4>;
-					link-frequencies = /bits/ 64 <336000000>;
+					link-frequencies = /bits/ 64 <336000000 207000000>;
 					remote-endpoint = <&csiphy0_ep>;
 				};
 			};
@@ -1242,9 +1245,9 @@
 	};
 
 	i2c-bus@1 {
-		front_camera: camera@20 {
-			compatible = "hynix,hi556";
-			reg = <0x20>;
+		front_camera: camera@3f {
+			compatible = "galaxycore,gc05a2";
+			reg = <0x3f>;
 
 			clocks = <&gcc GCC_CAMSS_MCLK1_CLK>;
 			clock-names = "clk";
@@ -1257,9 +1260,9 @@
 			dovdd-supply = <&pm6125_l13>;
 
 			port {
-				hi556_ep: endpoint {
+				gc05a2_ep: endpoint {
 					data-lanes = <1 2>;
-					link-frequencies = /bits/ 64 <437000000>;
+					link-frequencies = /bits/ 64 <448000000 224000000>;
 					remote-endpoint = <&csiphy2_ep>;
 				};
 			};
