@@ -347,15 +347,84 @@ Implicación directa para el port: el conjunto de códecs que Android expone es
 **la intersección entre una tabla compilada en la librería y el JSON de
 target**. En este dispositivo el JSON habilita 9 decoders y 4 encoders.
 
+## 4c. Evidencia dinámica: strace de una sesión real (YouTube 1080p)
+
+Comando (root por `su`, `strace` del sistema v4.25):
+
+```sh
+strace -f -tt -yy -p 1317 -e trace=ioctl -o /data/local/tmp/codec-hwcodec.log
+strace -f -tt -yy -p 1770 -e trace=ioctl -o /data/local/tmp/codec-codec.log
+strace -f -tt -yy -p 1794 -e trace=ioctl -o /data/local/tmp/codec-swcodec.log
+```
+
+Logs copiados a `xun-codec-re/traces/` (`codec-hwcodec.log` 6,4 MB / 54487
+líneas). Resultados:
+
+| ioctl en `/dev/video32` | cantidad |
+|---|---:|
+| `VIDIOC_DQBUF` | 9116 |
+| `VIDIOC_QBUF` | 6140 |
+| `VIDIOC_G_FMT` | 14 |
+| `VIDIOC_S_CTRL` | 10 |
+| `VIDIOC_ENUM_FMT` | 7 |
+| `VIDIOC_STREAMON` | 6 |
+| `VIDIOC_G_CTRL` | 6 |
+| `VIDIOC_S_FMT` | 5 |
+| `VIDIOC_REQBUFS` | 4 |
+| `VIDIOC_STREAMOFF` | 2 |
+| `SUBSCRIBE_EVENT` / `G_SELECTION` / `DQEVENT` | 1 cada uno |
+
+IDs de control observados en `VIDIOC_S_CTRL`:
+
+```
+0x00992015  value=1
+0x00992016  value=1
+0x00992018  value=1
+0x00992019  value=1 → 0
+0x0099201e  value=1
+0x0099201f  value=1
+0x00992023  value=4
+0x0099202a  value=0   (repetido 3 veces)
+```
+
+Secuencia de configuración observada ( coincide con el pseudocódigo de
+`configureV2`):
+
+1. `VIDIOC_SUBSCRIBE_EVENT`
+2. `G_FMT` OUTPUT con `H264` 320x240; `S_FMT` OUTPUT `VP90` 96x96
+   (sondeo de capabilities, no el vídeo real).
+3. `S_CTRL 0x992023 = 4`
+4. `G_FMT` CAPTURE `NV12` 384x256, `ENUM_FMT`, `S_FMT` CAPTURE
+   **1920x1080 → el driver la redondea a 1920x1088**, `bytesperline=1920`,
+   `sizeimage=3133440`.
+5. `S_CTRL` en cadena: `0x99202a=0`, `0x99201e=1`, `0x992015=1`,
+   `0x992016=1`, `0x992018=1`, `0x99201f=1`, `0x992019=1→0`.
+6. `STREAMON` ×6, luego `QBUF`/`DQBUF` sostenidos.
+7. Un `S_FMT` posterior a 1920x1080 devuelve `-EBUSY` mientras el stream
+   sigue activo (esperado).
+
+**Hechos importantes**:
+
+- Solo aparece `/dev/video32`. **No hay ni un solo ioctl en `/dev/video33`**
+  durante la reproducción: el encoder no se usa para este caso.
+- El control `0x0099202a` se reenvía periódicamente (3 veces), probablemente
+  un "keepalive"/config de sesión.
+- La altura real del buffer es 1088 (alineamiento a 32/64 del hardware),
+  dato crítico para un port que calcule `sizeimage`.
+
+Esto confirma dinámicamente lo inferido del estático: el stack usa
+`msm_vidc` con controles privados `0x009920xx`, salida NV12 multip lane y
+V4L2 stateful M2M.
+
 ## 5. Incógnitas y trabajo pendiente
 
 - [x] Pasar por REA `libqcodec2_basecodec.so`, `libqcodec2_platform.so`,
       `libcodec2_hidl_plugin.so` y `libOmxCore.so` (hecho en 4b).
 - [x] Extraer `QC2Codec_GetPlugin` y su vtable (hecho arriba).
+- [x] Confirmar con `strace -e ioctl` en el dispositivo cuáles controles se
+      usan en una sesión real de decode (hecho en 4c).
 - [ ] Recuperar el header `msm_vidc_controls.h` (o equivalentes) para dar
-      nombre a los IDs `0x009920xx` observados en `setCodecConfig`.
-- [ ] Confirmar con `strace -e ioctl` en el dispositivo cuáles controles se
-      usan en una sesión real de decode (evidencia dinámica, aún no hecha).
+      nombre a los IDs `0x00992015`..`0x0099202a` observados en el strace.
 - [ ] Comprobar si `/dev/video33` es exclusivamente encoder y si las sesiones
       secure usan un nodo distinto (las cadenas `*.secure` existen, pero no
       se vio el path correspondiente).
