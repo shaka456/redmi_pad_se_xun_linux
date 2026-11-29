@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run a GUI app on the performance cluster only (cpu4-7).
+# This is the userspace equivalent of Android putting a foreground player on
+# the big cluster.  Intended for desktop Exec= lines, e.g. mpv.
+exec taskset -c 4-7 "$@"

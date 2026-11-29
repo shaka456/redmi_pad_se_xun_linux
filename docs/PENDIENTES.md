@@ -1,0 +1,53 @@
+# Pruebas pendientes en la tablet (modo Linux)
+
+Lista viva. Todo lo que aquí aparece ya está implementado o desplegado; solo
+falta verificar con el dispositivo arrancado en Linux (actualmente está en
+Android).
+
+## Audio (port `90b8284`)
+
+`docs/AUDIO-PORT.md`. Al arrancar Linux:
+
+```
+systemctl status xun-audio-ucm
+amixer -c 0 sget 'AUX_RDAC Switch'      # debe estar 1
+amixer -c 0 sget 'EAR_RDAC Switch'      # debe estar 1 (antes no existía en el path)
+amixer -c 0 sget 'TX SMIC MUX1'         # debe mostrar SWR_MIC4
+wpctl status                            # o: pactl list short sources
+```
+
+Reproducir un tono estéreo y confirmar que suenan los cuatro altavoces, y
+grabar unos segundos para confirmar que el micrófono interno aparece y captura.
+Pendiente además la comprobación física de qué par (AUX o EAR) queda a cada
+lado en cada orientación; con eso se activará el conmutador por rotación.
+
+## Cámaras (commits `8fe1340` … `55951d9`)
+
+Boot image ya escrito en `boot_b` desde Android. Arrancar Linux y comprobar:
+
+```
+dmesg | grep -iE 'gc08a3|gc05a2|cci|camss'
+```
+
+Esperado: `gc08a3 0-0010` y `gc05a2 1-003f` en probe. Si sale `-ETIMEDOUT`,
+sospechoso siguiente: gate de MCLK/CAMSS. Respaldo: `build/out/boot-xun.prev.img`.
+
+## Rotación (commit `02e780f`)
+
+Stack SSC compilado e instalado (`ssccli --sensor accelerometer` daba lecturas
+reales en Android-side del rootfs). En la sesión gráfica de Linux comprobar que
+aparece el toggle de rotación automática en Ajustes → Pantalla y que gira.
+
+## Gobernador de CPU
+
+Ver `docs/CPU-GOVERNOR.md`. Tras arrancar:
+
+```
+systemctl status xun-cpu-governor
+cat /sys/devices/system/cpu/cpu{0,4}/cpufreq/scaling_governor   # schedutil
+cat /sys/fs/cgroup/user.slice/cpuset.cpus.effective            # 0-2,4-7
+xun-cpu-probe <pid>      # reparto little (0-3) vs big (4-7) de una app
+```
+
+Comparar con la tabla de Android y decidir si hay que afinar los muxes por
+orientación o añadir scopes de apps pesadas a `AllowedCPUs=4-7`.

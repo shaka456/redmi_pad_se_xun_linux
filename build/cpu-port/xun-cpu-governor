@@ -1,0 +1,30 @@
+#!/bin/sh
+# xun CPU policy, one-shot at boot.
+#
+# The eight CPUs are two clusters: cpu0-3 are the efficiency cores (Cortex-A53,
+# capacity 1024, max 1.9 GHz) and cpu4-7 are the performance cores
+# (Cortex-A73, capacity 1638, max 2.4 GHz).  Android uses WALT plus cpusets:
+# foreground/top-app can use both clusters, background/system-background stay
+# on the little ones.  Mainline has EAS + schedutil and the same capacity
+# data, so we only need to pick the governor and expose the cpuset split
+# (the systemd drop-in in user.slice.d does the latter).
+set -u
+
+for g in /sys/devices/system/cpu/cpu[0-7]/cpufreq/scaling_governor; do
+	[ -w "$g" ] || continue
+	echo schedutil >"$g" 2>/dev/null || true
+done
+
+# Faster up-response on the big cluster: the video/render threads that we pin
+# there (see scripts/chromium-vaapi: 32 -> 6 dropped frames) benefit from it.
+for c in 4 5 6 7; do
+	f=/sys/devices/system/cpu/cpu$c/cpufreq/schedutil/up_rate_limit_us
+	[ -w "$f" ] && echo 1000 >"$f" 2>/dev/null || true
+done
+for c in 0 1 2 3; do
+	f=/sys/devices/system/cpu/cpu$c/cpufreq/schedutil/up_rate_limit_us
+	[ -w "$f" ] && echo 4000 >"$f" 2>/dev/null || true
+done
+
+logger -t xun-cpu "governor=schedutil, big=4-7, little=0-3" 2>/dev/null || true
+exit 0

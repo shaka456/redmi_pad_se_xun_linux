@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Show where a process' threads actually ran: little (0-3) vs big (4-7)."""
+import sys, time, pathlib
+
+def tasks(pid):
+    d = {}
+    for p in pathlib.Path(f'/proc/{pid}/task').iterdir():
+        try:
+            s = (p/'stat').read_text()
+            rest = s[s.rfind(')')+2:].split()
+            d[int(p.name)] = (int(rest[11]) + int(rest[12]), int(rest[36]))
+        except (OSError, IndexError, ValueError):
+            pass
+    return d
+
+def main():
+    if len(sys.argv) < 2:
+        print(f'usage: {sys.argv[0]} PID [seconds]', file=sys.stderr)
+        return 2
+    pid = sys.argv[1]
+    secs = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
+    n = 10
+    prev = tasks(pid)
+    hits = {i: 0 for i in range(8)}
+    for _ in range(n):
+        time.sleep(secs / n)
+        cur = tasks(pid)
+        for tid, (ticks, cpu) in cur.items():
+            dt = ticks - prev.get(tid, (ticks, cpu))[0]
+            if dt > 0 and 0 <= cpu < 8:
+                hits[cpu] += dt
+        prev = cur
+    total = sum(hits.values()) or 1
+    little = sum(hits[i] for i in range(4))
+    big = sum(hits[i] for i in range(4, 8))
+    print(' '.join(f'c{i}={100*hits[i]/total:5.1f}%' for i in range(8)))
+    print(f'little(0-3)={100*little/total:.1f}%  big(4-7)={100*big/total:.1f}%')
+    return 0
+
+if __name__ == '__main__':
+    sys.exit(main())
