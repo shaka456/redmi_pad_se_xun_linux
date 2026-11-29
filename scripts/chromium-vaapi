@@ -1,15 +1,32 @@
 #!/bin/sh
-# xun: Chromium con VA-API sobre qcom-venus.
-# Copiar a ~/bin/chromium-vaapi y usar desde el escritorio:
-#   ~/.local/share/applications/org.chromium.Chromium-xun-vaapi.desktop
-# No poner "Vulkan" en --enable-features: DMD midió 0 CreateContext con ese flag.
+# xun: Chromium (Flatpak) con VA-API sobre qcom-venus.
+# Copiar a ~/bin/chromium-vaapi y ejecutar desde una sesión gráfica.
+# Fija los 4 hilos del decoder a los cores de potencia (cpu4-7): medido
+# 32 -> 6 frames perdidos en un AV1 de 60 s.
+#
+# No poner "Vulkan" en --enable-features (DMD midió 0 CreateContext con ese flag).
+
+export DISPLAY=${DISPLAY:-:0}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/1000}
+if [ -z "$XAUTHORITY" ]; then
+    XAUTHORITY=$(ls "$XDG_RUNTIME_DIR"/.mutter-Xwaylandauth.* 2>/dev/null | head -1)
+    export XAUTHORITY
+fi
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+    DBUS_SESSION_BUS_ADDRESS=$(tr '\0' '\n' < /proc/"$(pgrep -u "$(id -u)" gnome-shell | head -1)"/environ 2>/dev/null \
+        | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p' | head -1)
+    [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && \
+        DBUS_SESSION_BUS_ADDRESS=$(tr '\0' '\n' < /proc/"$(pgrep -u "$(id -u)" dbus-daemon | tail -1)"/environ 2>/dev/null \
+            | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p' | head -1)
+    [ -n "$DBUS_SESSION_BUS_ADDRESS" ] && export DBUS_SESSION_BUS_ADDRESS
+fi
 
 export LIBVA_DRIVER_NAME=venus
 export LIBVA_DRIVERS_PATH=/usr/lib/aarch64-linux-gnu/dri
 export MESA_LOADER_DRIVER_OVERRIDE=msm
 export VENUS_VAAPI_SYNC_END=1
 
-exec flatpak run --filesystem=home \
+exec taskset -c 4-7 flatpak run --filesystem=home \
   --env=LIBVA_DRIVER_NAME=venus \
   --env=LIBVA_DRIVERS_PATH=/usr/lib/aarch64-linux-gnu/dri \
   --env=MESA_LOADER_DRIVER_OVERRIDE=msm \
@@ -18,5 +35,6 @@ exec flatpak run --filesystem=home \
   --ozone-platform=wayland \
   --render-node-override=/dev/dri/renderD128 \
   --ignore-gpu-blocklist \
+  --disable-features=Vulkan \
   --enable-features=VaapiVideoDecodeLinux,VaapiVideoDecoder,VaapiVideoDecodeLinuxGL \
   "$@"
