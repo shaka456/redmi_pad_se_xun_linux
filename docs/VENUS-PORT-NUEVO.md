@@ -27,6 +27,30 @@ de Android detrás de `VENUS_VAAPI_ANDROID_ENCODE_SEQUENCE=1`. Los entrypoints
 `VAEntrypointEncSlice` siguen **ocultos por defecto** hasta que se valide con ese
 flag en Linux; `VENUS_VAAPI_ENABLE_ENCODE=1` los habilita.
 
+## Medición de fotogramas con vídeo real (Gangnam Style)
+
+El archivo de `~/Descargas/Video` es **AV1 1920x1080 23.976 fps** (6046
+frames, 252 s). Venus no soporta AV1, así que se transcodificó a H.264
+manteniendo resolución y fps (muestra de 60 s, **1439 frames**) para medir el
+pipeline VA-API.
+
+Resultados en mpv 0.40 (Xwayland, `--vo=gpu`, 60 s, `--no-config`):
+
+| Modo | `hwdec-current` | `decoder-frame-drop-count` | `frame-drop-count` |
+|---|---|---:|---:|
+| Software | `no` | 0 | **4** (0,28 %) |
+| VA-API Venus | `vaapi` | 0 | **27** (1,88 %) |
+
+Conclusión: **el decoder no pierde frames** en ninguno de los dos modos. Las
+pérdidas están en la presentación (`frame-drop-count`), coherente con lo ya
+documentado en `VAAPI-XUN.md`: el problema es el pipeline de display/GBM, no
+el decode de Venus. El `--hwdec=vaapi` funciona (`Using hardware decoding
+(vaapi)`, `VO: [gpu] 1920x1080 vaapi[nv12]`).
+
+Nota: `ffmpeg -hwaccel vaapi ... -vf format=nv12,hwupload -f null` dio solo
+~8 fps (0,34x) porque fuerza una copia CPU innecesaria; no es representativo
+del rendimiento real del driver.
+
 ## Diferencia con el trabajo anterior
 
 El driver anterior usaba un único diff acumulado con fuzz y HEVC decode
