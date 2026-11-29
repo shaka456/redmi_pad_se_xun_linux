@@ -201,11 +201,110 @@ pseudocódigo es largo y contiene mucho andamiaje C++ del compilador.
    - mapeo de formatos `C2` ↔ `V4L2` (strings `Added c2 format/profile/level
      for v4l2 ...` en `libqcodec2_v4l2codec.so`).
 
+## 4b. Segunda tanda de librerías pasadas por REA
+
+### `libqcodec2_platform.so`
+SHA-256 `c02b05cdc80d749ab558d0fa1e315e5c194190100942b487322ff0f5afc388c3`.
+413 procedimientos, 377 cadenas. Evidence `ev_bb3b0d6db6e01896329cc44f55a8e2a5d4772ed24ff39dcbb388b7e8a37ce0ac`.
+
+`qc2::TargetSpec::readTargetVariant()` @0x10e4f8:
+
+```c
+qc2::OS::SystemProperty::Get("vendor.media.target_variant", "default");
+if (valor == "default") log("Couldn't read target-id, default chosen");
+path = "/vendor/etc/media" + variant + "video_system_specs.json";
+```
+
+En el dispositivo: `vendor.media.target_variant = _khaje_v0`,
+`ro.hardware = qcom`, `ro.board.platform = bengal`. El archivo resoluto es
+`/vendor/etc/media_khaje_v0/video_system_specs.json` (7025 bytes, copia local
+en `xun-codec-re/config/media_khaje_v0/`). Es JSON con comentarios `//` y
+contiene:
+
+- `Features` (flags como `platform_disable_ubwc: true`,
+  `dec_linear_color_format: 3`, `sw_cache_coherency: true`);
+- `Presets` (p.ej. `vidc_disable_hdr: 3`);
+- `codecs-available.decoders` y `.encoders` con la lista exacta de componentes
+  habilitados para este target (los mismos 9 decoders / 4 encoders de
+  `media_codecs.xml`).
+
+`getCodecPlugins()` @0x111cf0 solo copia una lista ya parseada del TargetSpec.
+`getSupportedCodecs()` @0x111f34 advierte "List of Supported Codecs is Empty.
+All codecs will be enabled.." si no hay lista.
+
+### `libqcodec2_basecodec.so`
+SHA-256 `5f52781fd99a4abbbc78d92fa351e5347568296f2b92ba7507ca6202aa3255be`.
+1378 procedimientos, 1274 cadenas. Evidence `ev_aeaff49ab912a6e64a92c65665b328bf67b7cda86d178f4aa4849e07d43b57b9`.
+
+`QC2CodecRegistry::Impl::loadDecPlugins()` @0x132e28 (resumen del pseudocódigo):
+
+```c
+plugins = ["libqcodec2_v4l2codec.so"];
+plugins += TargetSpec::getCodecPlugins();
+for (lib : plugins) {
+  h = dlopen(lib, RTLD_NOW);
+  fn = dlsym(h, "QC2Codec_GetPlugin");          // símbolo exportado @0x150350
+  plugin = fn();
+  codecs = plugin->getCodecs();                  // vtable +0x20
+  name   = plugin->getName();                    // vtable +0x10
+  ver    = plugin->getVersion();                 // vtable +0x18
+  for (entry : codecs) { mEntries[name]=entry; mCodecNames.push_back(name); }
+}
+```
+
+`QC2CodecRegistry::ListCodecs()` @0x135db0 filtra los nombres registrados por
+los roles que pide el store (offset `0x20` para todos, `0x88` para el otro
+modo) y hace `find` en `mEntries` y en `mPreProcessingEntries`.
+
+`loadEncPlugins()` @0x133508 hace lo mismo pero para los filtros de
+preprocesamiento de `TargetSpec::getPreprocessingFilters()`.
+
+Implicación: **el registro es por `dlopen` + `dlsym("QC2Codec_GetPlugin")`**,
+no por tabla estática. Un port propio puede reemplazar ese plugin sin tocar
+el core.
+
+### `libcodec2_hidl_plugin.so`
+SHA-256 `ebe8cbbc6a9d484d755bb9b200296c86d9e9be5eb049ca267af6643d8a9b4109`.
+269 procedimientos, 166 cadenas. Evidence `ev_f254422c4df1c42b525ae597c2d1cee80e3e474d619d1333f2e2355ee3d2fc01`.
+
+`android::FilterWrapper::createFilters()` @0x108430 recorre el vector de
+traits del store, llama a `createComponent(name, &component)` y guarda cada
+componente junto con sus `C2Component::Traits`. Es el eslabón entre el
+servicio HIDL Codec2 y el store QC2.
+
+### `libOmxCore.so` — ruta OMX (vestigial)
+SHA-256 `b3bdd6b9c3d2b57090617958ee833e86e5388a7cd9acfed67f20c3e86d818c7b`.
+95 procedimientos, 103 cadenas. Evidence `ev_833c4819fd7d496bd698d67d442c6cd74d2fd55c0846864aadfed5bbab6805c2`.
+
+`omx_core_load_cmp_library()` @0x1039f0:
+
+```c
+if (strcmp(lib, "libOmxVpp.so") == 0) h = dlopen(lib, 0x102);
+else h = dlopen(lib, RTLD_NOW);
+fn = dlsym(h, "get_omx_component_factory_fn");
+```
+
+`OMX_GetHandle()` @0x103070:
+
+- si el nombre contiene `avc` y `decoder`, intenta
+  `dlopen("libOmxVideoDSMode.so")` y `dlsym("isDSModeActive")` para añadir el
+  sufijo `.dsmode`;
+- consulta `property_get("vendor.media.vpp.enable")` y puede redirigir a
+  `OMX.qti.vdec.vpp`;
+- busca en la tabla de componentes y carga `libOmxVdec.so` /
+  `libOmxSwVdec.so` / `libOmxVpp.so`, luego llama
+  `qc_omx_create_component_wrapper` → `qc_omx_component_init`.
+
+**Hecho observado**: esos tres `.so` **no existen** en `/vendor/lib64` de este
+dispositivo. Por lo tanto la ruta OMX está muerta aquí; `media_codecs.xml`
+mantiene los alias `OMX.qcom.video.*` pero el backend real es C2/V4L2.
+
 ## 5. Incógnitas y trabajo pendiente
 
-- [ ] Pasar por REA `libqcodec2_basecodec.so`, `libqcodec2_platform.so`,
-      `libcodec2_hidl_plugin.so` y `libOmxCore.so`/`libmm-omxcore.so` para
-      completar el registration OMX↔C2 y las tablas de mapeo de formatos.
+- [x] Pasar por REA `libqcodec2_basecodec.so`, `libqcodec2_platform.so`,
+      `libcodec2_hidl_plugin.so` y `libOmxCore.so` (hecho en 4b).
+- [ ] Analizar `QC2Codec_GetPlugin` @0x150350 en `libqcodec2_v4l2codec.so`
+      (símbolo identificado, pseudocódigo aún no extraído).
 - [ ] Recuperar el header `msm_vidc_controls.h` (o equivalentes) para dar
       nombre a los IDs `0x009920xx` observados en `setCodecConfig`.
 - [ ] Confirmar con `strace -e ioctl` en el dispositivo cuáles controles se
@@ -226,5 +325,13 @@ pseudocódigo es largo y contiene mucho andamiaje C++ del compilador.
   `ev_7a853b0000e05cc4120b93be2c10af123758d54825ea39b30ee2fb7da379aceb`.
 - `xrefs("/dev/video32")`:
   `ev_1652a2da1172ee760a2f60be1209fecad9863df5bb658b4c8ac708c4e947be21`.
+- `binary_overview` de `libqcodec2_platform.so`:
+  `ev_bb3b0d6db6e01896329cc44f55a8e2a5d4772ed24ff39dcbb388b7e8a37ce0ac`.
+- `binary_overview` de `libqcodec2_basecodec.so`:
+  `ev_aeaff49ab912a6e64a92c65665b328bf67b7cda86d178f4aa4849e07d43b57b9`.
+- `binary_overview` de `libcodec2_hidl_plugin.so`:
+  `ev_f254422c4df1c42b525ae597c2d1cee80e3e474d619d1333f2e2355ee3d2fc01`.
+- `binary_overview` de `libOmxCore.so`:
+  `ev_833c4819fd7d496bd698d67d442c6cd74d2fd55c0846864aadfed5bbab6805c2`.
 - El análisis es estático: **no observa ejecución**. Las inferencias están
   marcadas como tales; los IDs de control restan como incógnita explícita.
