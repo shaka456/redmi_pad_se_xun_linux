@@ -137,7 +137,11 @@ api[0x20] = FillExposureSettings
 api[0x04] = 1                       // versión
 ```
 
-No hay register maps, GPIOs, relojes ni direcciones I2C en el `.so`. Todo eso
+La librería de la frontal (`com.qti.sensor.m84_aac_gc05a2_ii.so`, SHA-256
+`b60a715cdbe75933811e60d612a1bda496383a7e3adf0fc2cc0860997595b140`) es
+estructuralmente idéntica: mismas cuatro funciones y la misma tabla de APIs.
+
+No hay register maps, GPIOs, relojes ni direcciones I2C en los `.so`. Todo eso
 vive en `com.qti.sensormodule.*.bin`. Por tanto REA no aporta más para el
 bring-up una vez decodificado el chromatix; el trabajo está en el DTS y en el
 driver mainline.

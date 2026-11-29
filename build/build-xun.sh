@@ -331,7 +331,9 @@ if ! grep -q '/sd/rootfs.img' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; 
 		exit 1
 	}
 fi
-if ! grep -q 'ROOTSUBDIR=/Ubuntu/rootfs' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
+# The boot-menu patch later rewrites this to /media/Linux/<distro>/rootfs,
+# so accept either spelling (e0f3f6a migrated the path but not this guard).
+if ! grep -q 'Ubuntu/rootfs' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
 	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-p91-ubuntu-dir.patch" || {
 		echo "ERROR: failed to apply initramfs-xun-p91-ubuntu-dir.patch" >&2
 		exit 1
