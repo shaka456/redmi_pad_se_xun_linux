@@ -32,6 +32,29 @@ El rootfs se montó con `losetup -o 538968064` (1052672 × 512) y se copió con
 * El initramfs escanea `/media/Linux/<distro>` (profundidad 3) y detecta
   `etc/os-release`, así que el menú de arranque debería ofrecer esta entrada.
 
+## Fixes glibc aplicados al rootfs copiado
+
+Aplicados en frío sobre `/mnt/p91/media/Linux/EndeavourOS` (script
+`fix-endeavour.sh`, sin autologin — ese fix es solo para X11 sin teclado en
+pantalla):
+
+* Usuario `alarm` (uid 1000) renombrado a **`gustavo`**, con contraseña
+  **`astronema`** (SHA-512 en `/etc/shadow`), `/home/gustavo` con dueño
+  1000:1000.
+* `gustavo` añadido a `wheel`, `audio`, `input`, `video`, `render`, `storage` y
+  `network`.
+* `hostname = xun-endeavouros`.
+* `sshd.service` habilitado en `multi-user.target.wants`.
+* Reglas udev copiadas a `/etc/udev/rules.d/`:
+  - `99-xun-touch.rules` → matriz affine de libinput
+    `1.0257 0 -0.0257 0 1 0` (válida en Wayland; en X11 requiere la
+    invertida, ver `TOUCH.md`).
+  - `99-xun-video.rules` → `/dev/video*` `0666`.
+  - `99-xun-venus-pm.rules` → `power/control=on` para Venus.
+  - `64-xun-dma-heap.rules` → `/dev/dma_heap/system` `0666`.
+  - `80-xun-iio-sensor-accel.rules` → etiqueta `ssc-accel` para el
+    acelerómetro SSC.
+
 ## Pendiente
 
 * Probar el arranque desde el menú (no se hizo aún para no salir del Alpine).
