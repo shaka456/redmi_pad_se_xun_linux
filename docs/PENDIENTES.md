@@ -56,9 +56,10 @@ KTZ8866 sigue al panel DCS.
 
 ## Jack de 3,5 mm (documento `docs/JACK.md`)
 
-Boot image en reconstrucción con el parche `qcom-common-jack-lineout.patch`
-(el pin `Headphone Jack` escucha también `SND_JACK_LINEOUT`). Al arrancar Linux
-con los audífonos conectados:
+Boot image con el parche `qcom-common-jack-lineout.patch` ya escrito en
+`boot_b` (MD5 `cc038fb838029ead7baae5d576922245`, respaldo
+`build/out/boot-xun.prev-jack.img`). Al arrancar Linux con los audífonos
+conectados:
 
 ```
 grep -i jack /proc/bus/input/devices

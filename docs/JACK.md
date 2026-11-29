@@ -72,9 +72,15 @@ Como este jack (3 polos) solo levanta `SND_JACK_LINEOUT`, el kcontrol ALSA
   headset de 4 polos (`HEADSET`/`MICROPHONE`) sigue funcionando igual.
 * No se tocó el DTS: los defaults del driver coinciden con el stock.
 
-## 4. Pendiente de prueba
+## 4. Estado del despliegue
 
-Ver `docs/PENDIENTES.md` (sección "Jack 3,5 mm"): al arrancar Linux,
+Boot image reconstruido en `/tmp/opencode/rpse-build/build/out/boot-xun.img`
+(MD5 `cc038fb838029ead7baae5d576922245`, con `mem_sleep_default=s2idle` en
+la cabecera) y escrito en `boot_b` desde Android (`/dev/block/by-name/boot_b`,
+slot activo `_a`). Verificado por MD5 del bloque de 67 MB y de la cola.
+Respaldo del boot anterior (el de s2idle): `build/out/boot-xun.prev-jack.img`.
+
+Falta comprobar:
 
 ```
 cat /proc/bus/input/devices | grep -i jack
