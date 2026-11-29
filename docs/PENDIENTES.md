@@ -38,9 +38,10 @@ Stack SSC compilado e instalado (`ssccli --sensor accelerometer` daba lecturas
 reales en Android-side del rootfs). En la sesión gráfica de Linux comprobar que
 aparece el toggle de rotación automática en Ajustes → Pantalla y que gira.
 
-## Brillo (commit en curso, `docs/BRIGHTNESS.md`)
+## Brillo (commit `d5baa16`, `docs/BRIGHTNESS.md`)
 
-Tras arrancar Linux:
+Boot image con KTZ8866 + rampa ya escrito en `boot_b` desde Android; respaldo
+del image de cámaras en `build/out/boot-xun.prev-brightness.img`. Falta arrancar Linux:
 
 ```
 dmesg | grep -iE 'ktz8866|backlight'

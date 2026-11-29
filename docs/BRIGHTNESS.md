@@ -83,9 +83,17 @@ Userspace (`build/backlight-port/`, desplegado en el rootfs):
   `panel0-backlight/brightness` a `ktz8866-backlight/brightness`, para que
   ambos suban juntos como en Android.
 
-## 4. Pendiente
+## 4. Estado del despliegue
 
-Reconstruir y arrancar el boot image, luego:
+`build-xun.sh` terminó correctamente (tras mover el build a `/tmp` mientras
+`/home` estaba al 98 %; ya hay 44 GB libres). El boot image nuevo
+(`/tmp/opencode/rpse-build/build/out/boot-xun.img`, MD5
+`3a468154e1a340d29a0f7252d493928a`) fue escrito en `boot_b` desde Android
+usando `/dev/block/by-name/boot_b`, con slot activo `_a` (Android intacto).
+Respaldo del boot anterior (el de cámaras): `build/out/boot-xun.prev-brightness.img`.
+Verificación: coinciden los 67 MB completos y la cola de 364 544 bytes.
+
+Falta arrancar Linux y comprobar:
 
 ```
 dmesg | grep -iE 'ktz8866|backlight'
