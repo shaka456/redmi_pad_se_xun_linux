@@ -190,6 +190,24 @@ Nota: libva **no auto-detecta** este backend porque `msm_drm` es un nodo
 plataforma (no PCI) y no aparece en su lista de nombres conocidos. Por eso
 hace falta una única variable global; no hay que ponerla en cada app.
 
+## Flatpak: librería + override global, sin env por app
+
+Instalado `io.mpv.Mpv 0.42.0` desde Flathub (usuario) y el runtime
+`org.freedesktop.Platform 26.08`.
+
+* `venus_drv_video.so` copiado al DRI del runtime:
+  `~/.local/share/flatpak/runtime/org.freedesktop.Platform/aarch64/26.08/.../files/lib/aarch64-linux-gnu/dri/`.
+* Override **global** de Flatpak (`flatpak override --user`, sin app):
+  `LIBVA_DRIVER_NAME=venus`, `devices=all;dri;`, `filesystems=home`.
+  No hay `--env` por aplicación.
+* Config de mpv dentro de su sandbox:
+  `~/.var/app/io.mpv.Mpv/config/mpv/mpv.conf` → `hwdec=vaapi`, `vo=gpu-next`.
+
+Prueba: `flatpak run io.mpv.Mpv /home/gustavo/Videos/gangnam60.mp4` sin flags
+da `Using hardware decoding (vaapi)` y `VO: [gpu-next] 1920x1080 vaapi[nv12]`.
+`fuser /dev/video13` mostró el PID 6735 durante la reproducción. Hay warnings
+no fatales de Vulkan (`Failed initializing vulkan device`).
+
 ## Diferencia con el trabajo anterior
 
 El driver anterior usaba un único diff acumulado con fuzz y HEVC decode
