@@ -30,7 +30,12 @@ flag en Linux; `VENUS_VAAPI_ENABLE_ENCODE=1` los habilita.
 ## Medición de fotogramas con vídeo real (Gangnam Style)
 
 El archivo de `~/Descargas/Video` es **AV1 1920x1080 23.976 fps** (6046
-frames, 252 s). Venus no soporta AV1, así que se transcodificó a H.264
+frames, 252 s). Se verificó en Android que **tampoco hay decoder AV1 por
+hardware**: `/vendor/etc/media_codecs_khaje_v0.xml:224` solo define
+`c2.android.av1.decoder` con `variant="slow-cpu"`, y no existe
+`c2.qti.av1.decoder`. Durante la reproducción en Android, el strace de
+`media.hwcodec` y `mediaserver` registró **cero** `VIDIOC_*` y ningún nodo
+`/dev/video*`: el vídeo se decodifica por CPU. Por eso se transcodificó a H.264
 manteniendo resolución y fps (muestra de 60 s, **1439 frames**) para medir el
 pipeline VA-API.
 
