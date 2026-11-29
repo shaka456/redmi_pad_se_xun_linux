@@ -14,15 +14,18 @@ Directorio de trabajo: `/home/deck/xun-venus-port` (fuera de este repo).
   60 frames cada uno, sin errores; `fuser /dev/video13` confirma el uso real
   del nodo durante la reproducción.
 
-## Encoder: bloqueo conocido
+## Encoder: el hardware funciona, el fallo es del path VA-API
 
-`h264_vaapi` y `hevc_vaapi` **cuelgan el core de vídeo** en SM6225 y obligan a
-reiniciar la tablet (se repitió dos veces). Por eso los entrypoints
-`VAEntrypointEncSlice` están **ocultos por defecto**; se pueden habilitar solo
-para experimentos controlados con `VENUS_VAAPI_ENABLE_ENCODE=1`.
+`h264_vaapi` y `hevc_vaapi` **cuelgan el core de vídeo** en Linux (dos veces).
+Pero la cámara de Android grabó vídeo con el encoder de hardware sin problema:
+el strace mostró 5738 `DQBUF` + 3832 `QBUF` en `/dev/video33`. Por tanto el
+chip no está roto; lo que falla es la secuencia de configuración del driver
+VA-API (falta `colorspace=REC709`, orden de controles y valores distintos).
 
-Esto contradice la tabla teórica del upstream (que anunciaba encode): el
-hardware de esta tablet solo puede usar decode de forma fiable por ahora.
+El port incluye ahora `patches/v4l2_encoder.c.patch` con la secuencia exacta
+de Android detrás de `VENUS_VAAPI_ANDROID_ENCODE_SEQUENCE=1`. Los entrypoints
+`VAEntrypointEncSlice` siguen **ocultos por defecto** hasta que se valide con ese
+flag en Linux; `VENUS_VAAPI_ENABLE_ENCODE=1` los habilita.
 
 ## Diferencia con el trabajo anterior
 

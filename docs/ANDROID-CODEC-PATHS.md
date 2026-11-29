@@ -429,6 +429,68 @@ Esto confirma dinámicamente lo inferido del estático: el stack usa
 `msm_vidc` con controles privados `0x009920xx`, salida NV12 multip lane y
 V4L2 stateful M2M.
 
+## 4d. Strace del encoder de la cámara (Android, grabación real)
+
+El usuario grabó con la cámara de Android (docente viéndolo / asistencia) mientras
+estaban enganchados `media.hwcodec` (PID 1318), `cameraserver` (1748) y el
+proveedor de cámara (1279). Logs en `xun-codec-re/traces/enc-*.log`.
+
+Resultado en `/dev/video33` (**encoder**, no se tocó `/dev/video32`):
+
+| ioctl | veces |
+|---|---:|
+| `DQBUF` | 5738 |
+| `QBUF` | 3832 |
+| `S_CTRL` | 22 |
+| `G_FMT` / `S_FMT` | 15 / 6 |
+| `REQBUFS` | 8 |
+| `STREAMON` / `STREAMOFF` | 6 / 6 |
+| `G_CTRL` | 4 |
+| `S_SELECTION` | 2 |
+| `S_PARM` / `SUBSCRIBE_EVENT` / `UNSUBSCRIBE_EVENT` / `QUERYCTRL` / `ENCODER_CMD` | 1 cada uno |
+
+Formato OUTPUT: primero sondeo con `Q1 2C` (UBWC) 384x256, luego
+**NV12 1920x1080 → el driver devuelve 1920x1088**, `bytesperline=1920`,
+`colorspace = V4L2_COLORSPACE_REC709`, `sizeimage=3133440`.
+Formato CAPTURE: `H264` 320x240 visible.
+
+Secuencia de controles (ground truth del hardware):
+
+```
+0x00992010  BLUR_TYPES                     = 0
+V4L2_CID_MPEG_VIDEO_FRAME_RC_ENABLE        = 1
+V4L2_CID_MPEG_VIDEO_BITRATE_MODE           = 0
+V4L2_CID_MPEG_VIDEO_H264_LOOP_FILTER_MODE  = 0
+..._LOOP_FILTER_ALPHA                      = 0
+..._LOOP_FILTER_BETA                       = 0
+0x0099200e  CONTENT_ADAPTIVE_CODING        = 1 → 0
+V4L2_CID_MPEG_VIDEO_GOP_SIZE               = 29
+V4L2_CID_MPEG_VIDEO_B_FRAMES               = 0
+..._H264_HIERARCHICAL_CODING               = 1
+..._H264_HIERARCHICAL_CODING_TYPE          = 1
+..._H264_HIERARCHICAL_CODING_LAYER         = 0
+V4L2_CID_MPEG_VIDEO_PREPEND_SPSPPS_TO_IDR  = 0
+V4L2_CID_MPEG_VIDEO_HEADER_MODE            = 0
+V4L2_CID_MPEG_VIDEO_H264_PROFILE           = 4
+V4L2_CID_MPEG_VIDEO_BITRATE                = 20000000
+0x0099202a  PRIORITY                       = 0
+0x0099201e  METADATA_BUFFER_TAG            = 1
+0x00992014  METADATA_SEQ_HEADER_NAL        = 1
+0x0099201f  METADATA_SUBFRAME_OUTPUT       = 1 → **EINVAL (Android lo ignora)**
+G_CTRL MIN_BUFFERS_FOR_OUTPUT = 7, MIN_BUFFERS_FOR_CAPTURE = 4
+VIDIOC_ENCODER_CMD(STOP) al finalizar
+```
+
+**Conclusión**: el encoder de hardware funciona perfectamente en Android (tu
+grabación lo demuestra). El cuelgue en Linux es del path VA-API, que no ponía
+`colorspace=REC709` ni esta secuencia de controles, y además enviaba controles
+de QP que Android no usa.
+
+Acción tomada en el port: nuevo `patches/v4l2_encoder.c.patch` que fija
+`V4L2_COLORSPACE_REC709` en OUTPUT y reproduce la secuencia de Android bajo
+`VENUS_VAAPI_ANDROID_ENCODE_SEQUENCE=1` (para prueba A/B sin riesgo). El encode
+sigue desactivado por defecto hasta verificarlo en Linux.
+
 ## 5. Incógnitas y trabajo pendiente
 
 - [x] Pasar por REA `libqcodec2_basecodec.so`, `libqcodec2_platform.so`,
