@@ -102,6 +102,32 @@ presentación un ~81 %. El decoder sigue sin perder frames en ambos casos.
 Esto confirma que el cuello está en la presentación/scheduler, y que la
 elección de cores importa más que el algoritmo del decoder.
 
+## Medición en YouTube (Chromium Flatpak)
+
+URL: `https://youtu.be/9bZkp7q19f0` (Gangnam Style). `yt-dlp` confirma que
+YouTube sirve **VP9 1080p24** (formato 248); no AV1 ni H.264.
+
+Metodología: Chromium lanzado con `~/bin/chromium-vaapi` +
+`--remote-debugging-port=9222`, y lectura vía CDP de
+`video.getVideoPlaybackQuality()` (`totalVideoFrames`, `droppedVideoFrames`).
+
+| Ventana | frames totales | frames perdidos | duración |
+|---|---:|---:|---:|
+| inicio | 4604 | 120 | — |
+| +30 s | 5336 | 120 (0 nuevos) | ~30 s |
+
+En una ventana anterior se midieron 28 caídas en 30 s; en esta última, cero.
+`corruptedVideoFrames = 0` siempre.
+
+**Pero**: un sondeo de `fuser /dev/video13` cada 0,2 s durante la ventana no
+encontró ningún proceso usando el nodo. `chrome://gpu` dice
+`Video Decode: Hardware accelerated`, aunque el log muestra
+`EGL display does not support requested client API 'OpenGL' (supported:
+OpenGL_ES)`, lo que rompe la ruta GL de VA-API (`VaapiVideoDecodeLinuxGL`).
+Es decir, Chromium está cayendo a decode software de VP9; la medición de
+caídas es del pipeline software, no de Venus. Falta arreglar la interop
+EGL/VA-API antes de poder atribuirle el resultado al driver.
+
 ## Diferencia con el trabajo anterior
 
 El driver anterior usaba un único diff acumulado con fuzz y HEVC decode
