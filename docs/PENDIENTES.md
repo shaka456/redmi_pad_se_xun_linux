@@ -54,6 +54,24 @@ echo 2047 | sudo tee /sys/class/backlight/panel0-backlight/brightness
 Comprobar que la transición es suave (rampa de 96 niveles/33 ms) y que
 KTZ8866 sigue al panel DCS.
 
+## Suspensión moderna (commit en curso, `docs/SUSPEND.md`)
+
+Boot image con `mem_sleep_default=s2idle` ya escrito en `boot_b` (MD5
+`e0d0b3dec8a937f07caabd56cba48552`, respaldo `build/out/boot-xun.prev-s2idle.img`)
+y drop-in systemd `MemorySleepMode=s2idle` desplegado en el rootfs. Al arrancar Linux:
+
+```
+cat /sys/power/mem_sleep                 # esperado: [s2idle] deep
+loginctl suspend                         # o botón de encendido
+# despertar con el botón de encendido
+dmesg | grep -iE 'suspend|resume|s2idle|geni_i2c|xhci'
+journalctl -b -1 | tail -50
+```
+
+Comprobar que la sesión gráfica vuelve (Nura tuvo resume roto: `geni_i2c -13`,
+`xhci -110`, kwin en tty). Si falla, ver el plan de reversión en
+`docs/SUSPEND.md`.
+
 ## Gobernador de CPU
 
 Ver `docs/CPU-GOVERNOR.md`. Tras arrancar:

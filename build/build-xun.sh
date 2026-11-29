@@ -510,5 +510,5 @@ python3 "$ROOT/tapas-bringup/scripts/pack-shim.py" "$WORK/shim.bin" \
 python3 "$ROOT/tapas-bringup/scripts/mkbootimg.py" --header_version 4 \
 	--kernel "$WORK/shim-xun.bin" --ramdisk "$WORK/empty.cpio.gz" \
 	--os_version 13.0.0 --os_patch_level 2026-10 \
-	--cmdline "" --output "$OUT/boot-xun.img" | tail -1
+	--cmdline "mem_sleep_default=s2idle" --output "$OUT/boot-xun.img" | tail -1
 ls -l "$OUT/boot-xun.img"
