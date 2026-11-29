@@ -1,0 +1,77 @@
+--- a/initramfs/init
++++ b/initramfs/init
+@@ -93,15 +93,35 @@
+ 	esac
+ done
+ 
+-# The ext4 label, read from the superblock (this busybox has no blkid):
+-# magic 0xef53 at byte 1080, the label is the 16 bytes at 1144
++# Volume label, read from the superblock (this busybox has no blkid).
++# ext4: magic 0xef53 at 1080, label 16 bytes at 1144.
++# f2fs: magic 0xf2f52010 at 1024, UTF-16LE volume name at 1148.
+ ext4_label() {
+-	[ "$(dd if="$1" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')" = 53ef ] ||
+-		return 1
+-	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
+-}
+-
+-# ---- xun boot menu: enumerate rootfs on all ext4 partitions and subdirs ----
++	local m
++	m=$(dd if="$1" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	if [ "$m" = 53ef ]; then
++		dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
++		return 0
++	fi
++	m=$(dd if="$1" bs=1 skip=1024 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	if [ "$m" = 1020f5f2 ]; then
++		dd if="$1" bs=1 skip=1148 count=16 2>/dev/null | tr -d '\000'
++		return 0
++	fi
++	return 1
++}
++
++# Filesystem type of a block device: ext4, f2fs or nothing.
++fs_type() {
++	local m
++	m=$(dd if="$1" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	[ "$m" = 53ef ] && { echo ext4; return 0; }
++	m=$(dd if="$1" bs=1 skip=1024 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	[ "$m" = 1020f5f2 ] && { echo f2fs; return 0; }
++	return 1
++}
++
++# ---- xun boot menu: enumerate rootfs on all ext4/f2fs partitions and subdirs ----
+ MENU_TTY=/dev/tty0
+ [ -w "$MENU_TTY" ] || MENU_TTY=/dev/console
+ MENU_ENTRIES=/tmp/xun-menu.entries
+@@ -119,8 +139,9 @@
+ 	for dev in /dev/mmcblk*p*; do
+ 		[ -b "$dev" ] || continue
+ 		lbl=$(ext4_label "$dev" 2>/dev/null) || continue
++		t=$(fs_type "$dev" 2>/dev/null) || continue
+ 		mkdir -p /tmp/xun-probe
+-		mount -t ext4 -o ro "$dev" /tmp/xun-probe 2>/dev/null || continue
++		mount -t "$t" -o ro "$dev" /tmp/xun-probe 2>/dev/null || continue
+ 		rootfs=/tmp/xun-probe
+ 		pretty=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$rootfs/etc/os-release" 2>/dev/null)
+ 		[ -n "$pretty" ] || pretty="$lbl"
+@@ -369,7 +390,8 @@
+ fi
+ if [ -n "$ROOTSUBDIR" ]; then
+ 	mkdir -p /p91root
+-	if ! mount -t ext4 -o rw,noatime "$root" /p91root; then
++	FSTYPE=$(fs_type "$root" 2>/dev/null) || FSTYPE=ext4
++	if ! mount -t "$FSTYPE" -o rw,noatime "$root" /p91root; then
+ 		log "no se pudo montar $root en /p91root"
+ 		ROOTSUBDIR=
+ 	else
+@@ -384,7 +406,8 @@
+ 		fi
+ 	fi
+ fi
+-if { [ -n "$ROOTSUBDIR" ] && [ -x /newroot/sbin/init ]; } || { [ -n "$root" ] && [ -z "$ROOTSUBDIR" ] && mount -t ext4 -o rw,noatime "$root" /newroot; }; then
++[ -n "$root" ] && FSTYPE=$(fs_type "$root" 2>/dev/null) || FSTYPE=ext4
++if { [ -n "$ROOTSUBDIR" ] && [ -x /newroot/sbin/init ]; } || { [ -n "$root" ] && [ -z "$ROOTSUBDIR" ] && mount -t "$FSTYPE" -o rw,noatime "$root" /newroot; }; then
+ 	# Re-mount the SD so the debug file lands there and survives the panic.
+ 	mkdir -p /sd
+ 	[ -n "$sd" ] && mount -t exfat -o rw,noatime "$sd" /sd 2>/dev/null
