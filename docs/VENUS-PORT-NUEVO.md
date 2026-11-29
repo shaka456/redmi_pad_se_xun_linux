@@ -136,6 +136,33 @@ muestre el PID del GPU process. Bloqueado por
 OpenGL_ES)`. Investigar `--use-gl=egl`, `--use-angle=gl-egl`, quitar
 `MESA_LOADER_DRIVER_OVERRIDE=msm` y/o `--ozone-platform=x11`.
 
+## ¿Nura o una distro glibc?
+
+Nura es el proyecto antes llamado postmarketOS; la UI que elegimos en
+`pmbootstrap` fue **`plasma-mobile`** (`kwin_wayland` + `plasmashell`), con
+`systemd` como gestor de servicios. El rootfs que genera pmbootstrap es
+**musl** (Alpine por debajo).
+
+Los hallazgos son portables a glibc porque están a nivel de ABI/kernel, no de libc:
+
+| Hallazgo | ¿Depende de musl? |
+|---|---|
+| `HW_CTRL_TRIGGER`, DTB, firmware `venus.mbn`, udev (`/dev/video*`, `dma_heap`), `power/control=on` | No |
+| Secuencia de ioctls de Android (`/dev/video32/33`, controles `0x009920xx`) | No |
+| Driver VA-API (compilado en musl y en glibc; expone `__vaDriverInit_1_0..1_24`) | No, pero el `.so` nativo debe compilarse para la libc del sistema |
+| Chromium Flatpak (runtime glibc) y medición CDP | No |
+| Afinidad `taskset -c 4-7` y governor | No |
+| EGL/GLES interop con VA-API | No (depende de Mesa/KGSL, no de libc) |
+
+Lo **no portable** es el método de construcción: pmbootstrap/pmaports,
+`hexagonrpcd`, `libssc`, `qrtr` y los parches de sensores de Nura son
+paquetes musl. En glibc habría que reconstruirlos o usar lo que ya existe en
+el multiboot (Ubuntu 26.10 con GNOME, Arch/Fedora con Plasma y
+`plasmalogin.service`).
+
+Conclusión: si el objetivo es glibc, Nura aporta poco: ya hay rootfs glibc en
+el esquema multiarranque y todos los hallazgos del decoder aplican igual.
+
 ## Diferencia con el trabajo anterior
 
 El driver anterior usaba un único diff acumulado con fuzz y HEVC decode
