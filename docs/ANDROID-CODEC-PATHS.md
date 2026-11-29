@@ -1,0 +1,230 @@
+# Mapa del decoder/encoder por hardware en Android (xun) y pseudocódigo REA
+
+Fecha: 2026-11-29. Dispositivo: `adb-45b62c0c-BAaynB._adb-tls-connect._tcp`
+(Android 15, slots A/B, actualmente arrancado en `_a`).
+
+Objetivo: servir de base para un port propio a Linux. **No es código original**:
+el pseudocódigo es salida de Ghidra 12.1.2 a través de REA y puede contener
+inferencias del decompilador.
+
+## 1. Artefactos analizados
+
+Extraídos de `/vendor/lib64/` con `su -c 'cat ...'` (el shell sin root no podía
+hacer `stat`/`pull` por SELinux). Copia local: `/home/deck/xun-codec-re/`.
+
+| Artefacto | SHA-256 | Estado REA |
+|---|---|---|
+| `libqcodec2_v4l2codec.so` (1,5 MB) | `124d38fa1c85100527e94035a6489fcab52a4fdf7db13bf1b8c091eab2e50cab` | Abierto en Ghidra; 4008 procedimientos, 2874 cadenas |
+| `libqcodec2_core.so` (369 KB) | `383740ab01adf73db300b157d5b3437d6f99138a92c30a2626ca925a86248a56` | Abierto en Ghidra |
+| `libcodec2_hidl_plugin.so`, `libcodec2_vndk.so`, `libqcodec2_*.so` (23 archivos) | — | Extraídos, mapeados con `readelf -d` / `nm -D` / `strings`; **pendiente de REA** |
+| `/vendor/etc/media_codecs.xml`, `media_codecs_khaje_v0.xml` | — | Configuración de componentes leída |
+
+## 2. Ruta completa observada
+
+```
+MediaCodec (framework)
+  └─ Codec2 HIDL  android.hardware.media.c2@1.0
+       └─ libcodec2_hidl_plugin.so            (FilterWrapper::createFilters / createBlockPool)
+            └─ libqcodec2_core.so
+                 QC2ComponentStoreFactoryGetter   @0x153d30   (ACEPTA SOLO versión 1.0)
+                 QC2ComponentStore::init          @0x147898
+                    QC2CodecRegistry::ListCodecs(...)
+                    QC2Component::GetComponentTraits(name)
+                    QC2Component::GetCapabilities(name)
+                 QC2ComponentStore::listComponents @0x14d818
+                 QC2ComponentStore::createComponent @0x14cf98
+            └─ libqcodec2_v4l2codec.so
+                 QC2V4l2DecoderFactory::createCodec @0x24e960
+                 QC2V4l2EncoderFactory::createCodec @0x24e59c
+                 QC2V4l2Decoder::QC2V4l2Decoder     @0x22b7e8   (referencia a "/dev/video32")
+                 QC2V4l2Codec::configureV2          @0x215410
+                 QC2V4l2Codec::queueInputs          @0x21d59c
+                 QC2V4l2Codec::allocateAndQueueOutputs @0x22996c
+                 QC2V4l2Driver::createDriverFd      @0x231128   (open del nodo V4L2)
+                 QC2V4l2Driver::setCodecConfig      @0x23e09c   (ioctl VIDIOC_S_CTRL)
+                 QC2V4l2Caps::queryControl          @0x210a1c
+            └─ /dev/video32 (decode), /dev/video33 (encode)  [cadenas en la .so]
+                 └─ kernel msm_vidc (downstream Qualcomm)
+                      └─ firmware venus*.mbn / vpu20_*.mbn
+```
+
+### Evidencia de cada eslabón
+
+- **Configuración**: `media_codecs.xml` declara `c2.qti.avc.decoder`,
+  `c2.qti.avc.decoder.low_latency`, `c2.qti.avc.decoder.secure`,
+  `c2.qti.hevc.decoder`, `c2.qti.vp9.decoder` y sus encoders, con alias
+  `OMX.qcom.video.*`. Límites típicos: AVC hasta 4096x2176, 480 fps,
+  34816 blocks, 100 Mbps.
+- **Dependencias** (`readelf -d`): `libqcodec2_core.so` depende de
+  `libcodec2_vndk`, `libqcodec2_base`, `libqcodec2_hooks`, `libqcodec2_utils`,
+  `libqcodec2_platform`, `libqcodec2_basecodec` y
+  `qti.video.utils.videobufferlayout`. `libqcodec2_v4l2codec.so` depende
+  además de `libvmmem.so`.
+- **Nombres de componentes**: presentes como cadenas en
+  `libqcodec2_v4l2codec.so` (`c2.qti.avc.decoder`, `c2.qti.hevc.encoder`,
+  `c2.qti.vp9.decoder.secure`, etc.), no en `libqcodec2_core.so`. El core
+  obtiene los nombres vía `QC2CodecRegistry::ListCodecs`.
+- **Nodos de dispositivo**: cadenas `/dev/video32` y `/dev/video33` en
+  `libqcodec2_v4l2codec.so`. La referencia a `/dev/video32` está en el
+  constructor del decoder (xref `0x22b984` dentro de `0x22b7e8`;
+  Evidence `ev_1652a2da1172ee760a2f60be1209fecad9863df5bb658b4c8ac708c4e947be21`).
+  **Inferencia**: `/dev/video32` = decoder, `/dev/video33` = encoder, por el
+  contexto del constructor; no hay una asignación explícita observada en una
+  tabla.
+
+## 3. Pseudocódigo REA (Ghidra)
+
+### 3.1 `QC2ComponentStoreFactoryGetter` — `libqcodec2_core.so` @0x153d30
+
+```c
+undefined8 * QC2ComponentStoreFactoryGetter(int param_1, int param_2) {
+  if ((param_1 == 1) && (param_2 == 0)) {           // version 1.0
+    __android_log_print(4,"QC2CompStore","... version %d.%d",1);
+    puVar1 = operator_new(8);
+    *puVar1 = &PTR___on_zero_shared_001567a8;
+    return puVar1;                                   // shared_ptr del store
+  }
+  __android_log_print(6,"QC2CompStore","Unsupported version %d.%d",param_1);
+  return NULL;
+}
+```
+
+Implicación para el port: el store expone **una sola versión (1.0)** de la
+interfaz Codec2; un reemplazo debe respetar ese contrato.
+
+### 3.2 `QC2ComponentStore::init` — `libqcodec2_core.so` @0x147898
+
+```
+std::mutex::lock();
+if (this[0x30] == NULL) {
+  qc2::TargetSpec::Get(); isFeatureEnabled("standalone_filters")
+  __android_log_print(4,"QC2CompStore","Query Component names");
+  iVar4 = QC2CodecRegistry::ListCodecs(names_list, vector@this+0x78, false);
+  if (iVar4 == 0) {
+    for (name : nombres) {
+      QC2Component::GetComponentTraits(name, &traits);
+      QC2Component::GetCapabilities(name, &caps);
+      traits.push_back(...);
+      unordered_map[name] = caps;              // "Added capabilities for %s"
+      param_reflector = new QC2ParamReflector(map);
+    }
+    this[0x30] = 1;
+  } else "Failed to query component names";
+}
+```
+
+Implicación: los componentes se **registran dinámicamente** desde la librería
+del proveedor; el core no tiene los nombres hardcodeados. El capabilities
+map es la fuente de `listComponents()` (copia del vector a la salida).
+
+### 3.3 `QC2V4l2DecoderFactory::createCodec` — `libqcodec2_v4l2codec.so` @0x24e960
+
+```
+if (out_codec == NULL) return -2;
+name = this->device_name + std::to_string(instance_id);   // p.ej. "/dev/video32" + N
+codec = operator_new(0x490);
+codec->QC2V4l2Decoder(codec, this+8, instance_id, &name,
+                      this+0x38, *(uint*)(this+0x50), event_handler);
+*out_codec = codec;
+return 0;                                                  // o 0xc = no memory
+```
+
+El sufijo numérico se construye en tiempo de creación; por eso cada sesión
+abre su propio fd.
+
+### 3.4 `QC2V4l2Driver::createDriverFd` — @0x231128
+Evidence: `ev_7a853b0000e05cc4120b93be2c10af123758d54825ea39b30ee2fb7da379aceb`
+
+```c
+iVar6 = -100;
+do {
+  fd = __open_2(device_path, O_RDWR);              // flags = 2
+  this->fd = fd;
+  if (fd >= 0) {
+    __android_log_print(4,"QC2V4l2Driver","[%s] Device %s opened with fd: %d", tag, path, fd);
+    return 0;
+  }
+  errno = __errno();
+  __android_log_print(6,"QC2V4l2Driver","[%s] Opening ... errno: %d", tag, path, *errno);
+  if (*errno == 0xc) return 0xc;                  // ENOMEM observado
+  usleep(100000);                                 // reintento cada 100 ms
+} while (iVar6++ != -1);                           // ~100 intentos
+return -1;
+```
+
+Implicación: el driver **reintenta el open ~100 veces** antes de fallar. Es
+importante si el nodo V4L2 tarda en aparecer (firmware todavía cargando).
+
+### 3.5 `QC2V4l2Driver::setCodecConfig` — @0x23e09c
+
+```c
+if (fd < 0) { log("Invalid device driver fd"); return; }
+local_30 = 0x100992004;                 // struct v4l2_control { id, value }
+rc = ioctl(fd, 0xc008561c, &local_30);  // VIDIOC_S_CTRL
+if (rc != 0) log("Failed to set codec config %d");
+```
+
+Decodificación (inferencia acotada): `0xc008561c` es `_IOWR('V', 28, 8)` =
+`VIDIOC_S_CTRL`. El valor `0x100992004` leído como dos `__u32` da
+`id = 0x00992004`, `value = 1`. `0x00992004` pertenece a la clase privada
+`V4L2_CTRL_CLASS_CODEC + 0x2004`, típica de los controles `V4L2_CID_MPEG_VIDC_*`
+del kernel `msm_vidc` downstream. **Los números de control exactos no se
+recuperaron de las fuentes locales**: hace falta el header
+`msm_vidc_controls.h` del kernel Qualcomm para nombrarlos.
+
+### 3.6 `QC2V4l2Codec::queueInputs` — @0x21d59c y `configureV2` — @0x215410
+
+`configureV2` es una función grande que recibe `vector<unique_ptr<C2Param>>`
+y devuelve `vector<uint>` de IDs de parámetros, y llama a los setters del
+driver (`setResolution`, `setProfileLevel`, `setBitRateMode`, `setFrameRate`,
+`setIntraPeriod`, etc.). `queueInputs` gestiona la cola de `InputBufferPack`,
+locks, `steady_clock` y reanuda la asignación de outputs. Ambas salieron con
+warning de propagación de tipos; **no se transcriben íntegramente** porque el
+pseudocódigo es largo y contiene mucho andamiaje C++ del compilador.
+
+## 4. Consecuencias para el port a Linux
+
+1. **El backend Android habla `msm_vidc`, no `qcom-venus`.** Los nodos
+   `/dev/video32`/`33` y los controles `0x009920xx` son downstream. El kernel
+   mainline 7.3.5-xun expone `qcom-venus` en `/dev/video13` sin esos controles.
+   Esto coincide con lo ya documentado en `VAAPI-XUN.md`: el port de
+   `droidspaces-media-decode` falló con `EINVAL` en `VIDIOC_S_CTRL`.
+2. **Un port no puede traducir 1:1 los C2Param.** Hay que reconstruir
+   bitstream Annex-B (SPS/PPS/slices) y usar controles V4L2 estándar,
+   que es justo lo que hace `snowf14k3/venus-vaapi-driver` (v0.12.0 + parches
+   `docs/venus-vaapi-xun-full.patch`).
+3. **Lo reutilizable del código Android es el contrato, no la implementación**:
+   - nombres y límites de componentes (`media_codecs.xml`);
+   - secuencia de configuración (resolución → perfil/nivel → bitrate →
+     framerate → intra period → CSD/extradata);
+   - estrategia de colas y reintentos de open;
+   - mapeo de formatos `C2` ↔ `V4L2` (strings `Added c2 format/profile/level
+     for v4l2 ...` en `libqcodec2_v4l2codec.so`).
+
+## 5. Incógnitas y trabajo pendiente
+
+- [ ] Pasar por REA `libqcodec2_basecodec.so`, `libqcodec2_platform.so`,
+      `libcodec2_hidl_plugin.so` y `libOmxCore.so`/`libmm-omxcore.so` para
+      completar el registration OMX↔C2 y las tablas de mapeo de formatos.
+- [ ] Recuperar el header `msm_vidc_controls.h` (o equivalentes) para dar
+      nombre a los IDs `0x009920xx` observados en `setCodecConfig`.
+- [ ] Confirmar con `strace -e ioctl` en el dispositivo cuáles controles se
+      usan en una sesión real de decode (evidencia dinámica, aún no hecha).
+- [ ] Comprobar si `/dev/video33` es exclusivamente encoder y si las sesiones
+      secure usan un nodo distinto (las cadenas `*.secure` existen, pero no
+      se vio el path correspondiente).
+- [ ] Los 23 `.so` ejecutables están en `/home/deck/xun-codec-re/libs`;
+      aún no se exportó un bundle de evidencia REA completo.
+
+## 6. Notas de evidencia
+
+- `binary_overview` de `libqcodec2_v4l2codec.so`:
+  `ev_237496e453b205745cffd2c1d0f9566de33a19e1b2ddcfcbd29d6d2e3162723b`.
+- `search_procedures("createDriverFd")`:
+  `ev_bdc430087ccd349e7846fc96a721102fa0d6994a0f8fae03935b61d279fa7399`.
+- `analyze_function(0x231128)`:
+  `ev_7a853b0000e05cc4120b93be2c10af123758d54825ea39b30ee2fb7da379aceb`.
+- `xrefs("/dev/video32")`:
+  `ev_1652a2da1172ee760a2f60be1209fecad9863df5bb658b4c8ac708c4e947be21`.
+- El análisis es estático: **no observa ejecución**. Las inferencias están
+  marcadas como tales; los IDs de control restan como incógnita explícita.
