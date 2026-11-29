@@ -86,6 +86,39 @@ Fix aplicado: entry comentada en `/etc/fstab` (backup en
 Nota no fatal: el chroot avisa `setlocale: LC_ALL: cannot change locale
 (es_ES.UTF-8)`; generar el locale dentro del rootfs si se quiere limpiar.
 
+## Setup oficial ejecutado por chroot
+
+Encontré el setup real: `/root/config-eos.sh`, arrancado por
+`/etc/systemd/system/config-eos.service` en `tty2` (por eso aparecía un TTY y
+no se podía completar sin teclado). Lo ejecuté por pasos desde Alpine, dentro
+del rootfs, con bind de `/dev`, `/proc`, `/sys` y `/run`.
+
+Datos introducidos:
+
+* Idioma: **`es_MX.UTF-8`** (en `locale.gen` y `/etc/locale.conf`).
+* Zona horaria: **`America/La_Paz`** (`/etc/localtime` + `/etc/timezone`,
+  `date` da `-04`).
+* Hostname: `xun-endeavouros`; usuario `gustavo`, password `astronema`;
+  root con la misma password.
+* Desktop: **PLASMA** (opción 1 del menú del setup).
+* Mirror: el script ofrece Dinamarca, Francia, Alemania, Grecia, Hungría,
+  Taiwán y EE.UU. **No hay mirror boliviano**, así que se mantuvo el Geo-IP
+  por defecto (`mirror.archlinuxarm.org`). ParallelDownloads = 5.
+
+Incidencias resueltas durante el chroot:
+
+* `pacman` fallaba con `could not determine cachedir mount point` → era
+  `/etc/mtab` ausente; se creó como archivo con `/ / f2fs rw,relatime 0 0`.
+* Luego falló por keyring → `pacman-key --init`,
+  `--populate archlinuxarm endeavouros` y `--lsign-key` para
+  `EndeavourOS` y `builder@archlinuxarm.org`.
+* Instalados los 29 paquetes de la entrada `PLASMA` de `DE-pkglist.txt`
+  (`plasma-meta 6.8-1`, `plasma-desktop`, `plasma-workspace`,
+  `plasma-login-manager`, `konsole`, `okular`, etc.).
+* Habilitado `plasmalogin.service` y `display-manager.service`.
+* El propio setup, al terminar, desactiva y borra `config-eos.service`,
+  `resize-fs.service` y sus scripts: ya no debe aparecer el TTY de configuración.
+
 ## Pendiente
 
 * Probar el arranque desde el menú (no se hizo aún para no salir del Alpine).
