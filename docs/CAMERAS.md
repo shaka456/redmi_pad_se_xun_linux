@@ -186,9 +186,22 @@ en Android y el image debe escribirse desde el lado Linux con
 `build/deploy-boot.sh`, que conserva el boot anterior en
 `build/out/boot-xun.prev.img`.
 
-1. Arrancar Linux desde el menú del initramfs y desplegar el boot image desde
-   el lado Linux (`deploy-boot.sh`), o verificar primero con un arranque de
-   prueba sin escribir.
+1. El boot image **ya fue desplegado desde Android** (hecho el 2026-11-29):
+   slot activo `_a`, así que se escribió el inactivo `boot_b` sin tocar
+   `boot_a`. En Android el enlace no es `/dev/disk/by-partlabel/` sino
+   `/dev/block/by-name/boot_b` → `mmcblk0p86` (128 MB):
+
+```
+adb -s 192.168.0.35:36123 push build/out/boot-xun.img /data/local/tmp/
+adb -s 192.168.0.35:36123 shell 'su -c "dd if=/data/local/tmp/boot-xun.img \
+    of=/dev/block/by-name/boot_b bs=1M; sync"'
+```
+
+   Respaldo del boot_b anterior: `build/out/boot-xun.prev.img` (128 MB).
+   Verificación: md5 del image `668158443d431305a075c1af70516e90`; la
+   partición coincide en los 67 MB completos y en la cola de 364 544 bytes.
+   Queda arrancar Linux desde el menú del initramfs; si se prefiere el
+   método clásico, `deploy-boot.sh` sigue disponible desde el lado Linux.
 2. Verificar en el primer arranque:
 
 ```
