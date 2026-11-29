@@ -374,18 +374,31 @@ líneas). Resultados:
 | `VIDIOC_STREAMOFF` | 2 |
 | `SUBSCRIBE_EVENT` / `G_SELECTION` / `DQEVENT` | 1 cada uno |
 
-IDs de control observados en `VIDIOC_S_CTRL`:
+IDs de control observados en `VIDIOC_S_CTRL` y su nombre real. Fuente:
+`xun-codec-re/msm-vidc-headers/include/uapi/vidc/media/v4l2_vidc_extensions.h`
+(clonado de `qualcomm-linux/video-driver`; `VIDC_BASE = V4L2_CTRL_CLASS_CODEC | 0x2000`):
 
-```
-0x00992015  value=1
-0x00992016  value=1
-0x00992018  value=1
-0x00992019  value=1 → 0
-0x0099201e  value=1
-0x0099201f  value=1
-0x00992023  value=4
-0x0099202a  value=0   (repetido 3 veces)
-```
+| ID | Macro | Valor visto | Naturaleza |
+|---|---|---|---|
+| `0x00992015` | `V4L2_CID_MPEG_VIDC_METADATA_DPB_LUMA_CHROMA_MISR` | 1 | metadatos/telemetría |
+| `0x00992016` | `V4L2_CID_MPEG_VIDC_METADATA_OPB_LUMA_CHROMA_MISR` | 1 | metadatos |
+| `0x00992018` | `V4L2_CID_MPEG_VIDC_METADATA_CONCEALED_MB_COUNT` | 1 | metadatos |
+| `0x00992019` | `V4L2_CID_MPEG_VIDC_METADATA_HISTOGRAM_INFO` | 1 → 0 | metadatos |
+| `0x0099201e` | `V4L2_CID_MPEG_VIDC_METADATA_BUFFER_TAG` | 1 | metadatos |
+| `0x0099201f` | `V4L2_CID_MPEG_VIDC_METADATA_SUBFRAME_OUTPUT` | 1 | metadatos |
+| `0x00992023` | `V4L2_CID_MPEG_VIDC_MIN_BITSTREAM_SIZE_OVERWRITE` | 4 | reserva de buffer de entrada |
+| `0x0099202a` | `V4L2_CID_MPEG_VIDC_PRIORITY` | 0 (x3) | prioridad de sesión |
+
+Nota: el mismo rango numérico lo usa MediaTek (`V4L2_CID_MPEG_MTK_BASE`)
+para otros controles; la identidad Qualcomm se confirmó porque el strace
+muestra `msm_vidc` y el header de Qualcomm coincide offsets y valores.
+
+**Conclusión clave para el port**: los 8 controles observados son metadatos,
+reserva de buffer o prioridad. **Ninguno es necesario para decodificar**. El
+único control funcional visto en el análisis estático fue
+`CODEC_CONFIG` (`VIDC_BASE + 0x4` = `0x00992004`), que en Linux se sustituye
+por insertar SPS/PPS/VPS en el bitstream (Annex-B), justo lo que ya hace
+`venus-vaapi-driver`.
 
 Secuencia de configuración observada ( coincide con el pseudocódigo de
 `configureV2`):
@@ -423,13 +436,93 @@ V4L2 stateful M2M.
 - [x] Extraer `QC2Codec_GetPlugin` y su vtable (hecho arriba).
 - [x] Confirmar con `strace -e ioctl` en el dispositivo cuáles controles se
       usan en una sesión real de decode (hecho en 4c).
-- [ ] Recuperar el header `msm_vidc_controls.h` (o equivalentes) para dar
-      nombre a los IDs `0x00992015`..`0x0099202a` observados en el strace.
+- [x] Recuperar el header de controles Qualcomm (hecho: `v4l2_vidc_extensions.h`).
 - [ ] Comprobar si `/dev/video33` es exclusivamente encoder y si las sesiones
       secure usan un nodo distinto (las cadenas `*.secure` existen, pero no
       se vio el path correspondiente).
 - [ ] Los 23 `.so` ejecutables están en `/home/deck/xun-codec-re/libs`;
       aún no se exportó un bundle de evidencia REA completo.
+
+## 7. Plan de port a Linux para todos los códecs soportados
+
+### 7.1 Inventario objetivo (de `media_codecs.xml` + JSON)
+
+| MIME | Variantes Android | V4L2 fourcc OUTPUT | VA-API |
+|---|---|---|---|
+| `video/avc` | decoder, low_latency, secure, encoder | `H264` | VLD + EncSlice |
+| `video/hevc` | decoder, low_latency, secure, encoder, encoder.cq | `HEVC` | VLD + EncSlice |
+| `video/x-vnd.on2.vp9` | decoder, low_latency, secure | `VP90` | VLD P0 |
+| imagen HEIC | encoder | (HEVC still) | EncSlice |
+
+`secure` depende de TrustZone/CPVP y **no es portable a Linux mainline**:
+documentarlo como fuera de alcance, no intentarlo.
+
+### 7.2 Base de implementación
+
+Usar **`snowf14k3/venus-vaapi-driver` v0.12.0 + `docs/venus-vaapi-xun-full.patch`**
+como backend, no `droidspaces-media-decode` (sus controles privados no existen
+en `qcom-venus`). Ya está probado con mpv y Chromium en esta tablet.
+
+### 7.3 Traducción de la configuración Android → Linux
+
+Los controles privados observados **no son obligatorios**:
+
+```
+METADATA_* (0x15,0x16,0x18,0x19,0x1e,0x1f)  → ignorar (solo telemetría)
+MIN_BITSTREAM_SIZE_OVERWRITE (0x23)          → reservar OUTPUT sizeimage amplio
+PRIORITY (0x2a)                              → nice()/sched o ignorar
+CODEC_CONFIG (0x04, visto en estático)       → Annex-B SPS/PPS/VPS insertados
+LOWLATENCY_REQUEST (0x03)                    → pocos buffers + sin reordenamiento
+```
+
+La secuencia V4L2 estándar que queda es:
+
+```
+QUERYCAP (driver == "qcom-venus") → G_FMT/S_FMT OUTPUT (H264/HEVC/VP90)
+→ S_FMT CAPTURE (NV12, altura alineada) → REQBUFS → QBUF/STREAMON
+→ QBUF comprimido / DQBUF NV12 → STREAMOFF
+```
+
+### 7.4 Geometry crítica (medida en el strace)
+
+* CAPTURE `NV12`, `bytesperline = 1920`, altura solicitada 1080 → **devuelta 1088**.
+* `sizeimage = 3133440` (1920 × 1088 × 1,5).
+* Hay que alinear la altura a 32/64 antes de calcular buffers; si no,
+  `VIDIOC_S_FMT` devuelve valores distintos a los esperados o `EBUSY`.
+
+### 7.5 Cobertura por códec
+
+1. **H.264 decode** — ya funciona; mantener el ensamblador Annex-B con VUI
+   (parche `src/h264_annexb.c`).
+2. **VP9 decode** — ya funciona (VP9 Profile 0); ampliar a P1/P2/P3 solo si
+   el firmware lo expone (`v4l2-ctl --list-formats-out`).
+3. **HEVC decode** — implementar el equivalente a Annex-B: insertar
+   VPS/SPS/PPS antes de cada IRAP y respetar `num_arrays` del CSD de VA-API.
+   Es el Work Item 1.
+4. **Low latency** — reducir `REQBUFS`, desactivar reordenamiento y usar
+   `V4L2_CID_MPEG_VIDEO_DECODER_*` estándar donde exista.
+5. **Encode AVC/HEVC** — verificar primero si `qcom-venus` ofrece encoding
+   (`v4l2-ctl -d /dev/video13 --list-formats-out`); si no, los entrypoints
+   `EncSlice` de VA-API no pueden completarse sin trabajo de kernel. Plan
+   escalonado: decode primero, encode después, fallback software
+   (`libx264`/`libx265`) mientras tanto.
+6. **HEIC** — igual que HEVC still; baja prioridad.
+
+### 7.6 Presentación (para Chromium, donde están las caídas)
+
+* `--render-node-override=/dev/dri/renderD128`;
+* udev con `MODE=0666` para `/dev/dma_heap/system` (`99-xun-venus-pm.rules`);
+* importar buffers como GBM NativePixmap → EGLImage (no hay fallback CPU);
+* drenar correctamente en reset/flush y exportar superficies antes del
+  primer decode (requisitos de `CFM880/iris-vaapi`).
+
+### 7.7 Matriz de validación
+
+Para cada MIME: `vainfo`, `ffmpeg -hwaccel vaapi`, `mpv --hwdec=vaapi`,
+Chromium con el launcher propio; comparar frames decodificados vs esperados
+y caídas. El objetivo es cerrar las caídas residuales documentadas en
+`VAAPI-XUN.md` (0,65 % a 720p, 3,4 % a 1080p), que son de presentación,
+no de decode.
 
 ## 6. Notas de evidencia
 
@@ -453,5 +546,7 @@ V4L2 stateful M2M.
   `ev_f98b41692e865cb5d12e3aad60312e4f9a5d72b8025fbc3e4cdd3cc30dc06d9b`.
 - `procedure_pseudo_code(0x24d9a4)` (`getSupportedCodecs`):
   `ev_2a38052623aaf457b177c093866d36445ae479109c66a7d03645cf60ce7f8eec`.
-- El análisis es estático: **no observa ejecución**. Las inferencias están
-  marcadas como tales; los IDs de control restan como incógnita explícita.
+- El análisis de librerías es estático: **no observa ejecución**. La sección 4c
+  añade evidencia dinámica real (strace), y los IDs de control ya están
+  resueltos con el header de Qualcomm. Lo que sigue sin observarse es el
+  comportamiento de las variantes `secure` y del encoder.
