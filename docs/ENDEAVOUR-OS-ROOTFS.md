@@ -61,6 +61,31 @@ pantalla):
   - `80-xun-iio-sensor-accel.rules` → etiqueta `ssc-accel` para el
     acelerómetro SSC.
 
+## Primer arranque: fallo y fix
+
+El primer arranque entró en **emergency mode** con:
+
+```
+[DEPEND] Dependency failed for /boot.
+[DEPEND] Dependency failed for Local File Systems.
+```
+
+Causa confirmada por chroot desde Alpine: el fstab de la imagen Odroid N2
+tenía una única entrada activa:
+
+```
+UUID=C2C1-AEF0  /boot  vfat  defaults  0  0
+```
+
+Ese UUID no existe en xun: el rootfs se monta bind desde
+`p91/media/Linux/EndeavourOS`, sin partición `/boot` separada.
+
+Fix aplicado: entry comentada en `/etc/fstab` (backup en
+`/etc/fstab.pre-xun`). Ahora el fstab no tiene entradas activas.
+
+Nota no fatal: el chroot avisa `setlocale: LC_ALL: cannot change locale
+(es_ES.UTF-8)`; generar el locale dentro del rootfs si se quiere limpiar.
+
 ## Pendiente
 
 * Probar el arranque desde el menú (no se hizo aún para no salir del Alpine).
