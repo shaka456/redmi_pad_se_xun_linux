@@ -177,8 +177,18 @@ go-chromatix2libcamera dump -name sensorDriverData \
 
 ## 7. Siguiente paso
 
-1. Reconstruir kernel + DTB (`build/build-xun.sh`) y arrancar Linux desde el
-   menú del initramfs.
+Hecho: `build/build-xun.sh` terminó correctamente tras corregir el guard del
+initramfs (`build/build-xun.sh`, commit `1e013ad`). El DTB generado contiene
+`camera@10` con `reg = <0x10>` y `camera@3f` con `reg = <0x3f>`, ambos a
+19,2 MHz, y ya no aparece ningún nodo `hi556`/`camera@31`. Boot image:
+`build/out/boot-xun.img` (68 MB). **No se ha flasheado nada**: la tablet está
+en Android y el image debe escribirse desde el lado Linux con
+`build/deploy-boot.sh`, que conserva el boot anterior en
+`build/out/boot-xun.prev.img`.
+
+1. Arrancar Linux desde el menú del initramfs y desplegar el boot image desde
+   el lado Linux (`deploy-boot.sh`), o verificar primero con un arranque de
+   prueba sin escribir.
 2. Verificar en el primer arranque:
 
 ```
