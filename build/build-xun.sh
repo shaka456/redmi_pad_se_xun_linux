@@ -339,10 +339,11 @@ if ! grep -q 'no configfs/gadget' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/nu
 		exit 1
 	}
 fi
-# xun: mount p91/rootfs from either ext4 or f2fs (e.g. wiped userdata).
+# xun: mount p91/rootfs from either ext4 or f2fs, and scan distros under
+# /media/Linux (survives Android's wipe data).
 if ! grep -q 'fs_type()' "$ROOT/tapas-bringup/initramfs/init" 2>/dev/null; then
-	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-f2fs.patch" || {
-		echo "ERROR: failed to apply initramfs-xun-f2fs.patch" >&2
+	patch -d "$ROOT/tapas-bringup" -p1 -s <"$ROOT/patches/initramfs-xun-media-f2fs.patch" || {
+		echo "ERROR: failed to apply initramfs-xun-media-f2fs.patch" >&2
 		exit 1
 	}
 fi

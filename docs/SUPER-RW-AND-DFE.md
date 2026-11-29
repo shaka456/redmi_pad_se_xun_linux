@@ -221,20 +221,37 @@ ambos formatos:
   1148.
 * Nueva `fs_type()` devuelve `ext4` o `f2fs`; se usa en el sondeo del menu, en
   `/p91root` y en el montaje directo de root.
-* Patch persistente: `build/patches/initramfs-xun-f2fs.patch`, aplicado desde
-  `build/build-xun.sh`.
+
+Ademas se cambio la ubicacion de las distros. El "wipe data" de recovery
+formatea `/data` pero conserva `/data/media`, asi que las rootfs se buscan en:
+
+```
+/media/Linux/<distro>/rootfs
+```
+
+* El menú añade un escaneo especifico de `/media/Linux` (también acepta
+  `/media/linux`) que detecta `<distro>/rootfs` por `etc/os-release` y
+  `sbin/init` o `lib/systemd/systemd`.
+* `find_root()` usa `ROOTSUBDIR=/media/Linux/Ubuntu/rootfs` por defecto.
+  Se elimino la ruta antigua `/Ubuntu/rootfs`, porque esa particion ya no se
+  formatea.
+* La particion ext4 de la microSD con Alpine sigue detectandose por el escaneo
+  generico de particiones.
+
+Patch persistente: `build/patches/initramfs-xun-media-f2fs.patch`, aplicado
+desde `build/build-xun.sh`.
 
 Verificado con una imagen ext4 real (`vendor_v2.img` -> `ext4`, label `vendor`)
 y una imagen f2fs de prueba con label `Linux` (`f2fs-test.img` -> `f2fs`,
-label `Linux`). Asi la particion ext4 de la microSD con Alpine y un p91 en
-f2fs pueden arrancar con el mismo initramfs.
+label `Linux`). El `/init` extraido del `initramfs_data.cpio` del kernel
+recompilado contiene `fs_type()` y las 4 referencias a `media/Linux`.
 
 Boot reconstruido (aun no flasheado):
 
 ```
-build/out/boot-xun-f2fs.img
-MD5 a5f83422ef53be199046f1ec69a7473c
+build/out/boot-xun-media.img
+MD5 b125d0640d7ccf239aee9b9f523cf8af
 ```
 
-Se flashea en `boot_b` con `build/deploy-boot.sh out/boot-xun-f2fs.img`, que
+Se flashea en `boot_b` con `build/deploy-boot.sh out/boot-xun-media.img`, que
 guarda el boot anterior en `out/boot-xun.prev.img`.

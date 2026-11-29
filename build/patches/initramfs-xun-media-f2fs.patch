@@ -55,7 +55,55 @@
  		rootfs=/tmp/xun-probe
  		pretty=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$rootfs/etc/os-release" 2>/dev/null)
  		[ -n "$pretty" ] || pretty="$lbl"
-@@ -369,7 +390,8 @@
+@@ -170,6 +191,27 @@
+ 			done
+ 			done
+ 		done
++		# xun: distros also live in /media/Linux/<distro>/rootfs. Android's
++		# "wipe data" formats /data but keeps /data/media, so this location
++		# survives a factory reset.
++		for base in "$rootfs/media/Linux" "$rootfs/media/linux"; do
++			[ -d "$base" ] || continue
++			for d in "$base"/*; do
++				[ -d "$d" ] || continue
++				case "$d" in */lost+found|*/proc|*/sys|*/dev) continue;; esac
++				for r in "$d/rootfs" "$d"; do
++					[ -f "$r/etc/os-release" ] || continue
++					sub=/${r#$rootfs}
++					init=
++					[ -e "$r/sbin/init" ] && init="$sub/sbin/init"
++					[ -z "$init" ] && [ -e "$r/lib/systemd/systemd" ] && init="$sub/lib/systemd/systemd"
++					[ -n "$init" ] || continue
++					p5=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$r/etc/os-release" 2>/dev/null)
++					[ -n "$p5" ] || p5="$(basename "$d")"
++					add_menu_entry "$dev" "$sub" "$init" "$p5 ($lbl:$sub)"
++				done
++			done
++		done
+ 		umount /tmp/xun-probe 2>/dev/null
+ 	done
+ 	local N=$(wc -l <"$MENU_ENTRIES")
+@@ -228,15 +270,16 @@
+ }
+ 
+ find_root() {
+-	# xun: Ubuntu rootfs lives in /Ubuntu/rootfs on the ext4 partition
+-	# labelled Linux (p91). Enumeration swaps mmcblk0/mmcblk1, so probe all.
++	# xun: distros live in /media/Linux/<distro>/rootfs on p91. Android's
++	# wipe keeps /data/media, so this survives a factory reset.
++	# Enumeration swaps mmcblk0/mmcblk1, so probe all.
+ 	for p in /dev/mmcblk*p91; do
+ 		[ -b "$p" ] || continue
+ 		l=$(ext4_label "$p")
+ 		[ "$l" = Linux ] || [ "$l" = droidspaces-root ] || continue
+ 		# cannot test here (not mounted yet); accept and verify after mount
+ 		root=$p
+-		ROOTSUBDIR=/Ubuntu/rootfs
++		ROOTSUBDIR=/media/Linux/Ubuntu/rootfs
+ 		log "root filesystem directory $ROOTSUBDIR on $p (label $l)"
+ 		return 0
+ 	done
+@@ -369,7 +412,8 @@
  fi
  if [ -n "$ROOTSUBDIR" ]; then
  	mkdir -p /p91root
@@ -65,7 +113,7 @@
  		log "no se pudo montar $root en /p91root"
  		ROOTSUBDIR=
  	else
-@@ -384,7 +406,8 @@
+@@ -384,7 +428,8 @@
  		fi
  	fi
  fi
