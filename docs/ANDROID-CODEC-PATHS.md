@@ -299,12 +299,59 @@ fn = dlsym(h, "get_omx_component_factory_fn");
 dispositivo. Por lo tanto la ruta OMX está muerta aquí; `media_codecs.xml`
 mantiene los alias `OMX.qcom.video.*` pero el backend real es C2/V4L2.
 
+### `QC2Codec_GetPlugin` @0x150350 (`libqcodec2_v4l2codec.so`)
+
+Evidence del pseudocódigo:
+`ev_f98b41692e865cb5d12e3aad60312e4f9a5d72b8025fbc3e4cdd3cc30dc06d9b`.
+
+```c
+void QC2Codec_GetPlugin(void) {
+  p = operator_new(8);
+  *p = &PTR___on_zero_shared_00254918;   // vtable del plugin
+  return;
+}
+```
+
+La vtable en `0x254918` (leída con `read_bytes`, 48 bytes) resuelve a:
+
+| Offset | Función |
+|---|---|
+| `+0x00` | `std::__shared_ptr_emplace<...>::__on_zero_shared` (`0x16ab04`) |
+| `+0x08` | `std::__shared_ptr_pointer<QC2Buffer*>::__on_zero_shared_weak` (`0x16ab08`) |
+| `+0x10` | `qc2::QC2V4l2CodecPlugin::name` (`0x24ebdc`) |
+| `+0x18` | `qc2::QC2V4l2CodecPlugin::version` (`0x220dac`) |
+| `+0x20` | `qc2::QC2V4l2CodecPlugin::getSupportedCodecs` (`0x24d9a4`) |
+
+Esto confirma exactamente el orden de llamadas por vtable que usaba
+`loadDecPlugins` (`+0x20` = codecs, `+0x10` = nombre, `+0x18` = versión).
+
+`QC2V4l2CodecPlugin::getSupportedCodecs()` @0x24d9a4 (Evidence
+`ev_2a38052623aaf457b177c093866d36445ae479109c66a7d03645cf60ce7f8eec`):
+
+```c
+log("getSupportedCodecs");
+entries = copia de la tabla estática DAT_00264240 .. DAT_00264248;  // stride 0x98
+supported = TargetSpec::getSupportedCodecs();                       // desde el JSON
+for (entry : entries) {
+  if (entry no está en supported) {
+    log("Skipping V4L2 Codec %s as it is not listed in json", name);
+    continue;
+  }
+  factory = (entry.kind == 1) ? new QC2V4l2DecoderFactory(...)
+                              : new QC2V4l2EncoderFactory(...);
+  out.push_back({name, codec_entry, factory});
+}
+```
+
+Implicación directa para el port: el conjunto de códecs que Android expone es
+**la intersección entre una tabla compilada en la librería y el JSON de
+target**. En este dispositivo el JSON habilita 9 decoders y 4 encoders.
+
 ## 5. Incógnitas y trabajo pendiente
 
 - [x] Pasar por REA `libqcodec2_basecodec.so`, `libqcodec2_platform.so`,
       `libcodec2_hidl_plugin.so` y `libOmxCore.so` (hecho en 4b).
-- [ ] Analizar `QC2Codec_GetPlugin` @0x150350 en `libqcodec2_v4l2codec.so`
-      (símbolo identificado, pseudocódigo aún no extraído).
+- [x] Extraer `QC2Codec_GetPlugin` y su vtable (hecho arriba).
 - [ ] Recuperar el header `msm_vidc_controls.h` (o equivalentes) para dar
       nombre a los IDs `0x009920xx` observados en `setCodecConfig`.
 - [ ] Confirmar con `strace -e ioctl` en el dispositivo cuáles controles se
@@ -333,5 +380,9 @@ mantiene los alias `OMX.qcom.video.*` pero el backend real es C2/V4L2.
   `ev_f254422c4df1c42b525ae597c2d1cee80e3e474d619d1333f2e2355ee3d2fc01`.
 - `binary_overview` de `libOmxCore.so`:
   `ev_833c4819fd7d496bd698d67d442c6cd74d2fd55c0846864aadfed5bbab6805c2`.
+- `procedure_pseudo_code(0x150350)` (`QC2Codec_GetPlugin`):
+  `ev_f98b41692e865cb5d12e3aad60312e4f9a5d72b8025fbc3e4cdd3cc30dc06d9b`.
+- `procedure_pseudo_code(0x24d9a4)` (`getSupportedCodecs`):
+  `ev_2a38052623aaf457b177c093866d36445ae479109c66a7d03645cf60ce7f8eec`.
 - El análisis es estático: **no observa ejecución**. Las inferencias están
   marcadas como tales; los IDs de control restan como incógnita explícita.
