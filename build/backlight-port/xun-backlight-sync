@@ -1,0 +1,24 @@
+#!/bin/sh
+# Android drives the panel DCS brightness and the KTZ8866 current together.
+# Linux exposes them as two backlight devices; keep them in sync so the ramp
+# and the minimum brightness are the same on both.
+PANEL=/sys/class/backlight/panel0-backlight/brightness
+KTZ=/sys/class/backlight/ktz8866-backlight/brightness
+
+i=0
+while [ ! -w "$KTZ" ]; do
+	i=$((i + 1))
+	[ "$i" -ge 60 ] && exit 0
+	sleep 1
+done
+
+last=
+while :; do
+	[ -r "$PANEL" ] || { sleep 1; continue; }
+	cur=$(cat "$PANEL" 2>/dev/null) || cur=
+	if [ -n "$cur" ] && [ "$cur" != "$last" ]; then
+		echo "$cur" >"$KTZ" 2>/dev/null || true
+		last=$cur
+	fi
+	sleep 0.1
+done

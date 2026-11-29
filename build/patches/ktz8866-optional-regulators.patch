@@ -1,0 +1,20 @@
+--- a/drivers/video/backlight/ktz8866.c
++++ b/drivers/video/backlight/ktz8866.c
+@@ -140,11 +140,13 @@
+ 	if (IS_ERR(ktz->regmap))
+ 		return dev_err_probe(&client->dev, PTR_ERR(ktz->regmap), "failed to init regmap\n");
+ 
+-	ret = devm_regulator_get_enable(&client->dev, "vddpos");
+-	if (ret)
++	/* xun (bkl-bl@11) has no vddpos/vddneg supplies: the chip is fed from
++	 * an always-on board rail and enabled through its GPIO. */
++	ret = devm_regulator_get_enable_optional(&client->dev, "vddpos");
++	if (ret < 0)
+ 		return dev_err_probe(&client->dev, ret, "get regulator vddpos failed\n");
+-	ret = devm_regulator_get_enable(&client->dev, "vddneg");
+-	if (ret)
++	ret = devm_regulator_get_enable_optional(&client->dev, "vddneg");
++	if (ret < 0)
+ 		return dev_err_probe(&client->dev, ret, "get regulator vddneg failed\n");
+ 
+ 	ktz->enable_gpio = devm_gpiod_get_optional(&client->dev, "enable", GPIOD_OUT_HIGH);

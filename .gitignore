@@ -25,6 +25,7 @@ build/*
 !build/mktplg.sh
 !build/audio-port/
 !build/cpu-port/
+!build/backlight-port/
 !build/rootfs-init.sh
 !build/usb-proxy.py
 !build/config/

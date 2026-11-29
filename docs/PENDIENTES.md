@@ -38,6 +38,21 @@ Stack SSC compilado e instalado (`ssccli --sensor accelerometer` daba lecturas
 reales en Android-side del rootfs). En la sesión gráfica de Linux comprobar que
 aparece el toggle de rotación automática en Ajustes → Pantalla y que gira.
 
+## Brillo (commit en curso, `docs/BRIGHTNESS.md`)
+
+Tras arrancar Linux:
+
+```
+dmesg | grep -iE 'ktz8866|backlight'
+systemctl status xun-backlight-sync
+cat /sys/class/backlight/ktz8866-backlight/brightness
+echo 1 | sudo tee /sys/class/backlight/panel0-backlight/brightness    # luz tenue, no apagada
+echo 2047 | sudo tee /sys/class/backlight/panel0-backlight/brightness
+```
+
+Comprobar que la transición es suave (rampa de 96 niveles/33 ms) y que
+KTZ8866 sigue al panel DCS.
+
 ## Gobernador de CPU
 
 Ver `docs/CPU-GOVERNOR.md`. Tras arrancar:

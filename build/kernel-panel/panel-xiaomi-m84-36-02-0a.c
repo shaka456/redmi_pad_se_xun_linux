@@ -26,6 +26,7 @@ struct panel_m84_36_02_0ap {
 	struct gpio_desc *reset_gpio;
 	struct delayed_work bl_work;
 	u16 bl_value;
+	u16 bl_target;
 	bool prepared;
 };
 
@@ -277,12 +278,27 @@ static const struct drm_panel_funcs panel_m84_36_02_0ap_panel_funcs = {
 
 static void panel_m84_36_02_0ap_bl_work(struct work_struct *work)
 {
-	struct panel_m84_36_02_0ap *ctx = container_of(work, struct panel_m84_36_02_0ap,
-						    bl_work.work);
+	struct panel_m84_36_02_0ap *ctx = container_of(work, struct panel_m84_36_02_0ap, bl_work.work);
+	s16 diff;
 
 	if (!ctx->prepared)
 		return;
+	if (ctx->bl_value == ctx->bl_target)
+		return;
+
+	/* Ramp like Android's DisplayFeatureHal: ~33 ms per 96-level step
+	 * instead of one abrupt DCS write that dims the two halves unevenly.
+	 */
+	diff = (s16)ctx->bl_target - (s16)ctx->bl_value;
+	if (diff > 96)
+		ctx->bl_value += 96;
+	else if (diff < -96)
+		ctx->bl_value -= 96;
+	else
+		ctx->bl_value = ctx->bl_target;
 	mipi_dsi_dcs_set_display_brightness_large(ctx->dsi, ctx->bl_value);
+	if (ctx->bl_value != ctx->bl_target)
+		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(33));
 }
 
 static int panel_m84_36_02_0ap_bl_update_status(struct backlight_device *bl)
@@ -290,17 +306,22 @@ static int panel_m84_36_02_0ap_bl_update_status(struct backlight_device *bl)
 	struct mipi_dsi_device *dsi = bl_get_data(bl);
 	struct panel_m84_36_02_0ap *ctx = mipi_dsi_get_drvdata(dsi);
 	u16 brightness = backlight_get_brightness(bl);
-	if (!brightness)
-		brightness = 1;
-	u16 level = brightness << 1;
+	u32 level;
 
-	/* Coalesce the stream of values a brightness slider produces.  Each
-	 * DCS write briefly disturbs the video stream, so send only the value
-	 * the slider settles on instead of one command per step.
+	/* Stock Android maps slider 1..255 to DCS 73..2047: there is a real
+	 * minimum brightness.  Level 0 is the only way to switch the panel off.
 	 */
-	ctx->bl_value = ((level >> 4) << 8) | (level & 0xf);
+	if (!brightness)
+		ctx->bl_target = 0;
+	else {
+		if (brightness > 2047)
+			brightness = 2047;
+		level = 73 + DIV_ROUND_UP((u32)brightness * (2047u - 73u), 2047u);
+		ctx->bl_target = (u16)level;
+	}
+
 	if (ctx->prepared)
-		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(150));
+		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(33));
 	return 0;
 }
 

@@ -37,6 +37,16 @@ if [ ! -e "$WORK/.patched" ]; then
 	touch "$WORK/.patched"
 fi
 
+# The stock bkl-bl@11 has no vddpos/vddneg supplies, so the mainline
+# ktz8866 driver would defer forever. Make both supplies optional.
+if ! grep -q 'get_enable_optional(&client->dev, "vddpos")' \
+	"$SRC/drivers/video/backlight/ktz8866.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/ktz8866-optional-regulators.patch" || {
+		echo "ktz8866 optional-regulators patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+
 # Venus on AR50_LITE (sm6225/xun): the gcc_vcodec0 GDSC needs
 # HW_CTRL_TRIGGER or the video core never leaves reset. This hunk is not
 # included in xun-all-changes.patch, so re-apply it on a fresh tree.

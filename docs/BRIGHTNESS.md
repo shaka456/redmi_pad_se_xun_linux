@@ -1,0 +1,100 @@
+# Brillo en xun: estudio y port
+
+Fecha: 2026-11-29. Dispositivo en Android: `192.168.0.35:36123`.
+
+## 1. Evidencia de Android
+
+Android expone **dos** backlights:
+
+```
+/sys/class/backlight/bkl-bl            -> i2c-0/0-0011 (KTZ8866), max 2047
+/sys/class/backlight/panel0-backlight  -> Panel DCS, max 2047
+```
+
+Barrí `settings put system screen_brightness` de 1 a 255 leyendo ambos nodos:
+
+| setting | panel DCS |
+| --- | --- |
+| 1 | 73 |
+| 5 | 105 |
+| 10 | 143 |
+| 40 | 377 |
+| 80 | 687 |
+| 128 | 1060 |
+| 200 | 1620 |
+| 255 | 2047 |
+
+Es una recta con suelo: `DCS ≈ 73 + setting * (2047-73)/255`. El **mínimo
+real es 73/2047 ≈ 3,6 %**, nunca 0; 0 está reservado para apagar.
+
+Strace al lights HAL (`PID 1275`, `strace -e write,openat,ioctl`) más dmesg
+limpio durante el cambio de brillo muestra la transición suave:
+
+```
+[drm:dsi_panel_set_backlight] lvl:567, 629, 701, 782, 875, 981, 1060, ...
+[ktz8866_leds] bkl_brightness_set 255: backlight brightness is 0x237, 0x275, ...
+[DisplayFeatureHal] Display brightness brightness=1066, 1198, 1350, ...
+```
+
+Los valores suben en escalones ~33 ms hasta el objetivo, y **ambos** devices
+(panel y KTZ8866) se actualizan juntos. La rampa está en el HAL de Xiaomi,
+no en el kernel.
+
+## 2. Qué hacía Linux
+
+`build/kernel-panel/panel-xiaomi-m84-*.c`:
+
+```c
+u16 level = brightness << 1;
+ctx->bl_value = ((level >> 4) << 8) | (level & 0xf);   // nibble-swap
+mod_delayed_work(..., 150 ms);                         // un solo DCS write
+```
+
+Eso explica los dos síntomas:
+
+* `brightness=1` → nivel casi 0 → pantalla apagada (no hay suelo 73).
+* Un único DCS write tardío, sin rampa, aplica el cambio de golpe; en este
+  panel ese write perturba el vídeo y se ve media pantalla oscurecida antes
+  que la otra.
+
+Además el KTZ8866 no estaba habilitado: el driver mainline existe
+(`drivers/video/backlight/ktz8866.c`) pero `CONFIG_BACKLIGHT_KTZ8866` no estaba
+activo y el DT no tenía el nodo `bkl-bl@11`.
+
+## 3. Port aplicado
+
+Kernel/DTS:
+
+* Los tres `panel-xiaomi-m84-*.c` ahora mapean
+  `brightness → 73 + brightness*(2047-73)/2047` (0 sigue siendo apagado) y
+  hacen una rampa de 96 niveles cada 33 ms hasta el objetivo, escribiendo DCS
+  en cada paso, en vez de un único write a los 150 ms.
+* `build/config/xun.config`: `CONFIG_BACKLIGHT_KTZ8866=y`.
+* `build/patches/ktz8866-optional-regulators.patch`: hace `vddpos`/`vddneg`
+  opcionales, porque el DT de stock (`bkl-bl@11`, GPIO 102) no declara esos
+  rails; el chip se alimenta de un rail siempre activo y se habilita por GPIO.
+* `build/kernel-dts/sm6225-xiaomi-xun.dts`: nodo `backlight@11` en `&i2c1`
+  (4a84000) con `enable-gpios = <&tlmm 102 GPIO_ACTIVE_HIGH>` y estados
+  pinctrl `bkl_active`/`bkl_sleep`, más `current-num-sinks = <6>` y rampas.
+
+Userspace (`build/backlight-port/`, desplegado en el rootfs):
+
+* `xun-backlight-sync` + `.service`: cada 100 ms copia
+  `panel0-backlight/brightness` a `ktz8866-backlight/brightness`, para que
+  ambos suban juntos como en Android.
+
+## 4. Pendiente
+
+Reconstruir y arrancar el boot image, luego:
+
+```
+dmesg | grep -iE 'ktz8866|backlight'
+cat /sys/class/backlight/panel0-backlight/max_brightness   # 2047
+cat /sys/class/backlight/ktz8866-backlight/brightness
+systemctl status xun-backlight-sync
+echo 1 | sudo tee /sys/class/backlight/panel0-backlight/brightness   # debe verse luz tenue
+echo 2047 | sudo tee /sys/class/backlight/panel0-backlight/brightness
+```
+
+Verificar visualmente que la transición es suave y que el mínimo no apaga la
+pantalla. Añadido a `docs/PENDIENTES.md`.

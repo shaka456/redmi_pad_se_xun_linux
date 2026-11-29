@@ -406,6 +406,20 @@
 	assigned-clocks = <&gcc GCC_QUPV3_WRAP0_S1_CLK>;
 	assigned-clock-rates = <19200000>;
 
+	/* Stock bkl-bl@11: KTZ8866 backlight driver on i2c1 (4a84000). */
+	backlight@11 {
+		compatible = "kinetic,ktz8866";
+		reg = <0x11>;
+		enable-gpios = <&tlmm 102 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default", "sleep";
+		pinctrl-0 = <&bkl_active>;
+		pinctrl-1 = <&bkl_sleep>;
+		current-num-sinks = <6>;
+		kinetic,current-ramp-delay-ms = <128>;
+		kinetic,led-enable-ramp-delay-ms = <1>;
+		kinetic,enable-lcd-bias;
+	};
+
 	speaker@34 {
 		compatible = "foursemi,fs1815";
 		reg = <0x34>;
@@ -1183,6 +1197,23 @@
 		function = "cam_mclk";
 		drive-strength = <2>;
 		bias-disable;
+	};
+
+	/* KTZ8866 backlight enable (stock "bkl,hwen-gpio" = GPIO 102) */
+	bkl_active: bkl-active {
+		pins = "gpio102";
+		function = "normal";
+		drive-strength = <2>;
+		bias-disable;
+		output-high;
+	};
+
+	bkl_sleep: bkl-sleep {
+		pins = "gpio102";
+		function = "normal";
+		drive-strength = <2>;
+		bias-disable;
+		output-low;
 	};
 };
 

@@ -1,0 +1,12 @@
+[Unit]
+Description=Sync KTZ8866 backlight with panel DCS brightness on xun
+After=sound.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/xun-backlight-sync
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
