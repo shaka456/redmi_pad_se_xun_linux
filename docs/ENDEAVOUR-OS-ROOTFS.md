@@ -119,6 +119,36 @@ Incidencias resueltas durante el chroot:
 * El propio setup, al terminar, desactiva y borra `config-eos.service`,
   `resize-fs.service` y sus scripts: ya no debe aparecer el TTY de configuración.
 
+## Rotación automática (compilada desde fuente)
+
+En EndeavourOS no existían `iio-sensor-proxy`, `hexagonrpcd`, `libssc` ni el
+registry de sensores. Se compilaron en la tablet (glibc/Arch) desde fuente:
+
+* `libssc 0.4.4` — `codeberg.org/DylanVanAssche/libssc`, meson/ninja.
+* `iio-sensor-proxy 3.9` — `gitlab.freedesktop.org/hadess/iio-sensor-proxy`,
+  con `-Dssc-support=enabled` (ya trae los patches SSC upstream).
+* `hexagonrpcd 0.5.0` — `github.com/linux-msm/hexagonrpc`.
+
+Datos copiados del rootfs Alpine (SD, `/dev/mmcblk1p3`):
+
+* 315 archivos del registry a `/usr/share/qcom/sm6225/xiaomi/xun`, dueño
+  `fastrpc:fastrpc` (uid 110/gid 119, creados).
+* Servicio `hexagonrpcd-adsp-sensorspd.service` con
+  `-f /dev/fastrpc-adsp -d adsp -s -R /usr/share/qcom/sm6225/xiaomi/xun`.
+* Regla udev `/etc/udev/rules.d/80-xun-iio-sensor-accel.rules` con
+  `IIO_SENSOR_PROXY_TYPE += " ssc-accel"`.
+* Regla polkit para permitir a `gustavo` hacer `ClaimAccelerometer`.
+
+Verificación:
+
+* `udevadm info /dev/fastrpc-adsp` → `ssc-light ssc-compass  ssc-accel`.
+* `gdbus ... HasAccelerometer` → `(<true>,)`.
+* `ssccli --sensor accelerometer` → lecturas reales (~9,4 m/s² en Z).
+* `/dev/fastrpc-adsp` existe y los servicios están `active`.
+
+Falta una **sesión nueva** (relogin) para que KWin vea el sensor al arrancar y
+muestre el toggle de rotación automática en Ajustes → Pantalla.
+
 ## Pendiente
 
 * Probar el arranque desde el menú (no se hizo aún para no salir del Alpine).
