@@ -168,6 +168,28 @@ cualquier distro glibc que se instale en el futuro, pero habría que crear ese
 rootfs desde cero (SD o nueva partición). Nura aportaría poco: su rootfs es
 musl y su UI es Plasma Mobile.
 
+## Apps nativas en EndeavourOS (sin env por app)
+
+Instalado:
+
+* `venus_drv_video.so` (glibc, alias `1_0..1_24`) en `/usr/lib/dri/`.
+* `mpv 0.42.0` vía `pacman`.
+* Configuración **global**, no por app:
+  * `/etc/environment` → `LIBVA_DRIVER_NAME=venus`
+  * `/etc/profile.d/venus-vaapi.sh` → export del mismo valor
+  * `/etc/mpv/mpv.conf` → `hwdec=vaapi`, `vo=gpu-next`
+* Drivers VA-API competidores (Mesa: `virtio_gpu`, `i965`, `radeonsi`,
+  `nouveau`, `msm_drm`) retirados a `/root/va-drivers-bak/`.
+
+Resultado: `mpv /tmp/gangnam60.mp4` **sin flags** da
+`Using hardware decoding (vaapi)` y `VO: [gpu-next] 1920x1080 vaapi[nv12]`.
+También se inyectó la variable en el entorno del usuario actual con
+`dbus-update-activation-environment --systemd`, para no exigir reinicio.
+
+Nota: libva **no auto-detecta** este backend porque `msm_drm` es un nodo
+plataforma (no PCI) y no aparece en su lista de nombres conocidos. Por eso
+hace falta una única variable global; no hay que ponerla en cada app.
+
 ## Diferencia con el trabajo anterior
 
 El driver anterior usaba un único diff acumulado con fuzz y HEVC decode
