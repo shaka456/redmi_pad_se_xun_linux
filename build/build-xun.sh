@@ -37,6 +37,16 @@ if [ ! -e "$WORK/.patched" ]; then
 	touch "$WORK/.patched"
 fi
 
+# Venus on AR50_LITE (sm6225/xun): the gcc_vcodec0 GDSC needs
+# HW_CTRL_TRIGGER or the video core never leaves reset. This hunk is not
+# included in xun-all-changes.patch, so re-apply it on a fresh tree.
+if ! grep -q HW_CTRL_TRIGGER "$SRC/drivers/clk/qcom/gcc-sm6225.c"; then
+	patch -d "$SRC" -p1 -s <"$ROOT/patches/gcc-sm6225-hw-ctrl-trigger.patch" || {
+		echo "ERROR: failed to apply gcc-sm6225-hw-ctrl-trigger.patch" >&2
+		exit 1
+	}
+fi
+
 # Powering off has to tell the PMIC PON to shut down; otherwise releasing
 # PS_HOLD resets the SoC and a shutdown comes back up as a reboot.
 if ! grep -q qcom_pon_power_off_prepare "$SRC/drivers/power/reset/qcom-pon.c"; then

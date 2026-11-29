@@ -174,9 +174,11 @@ contrato del consumidor** (sincronía, presentación, DRC) y el entorno
    era síntoma o causa; vigilar.
 9. **HW_CTRL_TRIGGER**: `gcc_vcodec0_gdsc` lleva `.flags = HW_CTRL_TRIGGER` en
    el árbol de build (`build/src/linux-7.3.5/drivers/clk/qcom/gcc-sm6225.c`).
-   **No está commiteado ni incluido en `build/patches/xun-all-changes.patch`**
-   (`build/` está en `.gitignore`). Si se recompila el kernel desde cero, hay
-   que reaplicarlo o Venus no sale de reset en AR50_LITE.
+   Antes no estaba commiteado ni incluido en `build/patches/xun-all-changes.patch`
+   (`build/` está en `.gitignore`), así que un rebuild desde cero lo perdía y
+   Venus no salía de reset en AR50_LITE. **Corregido**: el hunk vive ahora en
+   `build/patches/gcc-sm6225-hw-ctrl-trigger.patch` y `build/build-xun.sh` lo
+   reaplica de forma idempotente después del patch consolidado.
 
 ---
 

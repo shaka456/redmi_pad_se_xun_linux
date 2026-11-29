@@ -550,3 +550,26 @@ no de decode.
   añade evidencia dinámica real (strace), y los IDs de control ya están
   resueltos con el header de Qualcomm. Lo que sigue sin observarse es el
   comportamiento de las variantes `secure` y del encoder.
+
+## 8. Comprobación de choques históricos (hardware / firmware)
+
+Antes de escribir una línea del port hay que verificar estos puntos; todos
+aparecieron en intentos anteriores:
+
+| Punto | Estado actual | Acción para el port |
+|---|---|---|
+| **Firmware Venus** | `build/firmware/qcom/sm6225/xiaomi/xun/venus.mbn`, 1,8 MB, MD5 `39143501d82a590dc676d285c3eadba4` | Ya se mete en el initramfs como `/lib/firmware/qcom/venus-6.0/venus.mbn` (`initramfs.list:137-138`). **No moverlo de sitio**: Nura se quedó sin frames solo por no tenerlo. |
+| **Versión de firmware** | el blob de Xiaomi es el que funciona hoy; la hipótesis `>= 6.0.55` quedó refutada en la práctica con la receta actual | No sustituir el blob por otro "más nuevo" sin prueba A/B. |
+| **`HW_CTRL_TRIGGER`** | presente en el árbol de build, ausente en `xun-all-changes.patch` | **Fijado**: `build/patches/gcc-sm6225-hw-ctrl-trigger.patch` + enganche idempotente en `build/build-xun.sh`. Sin esto Venus no sale de reset en AR50_LITE tras un rebuild limpio. |
+| **DTB** | `&venus { status = "okay"; }` y compatible `qcom,sm6225-venus`, `qcom,qcm2290-venus` (en `xun-all-changes.patch`) | Ya está; no regenerar el DTB sin conservar esos compatibles. |
+| **Runtime suspend `-110`** | `venus_runtime_suspend()` → `hfi_core_suspend()` → `venus_suspend_3xx()` → `readx_poll_timeout` → `-ETIMEDOUT` | Mantener `power/control=on` y `docs/99-xun-venus-pm.rules`; el port debe asumir que el dispositivo puede estar suspendido y reintentar el open (ver patrón en `createDriverFd`). |
+| **`/dev/dma_heap/system`** | tiene que ser accesible para el usuario | `chgrp video` + `chmod 660` y udev; sin esto EGL no importa y sale pantalla negra / `eglCreateImage failed 0x00003003`, no un error de permisos evidente. |
+| **Mínimo 16×16** | parcheado en el driver (`VENUS_MIN_WIDTH/HEIGHT = 16`) | Conservar el hunk en `docs/venus-vaapi-xun-full.patch`. |
+| **Drenaje agresivo** | `DEC_CMD_STOP` + drenaje al cerrar disparó `System error has occurred, recovery failed to init HFI`; fue revertido | **No reintroducir**. El port debe drenar con los mecanismos actuales del driver. |
+| **`rcg didn't update its configuration`** | WARN de `clk-rcg2.c:136`, desapareció con la config final | Vigilar; no es necesariamente la causa. |
+
+Con esto, el plan de la sección 7 **no choca** con los fallos conocidos: el
+firmware ya se carga en el initramfs, el GDSC ya tiene el flag fijado de forma
+persistente, el nodo DTB está habilitado y el runtime PM está mitigado. El
+único riesgo nuevo es el encoder: no se ha verificado que `qcom-venus`
+mainline exponga encoding en `/dev/video13`.

@@ -1,0 +1,12 @@
+--- a/drivers/clk/qcom/gcc-sm6225.c	2026-11-29 11:35:24.332462563 -0400
++++ b/drivers/clk/qcom/gcc-sm6225.c	2026-11-29 11:35:24.333358175 -0400
+@@ -3151,6 +3151,9 @@
+ 	.pd = {
+ 		.name = "gcc_vcodec0",
+ 	},
++	/* Needed for the Venus video core to leave reset on AR50_LITE
++	 * (same fix as upstream gcc-qcm2290, required by qcm2290-venus). */
++	.flags = HW_CTRL_TRIGGER,
+ 	.pwrsts = PWRSTS_OFF_ON,
+ };
+ 
