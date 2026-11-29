@@ -56,6 +56,37 @@ Nota: `ffmpeg -hwaccel vaapi ... -vf format=nv12,hwupload -f null` dio solo
 ~8 fps (0,34x) porque fuerza una copia CPU innecesaria; no es representativo
 del rendimiento real del driver.
 
+## Optimizaciones del decoder AV1 software de Android
+
+El decoder usado es software: `/apex/com.android.media.swcodec/lib64/`
+contiene `libcodec2_soft_av1dec_dav1d.so` y `libcodec2_soft_av1dec_gav1.so`.
+
+Pseudocódigo REA de `android::C2SoftDav1dDec::initDecoder()` @0x167f10
+(Evidence `ev_7e7efdf79c931af8f9e59c70ec68625360f356f638d9430753fd22f6624d3919`):
+
+```c
+dav1d_default_settings(&settings);
+cpuCoreCount = sysconf(_SC_NPROCESSORS_ONLN);   // 8 en xun
+if (cpuCoreCount < 1) CHECK_FAILED;
+n_threads = cpuCoreCount >> 1;                  // 4 por defecto
+if (n_threads < 2) n_threads = 1;
+value = GetIntProperty("debug.dav1d.numthreads", ...);
+if (value > 0) n_threads = value;               // override
+settings.n_threads = n_threads;
+dav1d_open(&ctx, &settings);
+log("dav1d_open succeeded(n_threads=%d, version=%s)");
+```
+
+Es decir, Android usa **la mitad de los cores (4 de 8)** para dav1d, con
+`dav1d_default_settings` (SIMD NEON, frame/tile threading) y un override por
+propiedad (`debug.dav1d.numthreads`, vacía en este dispositivo). El variante
+gav1 tiene el análogo `debug.c2.gav1.numthreads`.
+
+Esto explica por qué el AV1 se ve fluido en Android con CPU: no es magia del
+hardware, es un decoder software bien paralelizado. En Linux, mpv/ffmpeg
+también usan libdav1d, pero el número de hilos y el pipeline de presentación
+son distintos; ajustar `--vd-lavc-threads=4` es el primer A/B a probar.
+
 ## Diferencia con el trabajo anterior
 
 El driver anterior usaba un único diff acumulado con fuzz y HEVC decode
