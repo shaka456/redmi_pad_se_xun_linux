@@ -84,8 +84,23 @@ gav1 tiene el análogo `debug.c2.gav1.numthreads`.
 
 Esto explica por qué el AV1 se ve fluido en Android con CPU: no es magia del
 hardware, es un decoder software bien paralelizado. En Linux, mpv/ffmpeg
-también usan libdav1d, pero el número de hilos y el pipeline de presentación
-son distintos; ajustar `--vd-lavc-threads=4` es el primer A/B a probar.
+también usan libdav1d, pero el número de hilos y la afinidad son distintos.
+
+### A/B en Linux con el vídeo AV1 real (60 s, 1439 frames)
+
+Topología: `cpu0-3` = 507 de capacidad / 1,9 GHz (eficiencia);
+`cpu4-7` = 1024 / 2,4 GHz (potencia). mpv 0.40 con
+`--vd-lavc-threads=4 --vo=gpu`, sin VA-API:
+
+| Afinidad | `decoder-frame-drop-count` | `frame-drop-count` |
+|---|---:|---:|
+| `taskset` por defecto | 0 | **32** (2,22 %) |
+| `taskset -c 4-7` (cores de potencia) | 0 | **6** (0,42 %) |
+
+Fijar los 4 hilos del decoder a los cores grandes reduce las caídas de
+presentación un ~81 %. El decoder sigue sin perder frames en ambos casos.
+Esto confirma que el cuello está en la presentación/scheduler, y que la
+elección de cores importa más que el algoritmo del decoder.
 
 ## Diferencia con el trabajo anterior
 
