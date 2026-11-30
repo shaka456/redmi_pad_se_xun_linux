@@ -129,3 +129,23 @@ brillo bajo es que el DTS oficial programa comandos CABC completos
 nuestro driver `panel-xiaomi-m84-42-03-0c.c` solo escribe
 `MIPI_DCS_SET_CABC_MIN_BRIGHTNESS` y `WRITE_CONTROL_DISPLAY = 0x2c` en el init.
 No está demostrado que sea la causa; queda como hipótesis pendiente.
+
+## 6. Medición en Android con el brillo máximo y mínimo (2026-11-29)
+
+El usuario puso el panel primero al máximo y después al mínimo mientras se
+muestreaban `/sys/class/backlight/{bkl-bl,panel0-backlight}/brightness` y
+`dmesg` cada 100 ms (`/tmp/opencode/bl-measure.txt`,
+`/tmp/opencode/bl-dmesg.txt`):
+
+| Estado | `screen_brightness` | DCS `panel0-backlight` | KTZ register |
+| --- | --- | --- | --- |
+| máximo | 255 | **2047** (0x7ff) | **0x7ff** |
+| mínimo | 1 | **73** (0x49) | **0x49** |
+
+Ambos dispositivos suben y bajan en escalones de ~10-20 ms; la secuencia
+completa hacia el máximo tiene ~1011 escrituras DCS. El valor 73/2047 es
+exactamente el suelo que ya implementamos en
+`panel-xiaomi-m84-*.c`, así que el mínimo de Linux coincide con Android.
+`/sys/class/backlight/bkl-bl/brightness` se queda en 1140 durante toda la
+medición: es un valor de la clase LED que no sigue al register del KTZ;
+no se debe usar como referencia.
