@@ -1,0 +1,12 @@
+[Unit]
+Description=Follow screen rotation with FS1815 speaker channel swap
+After=iio-sensor-proxy.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/xun-fs-rotation
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

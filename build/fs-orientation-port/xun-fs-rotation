@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Follow screen rotation by writing the FS1815 channel-swap field.
+
+The vendor fs1815 driver does this in fsm_stereo_rotation().  Mainline now
+exposes /sys/bus/i2c/devices/*-0034/stereo_rotation (angle in degrees),
+which applies the swap to all four amplifiers.
+"""
+import glob
+import re
+import subprocess
+import time
+
+ATTR = sorted(glob.glob('/sys/bus/i2c/devices/*-0034/stereo_rotation'))
+GDBUS = [
+    'gdbus', 'call', '--system',
+    '--dest', 'net.hadess.SensorProxy',
+    '--object-path', '/net/hadess/SensorProxy',
+    '--method', 'org.freedesktop.DBus.Properties.Get',
+    'net.hadess.SensorProxy', 'AccelerometerOrientation',
+]
+MAP = {'normal': 0, 'bottom-up': 180, 'left-up': 90, 'right-up': 270}
+
+
+def orientation():
+    try:
+        out = subprocess.check_output(GDBUS, text=True, timeout=5)
+        m = re.search(r"'([^']+)'", out)
+        return m.group(1) if m else 'undefined'
+    except Exception:
+        return 'undefined'
+
+
+def main():
+    if not ATTR:
+        raise SystemExit('no FS1815 stereo_rotation attribute')
+    last = None
+    while True:
+        o = orientation()
+        angle = MAP.get(o)
+        if angle is not None and angle != last:
+            for path in ATTR:
+                try:
+                    with open(path, 'w') as f:
+                        f.write(str(angle) + '\n')
+                except OSError:
+                    pass
+            last = angle
+        time.sleep(1)
+
+
+if __name__ == '__main__':
+    main()

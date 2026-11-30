@@ -42,3 +42,4 @@ build/*
 !build/topology/
 !build/ucm2/
 !build/fedora-extras/
+!build/fs-orientation-port/

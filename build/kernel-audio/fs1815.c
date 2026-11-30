@@ -20,13 +20,20 @@
 #include <linux/module.h>
 #include <linux/of.h>
 #include <linux/string.h>
+#include <linux/list.h>
+#include <linux/device.h>
 
 #define FS1815_REG_DEVID	0x01
 #define FS1815_REG_REVID	0x02
+#define FS1815_REG_SWAP		0x04
 #define FS1815_REG_CHIPINI	0x0e
 #define FS1815_REG_PWRCTRL	0x10
 #define FS1815_REG_SYSCTRL	0x11
 #define FS1815_REG_SPKCOEF	0x14
+
+/* Vendor fsm_swap_channel(): 2-bit field at bits 3..4 of reg 0x04. */
+#define FS1815_SWAP_SHIFT	3
+#define FS1815_SWAP_MASK	(3u << FS1815_SWAP_SHIFT)
 
 #define FS1815_DEV_ID		0x12
 #define FS1815_CHIPINI_DONE	0x0003
@@ -78,7 +85,10 @@ struct fs1815 {
 	struct i2c_client *client;
 	struct gpio_desc *reset;
 	u8 position;
+	struct list_head list;
 };
+
+static LIST_HEAD(fs1815_amps);
 
 static int fs1815_read(struct i2c_client *client, u8 reg, u16 *val)
 {
@@ -197,7 +207,7 @@ static int fs1815_start(struct fs1815 *amp)
 	memcpy(music, fs1815_music, sizeof(music));
 	for (i = 0; i < ARRAY_SIZE(music); i++)
 		if (music[i].reg == 0x19)
-			music[i].val = amp->position ? 0x000a : 0x0009;
+			music[i].val = (amp->position < 4) ? 0x000a : 0x0009;
 	ret = fs1815_write_table(client, music, ARRAY_SIZE(music));
 	if (ret)
 		return ret;
@@ -219,6 +229,54 @@ static int fs1815_start(struct fs1815 *amp)
 	msleep(10);
 	return 0;
 }
+
+/* Port of vendor fsm_swap_channel()/fsm_stereo_rotation(): the position
+ * values come from fs1815.fsm (0x34=1, 0x35=2, 0x36=8, 0x37=4).  The
+ * vendor picks a channel value 1 or 2 from position AND screen angle:
+ *    0 -> 0x0c, 90 -> 0x05, 180 -> 0x03, 270 -> 0x0a.
+ */
+static void fs1815_set_stereo_rotation(u16 angle)
+{
+	struct fs1815 *amp;
+	u16 mask = 0x0c;
+	u16 reg;
+
+	switch (angle) {
+	case 90:
+		mask = 0x05;
+		break;
+	case 180:
+		mask = 0x03;
+		break;
+	case 270:
+		mask = 0x0a;
+		break;
+	}
+
+	list_for_each_entry(amp, &fs1815_amps, list) {
+		u16 val = (amp->position & mask) ? 1 : 2;
+
+		if (fs1815_read(amp->client, FS1815_REG_SWAP, &reg))
+			continue;
+		reg = (reg & ~FS1815_SWAP_MASK) | (val << FS1815_SWAP_SHIFT);
+		fs1815_write(amp->client, FS1815_REG_SWAP, reg);
+	}
+}
+
+static ssize_t stereo_rotation_store(struct device *dev,
+				     struct device_attribute *attr,
+				     const char *buf, size_t count)
+{
+	unsigned int angle;
+
+	if (kstrtouint(buf, 0, &angle))
+		return -EINVAL;
+	angle %= 360;
+	fs1815_set_stereo_rotation(angle);
+	return count;
+}
+
+static DEVICE_ATTR_WO(stereo_rotation);
 
 static int fs1815_probe(struct i2c_client *client)
 {
@@ -263,17 +321,26 @@ static int fs1815_probe(struct i2c_client *client)
 				   &dev_addr);
 	if (ret)
 		dev_addr = client->addr;
-	/* From the stock fs1815.fsm (M84): 0x34 and 0x35 share channel
-	 * select 0x000a, while 0x36 and 0x37 share 0x0009. Group by I2C
-	 * bus, not by parity of the address. */
-	amp->position = (dev_addr == 0x34 || dev_addr == 0x35);
+	/* fs1815.fsm speaker-info position: 0x34=1, 0x35=2, 0x37=4, 0x36=8 */
+	switch (dev_addr) {
+	case 0x34: amp->position = 1; break;
+	case 0x35: amp->position = 2; break;
+	case 0x37: amp->position = 4; break;
+	case 0x36: amp->position = 8; break;
+	default:   amp->position = 1; break;
+	}
+	list_add(&amp->list, &fs1815_amps);
 
 	ret = fs1815_start(amp);
-	if (ret)
+	if (ret) {
+		list_del(&amp->list);
 		return dev_err_probe(&client->dev, ret, "start failed\n");
+	}
+	fs1815_set_stereo_rotation(0);
+	device_create_file(&client->dev, &dev_attr_stereo_rotation);
 
-	dev_info(&client->dev, "FS1815 at 0x%02x (preset 0x%02x), power on\n",
-		 client->addr, dev_addr);
+	dev_info(&client->dev, "FS1815 at 0x%02x (preset 0x%02x, pos %u), power on\n",
+		 client->addr, dev_addr, amp->position);
 	return 0;
 }
 
@@ -281,6 +348,8 @@ static void fs1815_remove(struct i2c_client *client)
 {
 	struct fs1815 *amp = i2c_get_clientdata(client);
 
+	device_remove_file(&client->dev, &dev_attr_stereo_rotation);
+	list_del(&amp->list);
 	fs1815_write(client, FS1815_REG_PWRCTRL, 0x0001);
 	fs1815_write(client, FS1815_REG_SYSCTRL, 0x0000);
 	if (amp->reset)
