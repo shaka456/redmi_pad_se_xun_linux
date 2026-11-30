@@ -2,6 +2,28 @@
 
 Lista viva. Parte ya está implementado; lo que sigue necesita verificación.
 
+## Altavoces desaparecen al conectar el jack ( WirePlumber, no hardware )
+
+El usuario confirmó que en Linux, al insertar el jack, el sink de Speaker
+desaparece en vez de quedar como secundario. Causa: en esta tarjeta todos los
+outputs son **routes UCM de un mismo device**. WirePlumber selecciona una sola
+ruta activa por device (`device/find-best-routes.lua` elige la de mayor
+prioridad disponible y `apply-routes.lua` deshabilita las demás). Con
+`Headphones` a prioridad 200 y `Speaker` a 100, al insertar el jack WP cambia
+de ruta y el sink Speaker deja de existir. En un PC, Bluetooth y la tarjeta
+interna son **devices distintos**, por eso ambos siguen disponibles.
+
+No es una limitación del WCD937x: los paths `speaker-and-headphones` existen
+en el mixer de Android y el UCM no declara `Speaker` en conflicto con
+`Headphones`. Opciones (sin aplicar todavía):
+
+1. Override de WirePlumber: script propio que devuelva varias routes en
+   `selected-routes` y un `apply-routes` que las active todas. Es lo más
+   fiel al PC, pero hay que probarlo.
+2. Exponer los altavoces como un device/card separado (otro PCM/UCM) para
+   que WP lo trate como dispositivo independiente. Más trabajo.
+3. Aceptar el comportamiento de una ruta activa y documentarlo.
+
 ## Resultados de la primera sesión de prueba (2026-11-29, Linux)
 
 El usuario probó en vivo y reportó:
