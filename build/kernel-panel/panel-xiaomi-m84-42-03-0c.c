@@ -90,19 +90,6 @@ static int panel_m84_42_03_0cp_on(struct panel_m84_42_03_0cp *ctx)
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, MIPI_DCS_WRITE_CONTROL_DISPLAY,
 				     0x2c);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, MIPI_DCS_WRITE_POWER_SAVE, 0x03);
-	/* CABC off, from qcom,mdss-dsi-dispparam-cabc-off-command in the
-	 * official Xiaomi xun-t-oss panel DTS.  Leaving CABC in its default
-	 * mode dims the panel compared with Android. */
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x00, 0x00);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0x23);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfb, 0x01);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x04, 0x06);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x05, 0x36);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x06, 0x04);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x00, 0x00);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0x10);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfb, 0x01);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x55, 0x00);
 	mipi_dsi_usleep_range(&dsi_ctx, 10000, 11000);
 	mipi_dsi_dcs_exit_sleep_mode_multi(&dsi_ctx);
 	mipi_dsi_msleep(&dsi_ctx, 120);
@@ -226,19 +213,19 @@ static void panel_m84_42_03_0cp_bl_work(struct work_struct *work)
 	if (ctx->bl_value == ctx->bl_target)
 		return;
 
-	/* Ramp like Android's DisplayFeatureHal: ~4 ms per 32-level step
+	/* Ramp like Android's DisplayFeatureHal: ~16 ms per 24-level step
 	 * instead of one abrupt DCS write that dims the two halves unevenly.
 	 */
 	diff = (s16)ctx->bl_target - (s16)ctx->bl_value;
-	if (diff > 32)
-		ctx->bl_value += 32;
-	else if (diff < -32)
-		ctx->bl_value -= 32;
+	if (diff > 24)
+		ctx->bl_value += 24;
+	else if (diff < -24)
+		ctx->bl_value -= 24;
 	else
 		ctx->bl_value = ctx->bl_target;
 	mipi_dsi_dcs_set_display_brightness_large(ctx->dsi, ctx->bl_value);
 	if (ctx->bl_value != ctx->bl_target)
-		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(4));
+		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(16));
 }
 
 static int panel_m84_42_03_0cp_bl_update_status(struct backlight_device *bl)
@@ -261,7 +248,7 @@ static int panel_m84_42_03_0cp_bl_update_status(struct backlight_device *bl)
 	}
 
 	if (ctx->prepared)
-		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(4));
+		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(16));
 	return 0;
 }
 
