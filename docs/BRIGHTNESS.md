@@ -106,3 +106,26 @@ echo 2047 | sudo tee /sys/class/backlight/panel0-backlight/brightness
 
 Verificar visualmente que la transición es suave y que el mínimo no apaga la
 pantalla. Añadido a `docs/PENDIENTES.md`.
+
+## 5. Variantes de panel ("kits") según fuentes públicas
+
+El repo oficial de Xiaomi `MiCode/vendor_qcom_proprietary_display-devicetree`,
+rama `xun-t-oss`, trae **dos** paneles M84:
+
+* `panel_m84_36_02_0a_fhdp_video` (el por defecto en
+  `display/khaje-sde-display-idp.dtsi`)
+* `panel_m84_35_03_0b_fhdp_video`
+
+`specdeviceinfo.com` muestra una unidad xun real con
+`LCM panel_m84_35_03_0b_fhdp_video`. Nuestra unidad arranca con un **tercer**
+kit, `m84_42_03_0c`, que viene del dump de stock y no está en el DTS público
+de Xiaomi. En la práctica hay **al menos tres kits** M84 para xun; el nuestro
+es el 42.
+
+Los tres usan el mismo esquema: `bkl-bl@11` (KTZ8866) + DCS brightness con
+`qcom,mdss-brightness-max-level = <2047>`. La diferencia sospechosa para el
+brillo bajo es que el DTS oficial programa comandos CABC completos
+(`qcom,mdss-dsi-dispparam-cabc-*-command`, con `0x55 01/02/03`), mientras
+nuestro driver `panel-xiaomi-m84-42-03-0c.c` solo escribe
+`MIPI_DCS_SET_CABC_MIN_BRIGHTNESS` y `WRITE_CONTROL_DISPLAY = 0x2c` en el init.
+No está demostrado que sea la causa; queda como hipótesis pendiente.
