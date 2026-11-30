@@ -59,7 +59,7 @@
 		 * The panel is mounted upside down in the tablet shell; the
 		 * kernel cmdline given by the shim comes from here.
 		 */
-		bootargs = "console=tty0 consoleblank=0 loglevel=7 printk.devkmsg=on log_buf_len=2M clk_ignore_unused pd_ignore_unused fw_devlink=off deferred_probe_timeout=120 rcupdate.rcu_cpu_stall_suppress=1 video=DSI-1:panel_orientation=upside_down";
+		bootargs = "console=tty0 consoleblank=0 loglevel=7 printk.devkmsg=on log_buf_len=2M clk_ignore_unused pd_ignore_unused fw_devlink=off deferred_probe_timeout=120 rcupdate.rcu_cpu_stall_suppress=1 video=DSI-1:panel_orientation=upside_down mem_sleep_default=s2idle";
 
 		/* 1200x1920, 32 bpp: the splash buffer ABL scans out */
 		framebuffer0: framebuffer@5c000000 {

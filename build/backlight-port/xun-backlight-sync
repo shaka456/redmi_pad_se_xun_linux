@@ -1,12 +1,20 @@
 #!/bin/sh
 # Android drives the panel DCS brightness and the KTZ8866 current together.
-# Linux exposes them as two backlight devices; keep them in sync so the ramp
-# and the minimum brightness are the same on both.
-PANEL=/sys/class/backlight/panel0-backlight/brightness
-KTZ=/sys/class/backlight/ktz8866-backlight/brightness
+# Linux names the devices after their bus (e.g. 5e94000.dsi.0), so discover
+# them instead of hardcoding panel0-backlight / ktz8866-backlight.
+PANEL=
+KTZ=
 
 i=0
-while [ ! -w "$KTZ" ]; do
+while [ -z "$KTZ" ]; do
+	for d in /sys/class/backlight/*; do
+		[ -e "$d/brightness" ] || continue
+		case "$d" in
+			*ktz8866*|*bkl*) KTZ="$d";;
+			*) [ -z "$PANEL" ] && PANEL="$d";;
+		esac
+	done
+	[ -n "$KTZ" ] && break
 	i=$((i + 1))
 	[ "$i" -ge 60 ] && exit 0
 	sleep 1
@@ -14,10 +22,18 @@ done
 
 last=
 while :; do
-	[ -r "$PANEL" ] || { sleep 1; continue; }
-	cur=$(cat "$PANEL" 2>/dev/null) || cur=
+	[ -n "$PANEL" ] && [ -r "$PANEL/brightness" ] || {
+		PANEL=
+		for d in /sys/class/backlight/*; do
+			case "$d" in *ktz*) continue;; esac
+			[ -e "$d/brightness" ] && PANEL="$d" && break
+		done
+		sleep 1
+		continue
+	}
+	cur=$(cat "$PANEL/brightness" 2>/dev/null) || cur=
 	if [ -n "$cur" ] && [ "$cur" != "$last" ]; then
-		echo "$cur" >"$KTZ" 2>/dev/null || true
+		echo "$cur" >"$KTZ/brightness" 2>/dev/null || true
 		last=$cur
 	fi
 	sleep 0.1

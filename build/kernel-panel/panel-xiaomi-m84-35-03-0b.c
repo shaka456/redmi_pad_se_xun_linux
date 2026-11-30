@@ -237,19 +237,19 @@ static void panel_m84_35_03_0bp_bl_work(struct work_struct *work)
 	if (ctx->bl_value == ctx->bl_target)
 		return;
 
-	/* Ramp like Android's DisplayFeatureHal: ~33 ms per 96-level step
+	/* Ramp like Android's DisplayFeatureHal: ~16 ms per 24-level step
 	 * instead of one abrupt DCS write that dims the two halves unevenly.
 	 */
 	diff = (s16)ctx->bl_target - (s16)ctx->bl_value;
-	if (diff > 96)
-		ctx->bl_value += 96;
-	else if (diff < -96)
-		ctx->bl_value -= 96;
+	if (diff > 24)
+		ctx->bl_value += 24;
+	else if (diff < -24)
+		ctx->bl_value -= 24;
 	else
 		ctx->bl_value = ctx->bl_target;
 	mipi_dsi_dcs_set_display_brightness_large(ctx->dsi, ctx->bl_value);
 	if (ctx->bl_value != ctx->bl_target)
-		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(33));
+		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(16));
 }
 
 static int panel_m84_35_03_0bp_bl_update_status(struct backlight_device *bl)
@@ -272,7 +272,7 @@ static int panel_m84_35_03_0bp_bl_update_status(struct backlight_device *bl)
 	}
 
 	if (ctx->prepared)
-		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(33));
+		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(16));
 	return 0;
 }
 
