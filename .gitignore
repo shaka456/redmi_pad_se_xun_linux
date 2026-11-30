@@ -27,6 +27,7 @@ build/*
 !build/cpu-port/
 !build/backlight-port/
 !build/suspend-port/
+!build/orientation-port/
 !build/rootfs-init.sh
 !build/usb-proxy.py
 !build/config/
