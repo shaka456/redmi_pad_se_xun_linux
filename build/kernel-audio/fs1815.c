@@ -264,9 +264,11 @@ static int fs1815_probe(struct i2c_client *client)
 	if (ret)
 		dev_addr = client->addr;
 	/* From the stock fs1815.fsm (M84): 0x34 and 0x35 share channel
-	 * select 0x000a, while 0x36 and 0x37 share 0x0009. Group by I2C
-	 * bus, not by parity of the address. */
-	amp->position = (dev_addr == 0x34 || dev_addr == 0x35);
+	 * select 0x000a, while 0x36 and 0x37 share 0x0009.  On xun the two
+	 * I2C buses drive physical left/right speaker pairs in the opposite
+	 * order to the LPASS channels, so swap the two presets here instead
+	 * of swapping the ALSA/UCM routing. */
+	amp->position = !(dev_addr == 0x34 || dev_addr == 0x35);
 
 	ret = fs1815_start(amp);
 	if (ret)
