@@ -1,8 +1,40 @@
 # Pruebas pendientes en la tablet (modo Linux)
 
-Lista viva. Todo lo que aquí aparece ya está implementado o desplegado; solo
-falta verificar con el dispositivo arrancado en Linux (actualmente está en
-Android).
+Lista viva. Parte ya está implementado; lo que sigue necesita verificación.
+
+## Resultados de la primera sesión de prueba (2026-11-29, Linux)
+
+El usuario probó en vivo y reportó:
+
+* **4 altavoces suenan, pero mono.** Causa identificada: el UCM metía `RX0`
+  y `RX1` en el **mismo** mixer `RX INT2_1 MIX1` (los suma) y ponía
+  `RDAC3_MUX=RX3`, igual que AUX, así que EAR repetía AUX. Corregido en
+  `build/audio-port/HiFi.conf`: `AUX=RX0`, `EAR=RX1`, `RDAC3_MUX=RX1`,
+  con el otro input de cada mixer en `ZERO`. Aplicado en caliente y
+  desplegado en el rootfs.
+* **Micrófono no cambia al conectar jack con mic.** El jack reporta
+  `SND_JACK_HEADPHONE` (0x4) y no `HEADSET`, por lo que `Mic Jack` queda
+  `off` y PipeWire sigue en el mic interno. Además, tras desconectar el jack
+  el estado **queda pegado** en HEADPHONE (muestreo 40×0,5 s sin cambio; IRQ
+  `Elect Remove` a 0). Pendiente de arreglar en MBHC.
+* **Brillo:** el mínimo ya no es cero (bien), pero el cambio se ve como
+  barrido. El control real se llama `5e94000.dsi.0` (no `panel0-backlight`)
+  y el sync script usaba nombres fijos; corregido para descubrir devices.
+  KTZ8866 no probeaba: `devm_regulator_get_enable_optional()` devuelve
+  `-ENODEV` cuando no hay rail y nuestro guard lo trataba como error.
+  Corregido; rampa afinada a 24 niveles/16 ms.
+* **Suspensión:** `/sys/power/mem_sleep` seguía `s2idle [deep]` porque el
+  bootargs del DTS (`chosen`) sobrescribe el cmdline de mkbootimg. Añadido
+  `mem_sleep_default=s2idle` al DTS y a `CONFIG_CMDLINE`. Tras resume se
+  perdían todos los periféricos y el audio; debe reverificarse con s2idle
+  real.
+* **Cámaras:** `gc08a3 0-0010: Error reading reg 0x03f0: -6`; `gc05a2` ni
+  aparece. CCI (`i2c-0/1`) no responde en 0x10/0x20/0x3f/0x51, mientras
+  los FS1815 sí responden en `i2c-2/3` 0x34/0x35. Sigue pendiente.
+
+Boot image con todas estas correcciones de kernel/DTB ya escrito en
+`boot_b` desde el propio Linux; respaldo `build/out/boot-xun.prev-testing.img`.
+Falta reiniciar para aplicarlo.
 
 ## Audio (port `90b8284`)
 
