@@ -149,3 +149,23 @@ exactamente el suelo que ya implementamos en
 `/sys/class/backlight/bkl-bl/brightness` se queda en 1140 durante toda la
 medición: es un valor de la clase LED que no sigue al register del KTZ;
 no se debe usar como referencia.
+
+## 7. Init del KTZ8866 del vendor (REA)
+
+Módulo `/vendor_dlkm/lib/modules/ktz8866_leds.ko` (SHA-256
+`34455a66bc190b8b6982b70c3be99e5e7d50fabca2ad9c6bc875a1d819dfa5ab`).
+`bkl_probe` escribe, después de registrar el backlight:
+
+```
+0x0c = 0x30, 0x0d = 0x28, 0x0e = 0x28, 0x09 = 0x9e,
+msleep(10), 0x03 = 0xcd, 0x04 = 0x07, 0x05 = 0xff, 0x08 = 0x5f
+```
+
+El driver mainline escribía `0x08 = 0x3f` (6 sinks), `0x03 = 0xbd` y
+`0x09 = 0x9f`, y no tocaba 0x0c/0x0d/0x0e. Esa diferencia es la causa
+más probable del brillo bajo en Linux; se portó el set de registros del
+vendor al final de `ktz8866_init()` en
+`build/patches/ktz8866-optional-regulators.patch`.
+
+Además se acortó la rampa DCS de 24 niveles/16 ms (~1,3 s) a
+**32 niveles/4 ms** (~0,25 s), más cerca de los ~0,33 s de Android.
