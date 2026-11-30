@@ -1,16 +1,41 @@
 --- a/drivers/video/backlight/ktz8866.c
 +++ b/drivers/video/backlight/ktz8866.c
-@@ -143,9 +143,13 @@
- 	/* xun (bkl-bl@11) has no vddpos/vddneg supplies: the chip is fed from
- 	 * an always-on board rail and enabled through its GPIO. */
- 	ret = devm_regulator_get_enable_optional(&client->dev, "vddpos");
+@@ -122,6 +122,16 @@
+ 
+ 	if (of_property_read_bool(ktz->client->dev.of_node, "kinetic,enable-lcd-bias"))
+ 		ktz8866_write(ktz, LCD_BIAS_CFG1, LCD_BIAS_EN);
++
++	/* xun bkl-bl@11: vendor ktz8866_leds.ko init sequence (REA of
++	 * bkl_probe).  The generic values above leave the panel noticeably
++	 * dimmer than Android; apply the stock register set last. */
++	ktz8866_write(ktz, 0x0c, 0x30);
++	ktz8866_write(ktz, 0x0d, 0x28);
++	ktz8866_write(ktz, 0x0e, 0x28);
++	ktz8866_write(ktz, LCD_BIAS_CFG1, 0x9e);
++	ktz8866_write(ktz, BL_CFG2, 0xcd);
++	ktz8866_write(ktz, BL_EN, 0x5f);
+ }
+ 
+ static int ktz8866_probe(struct i2c_client *client)
+@@ -140,11 +150,17 @@
+ 	if (IS_ERR(ktz->regmap))
+ 		return dev_err_probe(&client->dev, PTR_ERR(ktz->regmap), "failed to init regmap\n");
+ 
+-	ret = devm_regulator_get_enable(&client->dev, "vddpos");
+-	if (ret)
++	/* xun (bkl-bl@11) has no vddpos/vddneg supplies: the chip is fed from
++	 * an always-on board rail and enabled through its GPIO. */
++	ret = devm_regulator_get_enable_optional(&client->dev, "vddpos");
 +	if (ret == -ENODEV)
 +		ret = 0;
- 	if (ret < 0)
++	if (ret < 0)
  		return dev_err_probe(&client->dev, ret, "get regulator vddpos failed\n");
- 	ret = devm_regulator_get_enable_optional(&client->dev, "vddneg");
+-	ret = devm_regulator_get_enable(&client->dev, "vddneg");
+-	if (ret)
++	ret = devm_regulator_get_enable_optional(&client->dev, "vddneg");
 +	if (ret == -ENODEV)
 +		ret = 0;
- 	if (ret < 0)
++	if (ret < 0)
  		return dev_err_probe(&client->dev, ret, "get regulator vddneg failed\n");
  
+ 	ktz->enable_gpio = devm_gpiod_get_optional(&client->dev, "enable", GPIOD_OUT_HIGH);
