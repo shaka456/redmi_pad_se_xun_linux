@@ -1,0 +1,4 @@
+[submodule "build/tapas-bringup"]
+	path = build/tapas-bringup
+	url = https://github.com/Sype0/pmos-tapas.git
+	branch = master
