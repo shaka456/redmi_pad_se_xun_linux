@@ -10,6 +10,7 @@
 #include <linux/delay.h>
 #include <linux/i2c.h>
 #include <linux/module.h>
+#include <linux/pm.h>
 #include <linux/power_supply.h>
 #include <linux/workqueue.h>
 
@@ -42,6 +43,7 @@ struct sh366101 {
 	int charge_full_uah;
 	int cycles;
 	int device_id;
+	bool suspended;
 };
 
 static int sh366101_read_word(struct sh366101 *fg, u8 reg, u16 *val)
@@ -112,11 +114,40 @@ static void sh366101_work(struct work_struct *work)
 {
 	struct sh366101 *fg = container_of(work, struct sh366101, work.work);
 
+	/* The 10 s poll must not touch I2C while the bus is suspended: on xun
+	 * the gauge is also a wakeup source, and a pending work would run during
+	 * suspend and leave the GENI I2C controller wedged (endless
+	 * "Timeout cancel_m_cmd" / "Transfer while suspended" after resume). */
+	if (fg->suspended)
+		return;
+
 	sh366101_update(fg);
 	power_supply_changed(fg->psy);
 	schedule_delayed_work(&fg->work,
 			      msecs_to_jiffies(SH366101_POLL_MS));
 }
+
+static int sh366101_suspend(struct device *dev)
+{
+	struct sh366101 *fg = i2c_get_clientdata(to_i2c_client(dev));
+
+	fg->suspended = true;
+	cancel_delayed_work(&fg->work);
+	return 0;
+}
+
+static int sh366101_resume(struct device *dev)
+{
+	struct sh366101 *fg = i2c_get_clientdata(to_i2c_client(dev));
+
+	fg->suspended = false;
+	schedule_delayed_work(&fg->work,
+			      msecs_to_jiffies(SH366101_POLL_MS));
+	return 0;
+}
+
+static DEFINE_SIMPLE_DEV_PM_OPS(sh366101_pm_ops,
+				sh366101_suspend, sh366101_resume);
 
 static int sh366101_get_property(struct power_supply *psy,
 				 enum power_supply_property psp,
@@ -250,6 +281,7 @@ static struct i2c_driver sh366101_driver = {
 	.driver = {
 		.name = "sh366101",
 		.of_match_table = sh366101_of_match,
+		.pm = pm_sleep_ptr(&sh366101_pm_ops),
 	},
 	.probe = sh366101_probe,
 	.remove = sh366101_remove,
