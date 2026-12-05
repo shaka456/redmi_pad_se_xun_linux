@@ -1,45 +1,17 @@
-# Build and extraction output
+# Kernel build tree and generated output are reproducible from build/patches/
+# and build/fetch-sources.sh + build/build-xun.sh, so they are not versioned.
 out/
+build/out/
+build/src/
+build/work/
+build/downloads/
 backups/
 xun-dt/
-*.dtb
-*.img
-*.o
-*.ko
 __pycache__/
+*.pyc
 
-# build/ keeps the sources of the port; the kernel tree, downloaded images,
-# device dumps and build output are fetched or produced by
-# build/fetch-sources.sh and build/build-xun.sh.
-build/*
-!build/build-xun.sh
-!build/deploy-boot.sh
-!build/deploy-rootfs.sh
-!build/fetch-sources.sh
-!build/fetch-vendor.sh
-!build/make-rootfs.sh
-!build/make-install-image.sh
-!build/install-image-inner.sh
-!build/install-packages.txt
-!build/lang-packages.txt
-!build/mktplg.sh
-!build/audio-port/
-!build/cpu-port/
-!build/backlight-port/
-!build/suspend-port/
-!build/rootfs-init.sh
-!build/usb-proxy.py
-!build/config/
-!build/device/
-!build/kernel-audio/
-!build/kernel-battery/
-!build/kernel-dts/
-!build/kernel-panel/
-!build/kernel-touch/
-!build/patches/
-!build/initramfs-wifi/
-!build/ubuntu-extras/
-!build/topology/
-!build/ucm2/
-!build/fedora-extras/
-!build/fs-orientation-port/
+# The two Android images from the audio REA are stored gzip-compressed in
+# build/audio-port/vacio/audio_re/ to stay under GitHub's 100 MB file limit.
+# Do not commit the decompressed originals.
+build/audio-port/vacio/audio_re/boot.img
+build/audio-port/vacio/audio_re/vendor_boot.img

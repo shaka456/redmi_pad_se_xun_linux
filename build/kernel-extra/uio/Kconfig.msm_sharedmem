@@ -1,0 +1,4 @@
+config UIO_MSM_SHAREDMEM
+	tristate "MSM shared memory UIO driver"
+	depends on UIO
+	default n
