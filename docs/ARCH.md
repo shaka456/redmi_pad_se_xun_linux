@@ -221,5 +221,12 @@ son:
   `sleep.conf.d/99-xun-sleep.conf` (`s2idle`), `xun-zram.service`,
   `resolv.conf` real, `chown -R gustavo:gustavo /home/gustavo` e
   `IgnorePkg = linux-aarch64 linux-firmware alsa-ucm-conf`.
+- **Aplicaciones y mirror**: además de `plasma-meta` se instaló
+  `kde-applications-meta` (777 → 1241 paquetes, 257 entradas `org.kde.*` en el
+  menú: Kate, Okular, Gwenview, Ark, KMail, KOrganizer, etc.). El mirror de
+  `pacman.d/mirrorlist` se fijó en `ca.us.mirror.archlinuxarm.org` (3,5 MB/s
+  medidos frente a 0,59 MB/s del `va.us` geométrico; el respaldo quedó en
+  `mirrorlist.pre-xun`).
+
 - La evidencia completa del audio está en `build/audio-port/vacio/`; el
   comportamiento stock-exact del backlight en `docs/BRIGHTNESS.md`.
