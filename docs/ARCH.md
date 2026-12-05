@@ -184,3 +184,42 @@ works on pure defaults once ownership/groups are right.
 Keep the `IgnorePkg` line. Ignore the harmless warnings about `linux-aarch64`
 and `linux-firmware` being held back — that is intentional; we use the kernel's
 built-in firmware and our own boot_b.
+
+## Estado del rootfs limpio (2026-12-05)
+
+El rootfs actual es una instalación limpia de ALARM + `plasma-meta`, sin fixes
+de kernel aplicados dentro de él (el kernel es el único de `boot_b`, con todos
+los cambios en `build/patches/`). Los ajustes userspace aplicados en caliente
+son:
+
+- **Cuentas**: solo `gustavo` (uid 1001) es usuario de login. El usuario por
+  defecto `alarm` (uid 1000) quedó **bloqueado** (`passwd -l`), con
+  `/usr/sbin/nologin` y `Hidden=true` en
+  `/var/lib/AccountsService/users/alarm`, para que no aparezca en el greeter.
+  `plasmalogin` entra directo con autologin (`50-xun-autologin.conf`).
+- **Sensores / rotación**: `hexagonrpcd 0.5.0` compilado desde fuente con
+  **glibc** (no el binario musl del rootfs Alpine), servicio
+  `hexagonrpcd-adsp-sensorspd.service` con
+  `-f /dev/fastrpc-adsp -d adsp -s -R /usr/share/qcom/sm6225/xiaomi/xun`,
+  registry de 315 archivos, usuario `fastrpc` (110:119), regla
+  `80-xun-iio-sensor-accel.rules` (tag `ssc-accel`) y regla polkit para
+  `net.hadess.SensorProxy.claim-sensor`. `HasAccelerometer=true`; con el
+  tablet acostado `AccelerometerOrientation=undefined` es normal —
+  `orientation_calc()` solo decide la orientación cuando X/Y superan 35°.
+- **Audio**: el card se identifica como `SM6225Xun` (sin guión) con driver
+  `snd-sm8250`; ALSA UCM2 busca
+  `ucm2/conf.d/<driver>/<CardLongName>.conf`, así que los enlaces
+  `conf.d/sm4250/SM6225-Xun.conf` y `conf.d/snd-sm8250/SM6225-Xun.conf` son
+  necesarios. Sin ellos WirePlumber deja el perfil en `off` y el único sink es
+  `Dummy Output`. Con ellos el sink es `HiFi__Speaker__sink` y los cuatro amps
+  FS1815 quedan `running, power=1`.
+- **Reglas udev**: `61-xun-accel` (mount matrix), `64-xun-dma-heap`,
+  `70-xun-drm`, `99-xun-touch` (matriz `1.0257 0 -0.0257 0 1 0`),
+  `99-xun-video`, `99-xun-venus-pm`.
+- **Otros**: `99-wifi-mac.conf` (MAC permanente), nombre Bluetooth
+  `Redmi Pad SE`, `powerdevilrc` (tecla de encendido → suspender),
+  `sleep.conf.d/99-xun-sleep.conf` (`s2idle`), `xun-zram.service`,
+  `resolv.conf` real, `chown -R gustavo:gustavo /home/gustavo` e
+  `IgnorePkg = linux-aarch64 linux-firmware alsa-ucm-conf`.
+- La evidencia completa del audio está en `build/audio-port/vacio/`; el
+  comportamiento stock-exact del backlight en `docs/BRIGHTNESS.md`.
