@@ -4,7 +4,6 @@
 //   Copyright (c) 2013, The Linux Foundation. All rights reserved. (FIXME)
 
 #include <linux/backlight.h>
-#include <linux/workqueue.h>
 #include <linux/delay.h>
 #include <linux/device-id/of.h>
 #include <linux/gpio/consumer.h>
@@ -24,9 +23,6 @@ struct panel_m84_42_03_0cp {
 	struct mipi_dsi_device *dsi;
 	struct drm_dsc_config dsc;
 	struct gpio_desc *reset_gpio;
-	struct delayed_work bl_work;
-	u16 bl_value;
-	u16 bl_target;
 	bool prepared;
 };
 
@@ -163,7 +159,6 @@ static int panel_m84_42_03_0cp_unprepare(struct drm_panel *panel)
 	struct panel_m84_42_03_0cp *ctx = to_panel_m84_42_03_0cp(panel);
 
 	ctx->prepared = false;
-	cancel_delayed_work_sync(&ctx->bl_work);
 	struct device *dev = &ctx->dsi->dev;
 	int ret;
 
@@ -203,74 +198,6 @@ static const struct drm_panel_funcs panel_m84_42_03_0cp_panel_funcs = {
 	.get_modes = panel_m84_42_03_0cp_get_modes,
 };
 
-static void panel_m84_42_03_0cp_bl_work(struct work_struct *work)
-{
-	struct panel_m84_42_03_0cp *ctx = container_of(work, struct panel_m84_42_03_0cp, bl_work.work);
-	s16 diff;
-
-	if (!ctx->prepared)
-		return;
-	if (ctx->bl_value == ctx->bl_target)
-		return;
-
-	/* Ramp like Android's DisplayFeatureHal: ~16 ms per 24-level step
-	 * instead of one abrupt DCS write that dims the two halves unevenly.
-	 */
-	diff = (s16)ctx->bl_target - (s16)ctx->bl_value;
-	if (diff > 24)
-		ctx->bl_value += 24;
-	else if (diff < -24)
-		ctx->bl_value -= 24;
-	else
-		ctx->bl_value = ctx->bl_target;
-	mipi_dsi_dcs_set_display_brightness_large(ctx->dsi, ctx->bl_value);
-	if (ctx->bl_value != ctx->bl_target)
-		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(16));
-}
-
-static int panel_m84_42_03_0cp_bl_update_status(struct backlight_device *bl)
-{
-	struct mipi_dsi_device *dsi = bl_get_data(bl);
-	struct panel_m84_42_03_0cp *ctx = mipi_dsi_get_drvdata(dsi);
-	u16 brightness = backlight_get_brightness(bl);
-	u32 level;
-
-	/* Stock Android maps slider 1..255 to DCS 73..2047: there is a real
-	 * minimum brightness.  Level 0 is the only way to switch the panel off.
-	 */
-	if (!brightness)
-		ctx->bl_target = 0;
-	else {
-		if (brightness > 2047)
-			brightness = 2047;
-		level = 73 + DIV_ROUND_UP((u32)brightness * (2047u - 73u), 2047u);
-		ctx->bl_target = (u16)level;
-	}
-
-	if (ctx->prepared)
-		mod_delayed_work(system_wq, &ctx->bl_work, msecs_to_jiffies(16));
-	return 0;
-}
-
-static const struct backlight_ops panel_m84_42_03_0cp_bl_ops = {
-	.update_status = panel_m84_42_03_0cp_bl_update_status,
-};
-
-
-static struct backlight_device *
-panel_m84_42_03_0cp_create_backlight(struct mipi_dsi_device *dsi)
-{
-	struct device *dev = &dsi->dev;
-	const struct backlight_properties props = {
-		.type = BACKLIGHT_RAW,
-		.brightness = 1024,
-		.max_brightness = 2047,
-	};
-
-	return devm_backlight_device_register(dev, dev_name(dev), dev, dsi,
-					      &panel_m84_42_03_0cp_bl_ops, &props);
-}
-
 static int panel_m84_42_03_0cp_probe(struct mipi_dsi_device *dsi)
 {
 	struct device *dev = &dsi->dev;
@@ -290,7 +217,6 @@ static int panel_m84_42_03_0cp_probe(struct mipi_dsi_device *dsi)
 
 	ctx->dsi = dsi;
 	mipi_dsi_set_drvdata(dsi, ctx);
-	INIT_DELAYED_WORK(&ctx->bl_work, panel_m84_42_03_0cp_bl_work);
 
 	dsi->lanes = 4;
 	dsi->format = MIPI_DSI_FMT_RGB888;
@@ -299,10 +225,14 @@ static int panel_m84_42_03_0cp_probe(struct mipi_dsi_device *dsi)
 
 	ctx->panel.prepare_prev_first = true;
 
-	ctx->panel.backlight = panel_m84_42_03_0cp_create_backlight(dsi);
+	/* Stock Android dims through the KTZ8866 current only; the panel keeps
+	 * DCS DBV fixed at the init value. Use the backlight phandle from the
+	 * device tree (backlight@11 on i2c1).
+	 */
+	ctx->panel.backlight = devm_of_find_backlight(dev);
 	if (IS_ERR(ctx->panel.backlight))
 		return dev_err_probe(dev, PTR_ERR(ctx->panel.backlight),
-				     "Failed to create backlight\n");
+				     "Failed to find backlight\n");
 
 	ret = devm_drm_panel_add(dev, &ctx->panel);
 	if (ret)

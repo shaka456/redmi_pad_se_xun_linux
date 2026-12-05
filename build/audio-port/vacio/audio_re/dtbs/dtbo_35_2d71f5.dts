@@ -1,0 +1,1058 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	model = "Qualcomm Technologies, Inc. Khajeq ATP";
+	compatible = "qcom,khajeq-atp", "qcom,khajeq", "qcom,atp";
+	qcom,msm-id = <0x232 0x10000>;
+	qcom,board-id = <0x21 0x00>;
+	qcom,pmic-id = <0x2d 0x2e 0x00 0x00>;
+
+	fragment@0 {
+		target = <&spmi_bus>;
+
+		__overlay__ {
+			#address-cells = <0x02>;
+			#size-cells = <0x00>;
+			interrupt-controller;
+			#interrupt-cells = <0x04>;
+
+			qcom,pm7250b@2 {
+				compatible = "qcom,spmi-pmic";
+				reg = <0x02 0x00>;
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				pm7250b_charger: qcom,qpnp-smb5 {
+					compatible = "qcom,pm7250b-smb5";
+					depends-on-supply = <&pm7250b_vadc>;
+					#address-cells = <0x01>;
+					#size-cells = <0x01>;
+					#cooling-cells = <0x02>;
+					qcom,thermal-mitigation = <0x5265c0 0x44aa20 0x3d0900 0x3567e0 0x2dc6c0 0x2625a0 0x1e8480 0x16e360 0xf4240 0x7a120>;
+					qcom,hvdcp2-max-icl-ua = <0x1e8480>;
+					qcom,hvdcp2-12v-max-icl-ua = <0x16e360>;
+					status = "ok";
+					io-channels = <&pm7250b_vadc>, <0x08>, <&pm7250b_vadc>, <0x07>, <&pm7250b_vadc>, <0x09>, <&pm7250b_vadc>, <0x06>, <&pm7250b_vadc>, <0x4f>, <&pm7250b_vadc>, <0x99>, <&pm7250b_vadc>, <0x83>;
+					io-channel-names = "usb_in_voltage", "usb_in_current", "chg_temp", "die_temp", "conn_temp", "sbux_res", "vph_voltage";
+					qcom,batteryless-platform;
+					qcom,sec-charger-config = <0x00>;
+					qcom,auto-recharge-soc = <0x62>;
+					qcom,step-charging-enable;
+					qcom,sw-jeita-enable;
+					qcom,charger-temp-max = <0x320>;
+					qcom,suspend-input-on-debug-batt;
+					dpdm-supply = <&usb2_phy0>;
+					phandle = <0x0e>;
+
+					qcom,chgr@1000 {
+						reg = <0x1000>;
+						interrupts = <0x02 0x10 0x00 0x01 0x02 0x10 0x01 0x01 0x02 0x10 0x02 0x01 0x02 0x10 0x03 0x01 0x02 0x10 0x04 0x01 0x02 0x10 0x05 0x01 0x02 0x10 0x06 0x01 0x02 0x10 0x07 0x01>;
+						interrupt-names = "chgr-error", "chg-state-change", "step-chg-state-change", "step-chg-soc-update-fail", "step-chg-soc-update-req", "fg-fvcal-qualified", "vph-alarm", "vph-drop-prechg";
+					};
+
+					qcom,dcdc@1100 {
+						reg = <0x1100>;
+						interrupts = <0x02 0x11 0x00 0x01 0x02 0x11 0x01 0x01 0x02 0x11 0x02 0x01 0x02 0x11 0x03 0x03 0x02 0x11 0x04 0x03 0x02 0x11 0x05 0x03 0x02 0x11 0x06 0x01 0x02 0x11 0x07 0x03>;
+						interrupt-names = "otg-fail", "otg-oc-disable-sw", "otg-oc-hiccup", "bsm-active", "high-duty-cycle", "input-current-limiting", "concurrent-mode-disable", "switcher-power-ok";
+					};
+
+					qcom,batif@1200 {
+						reg = <0x1200>;
+						interrupts = <0x02 0x12 0x00 0x01 0x02 0x12 0x02 0x03 0x02 0x12 0x03 0x03 0x02 0x12 0x04 0x03 0x02 0x12 0x05 0x03 0x02 0x12 0x06 0x03 0x02 0x12 0x07 0x03>;
+						interrupt-names = "bat-temp", "bat-ov", "bat-low", "bat-therm-or-id-missing", "bat-terminal-missing", "buck-oc", "vph-ov";
+					};
+
+					qcom,usb@1300 {
+						reg = <0x1300>;
+						interrupts = <0x02 0x13 0x00 0x03 0x02 0x13 0x01 0x03 0x02 0x13 0x02 0x03 0x02 0x13 0x03 0x03 0x02 0x13 0x04 0x03 0x02 0x13 0x05 0x03 0x02 0x13 0x06 0x01 0x02 0x13 0x07 0x01>;
+						interrupt-names = "usbin-collapse", "usbin-vashdn", "usbin-uv", "usbin-ov", "usbin-plugin", "usbin-revi-change", "usbin-src-change", "usbin-icl-change";
+					};
+
+					qcom,dc@1400 {
+						reg = <0x1400>;
+						interrupts = <0x02 0x14 0x01 0x03 0x02 0x14 0x02 0x03 0x02 0x14 0x03 0x03 0x02 0x14 0x04 0x03 0x02 0x14 0x05 0x03 0x02 0x14 0x06 0x01 0x02 0x14 0x07 0x01>;
+						interrupt-names = "dcin-vashdn", "dcin-uv", "dcin-ov", "dcin-plugin", "dcin-revi", "dcin-pon", "dcin-en";
+					};
+
+					qcom,typec@1500 {
+						reg = <0x1500>;
+						interrupts = <0x02 0x15 0x00 0x01 0x02 0x15 0x01 0x01 0x02 0x15 0x02 0x01 0x02 0x15 0x03 0x01 0x02 0x15 0x04 0x01 0x02 0x15 0x05 0x01 0x02 0x15 0x06 0x01 0x02 0x15 0x07 0x01>;
+						interrupt-names = "typec-or-rid-detect-change", "typec-vpd-detect", "typec-cc-state-change", "typec-vconn-oc", "typec-vbus-change", "typec-attach-detach", "typec-legacy-cable-detect", "typec-try-snk-src-detect";
+					};
+
+					qcom,misc@1600 {
+						reg = <0x1600>;
+						interrupts = <0x02 0x16 0x00 0x01 0x02 0x16 0x01 0x01 0x02 0x16 0x02 0x01 0x02 0x16 0x03 0x01 0x02 0x16 0x04 0x03 0x02 0x16 0x05 0x01 0x02 0x16 0x06 0x01 0x02 0x16 0x07 0x01>;
+						interrupt-names = "wdog-snarl", "wdog-bark", "aicl-fail", "aicl-done", "smb-en", "imp-trigger", "temp-change", "temp-change-smb";
+					};
+
+					qcom,chg-sdam@b000 {
+						reg = <0xb000>;
+					};
+
+					smb5_vbus: qcom,smb5-vbus {
+						regulator-name = "smb5-vbus";
+						phandle = <0x02>;
+					};
+
+					smb5_vconn: qcom,smb5-vconn {
+						regulator-name = "smb5-vconn";
+						phandle = <0x03>;
+					};
+				};
+
+				pm7250b_pdphy: qcom,usb-pdphy@1700 {
+					compatible = "qcom,qpnp-pdphy";
+					reg = <0x1700>;
+					interrupts = <0x02 0x17 0x00 0x01 0x02 0x17 0x01 0x01 0x02 0x17 0x02 0x01 0x02 0x17 0x03 0x01 0x02 0x17 0x04 0x01 0x02 0x17 0x05 0x01 0x02 0x17 0x06 0x01 0x02 0x17 0x07 0x01>;
+					interrupt-names = "sig-tx", "sig-rx", "msg-tx", "msg-rx", "msg-tx-failed", "msg-tx-discarded", "msg-rx-discarded", "fr-swap";
+					#io-channel-cells = <0x01>;
+					qcom,default-sink-caps = <0x1388 0xbb8 0x2328 0xbb8 0x2ee0 0x8ca>;
+					vdd-pdphy-supply = <&L15A>;
+					vbus-supply = <&smb5_vbus>;
+					vconn-supply = <&smb5_vconn>;
+					phandle = <0x0d>;
+				};
+
+				pm7250b_tz: qcom,temp-alarm@2400 {
+					compatible = "qcom,spmi-temp-alarm";
+					reg = <0x2400>;
+					interrupts = <0x02 0x24 0x00 0x03>;
+					io-channels = <&pm7250b_vadc>, <0x06>;
+					io-channel-names = "thermal";
+					#thermal-sensor-cells = <0x00>;
+					qcom,temperature-threshold-set = <0x01>;
+					phandle = <0x05>;
+				};
+
+				pm7250b_qg: qpnp,qg {
+					compatible = "qcom,pm7250b-qg";
+					#address-cells = <0x01>;
+					#size-cells = <0x01>;
+					qcom,vbatt-cutoff-mv = <0xc80>;
+					qcom,vbatt-low-mv = <0xce4>;
+					qcom,vbatt-low-cold-mv = <0xe74>;
+					qcom,vbatt-empty-mv = <0xbb8>;
+					qcom,vbatt-empty-cold-mv = <0xbb8>;
+					qcom,s3-entry-fifo-length = <0x02>;
+					status = "ok";
+					io-channels = <&pm7250b_vadc>, <0x4a>, <&pm7250b_vadc>, <0x4b>;
+					io-channel-names = "batt-therm", "batt-id";
+					qcom,qg-iterm-ma = <0x96>;
+					qcom,hold-soc-while-full;
+					qcom,linearize-soc;
+					qcom,cl-feedback-on;
+					phandle = <0x0f>;
+
+					qcom,qgauge@4800 {
+						status = "okay";
+						reg = <0x4800>;
+						interrupts = <0x02 0x48 0x00 0x03 0x02 0x48 0x01 0x03 0x02 0x48 0x02 0x01 0x02 0x48 0x03 0x01 0x02 0x48 0x04 0x01>;
+						interrupt-names = "qg-batt-missing", "qg-vbat-low", "qg-vbat-empty", "qg-fifo-done", "qg-good-ocv";
+					};
+
+					qcom,qg-sdam@b100 {
+						status = "okay";
+						reg = <0xb100>;
+					};
+				};
+
+				pm7250b_clkdiv: clock-controller@5b00 {
+					compatible = "qcom,spmi-clkdiv";
+					reg = <0x5b00>;
+					#clock-cells = <0x01>;
+					qcom,num-clkdivs = <0x01>;
+					clock-output-names = "pm7250b_div_clk1";
+					clocks = <&rpmcc>, <0x00>;
+					clock-names = "xo";
+					assigned-clocks = <&pm7250b_clkdiv>, <0x01>;
+					assigned-clock-rates = <0x124f800>;
+					phandle = <0x04>;
+				};
+
+				pm7250b_gpios: pinctrl@c000 {
+					compatible = "qcom,pm7250b-gpio";
+					reg = <0xc000>;
+					gpio-controller;
+					#gpio-cells = <0x02>;
+					interrupt-controller;
+					#interrupt-cells = <0x02>;
+					phandle = <0x10>;
+
+					disp_lcd_bias_en {
+
+						disp_lcd_bias_en_default: disp_lcd_bias_en_default {
+							pins = "gpio5";
+							function = "func1";
+							input-disable;
+							output-enable;
+							bias-disable;
+							power-source = <0x00>;
+							qcom,drive-strength = <0x02>;
+							phandle = <0x11>;
+						};
+					};
+				};
+
+				pm7250b_vadc: vadc@3100 {
+					compatible = "qcom,spmi-adc5";
+					reg = <0x3100>;
+					reg-names = "adc5-usr-base";
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					interrupts = <0x02 0x31 0x00 0x01>;
+					interrupt-names = "eoc-int-en-set";
+					qcom,adc-vdd-reference = <0x753>;
+					#io-channel-cells = <0x01>;
+					io-channel-ranges;
+					phandle = <0x01>;
+
+					ref_gnd@0 {
+						reg = <0x00>;
+						label = "ref_gnd";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					vref_1p25@1 {
+						reg = <0x01>;
+						label = "vref_1p25";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					die_temp@2 {
+						reg = <0x06>;
+						label = "die_temp";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					vph_pwr@83 {
+						reg = <0x83>;
+						label = "vph_pwr";
+						qcom,pre-scaling = <0x01 0x03>;
+					};
+
+					vbat_sns@84 {
+						reg = <0x84>;
+						label = "vbat_sns";
+						qcom,pre-scaling = <0x01 0x03>;
+					};
+
+					usb_in_i_uv@7 {
+						reg = <0x07>;
+						label = "usb_in_i_uv";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					usb_in_v_div_16@8 {
+						reg = <0x08>;
+						label = "usb_in_v_div_16";
+						qcom,pre-scaling = <0x01 0x10>;
+					};
+
+					chg_temp@9 {
+						reg = <0x09>;
+						label = "chg_temp";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					bat_therm@4a {
+						reg = <0x4a>;
+						label = "bat_therm";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					bat_therm_30k@2a {
+						reg = <0x2a>;
+						label = "bat_therm_30k";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					bat_therm_400k@6a {
+						reg = <0x6a>;
+						label = "bat_therm_400k";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					bat_id@4b {
+						reg = <0x4b>;
+						label = "bat_id";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					smb1390_therm@e {
+						reg = <0x0e>;
+						label = "smb1390_therm";
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					chg_sbux@99 {
+						reg = <0x99>;
+						label = "chg_sbux";
+						qcom,pre-scaling = <0x01 0x03>;
+					};
+
+					mid_chg_div6@1e {
+						reg = <0x1e>;
+						label = "chg_mid";
+						qcom,pre-scaling = <0x01 0x06>;
+					};
+
+					charger_skin_therm@4d {
+						reg = <0x4d>;
+						label = "charger_skin_therm";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					conn_therm@4f {
+						reg = <0x4f>;
+						label = "conn_therm";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+				};
+
+				pm7250b_adc_tm: adc_tm@3500 {
+					compatible = "qcom,spmi-adc-tm5";
+					reg = <0x3500>;
+					interrupts = <0x02 0x35 0x00 0x01>;
+					interrupt-names = "pm-adc-tm5";
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					#thermal-sensor-cells = <0x01>;
+					status = "ok";
+					phandle = <0x08>;
+
+					charger_skin_therm@4d {
+						reg = <0x00>;
+						io-channels = <&pm7250b_vadc>, <0x4d>;
+						qcom,ratiometric;
+						qcom,hw-settle-time-us = <0xc8>;
+					};
+
+					conn_therm@4f {
+						reg = <0x01>;
+						io-channels = <&pm7250b_vadc>, <0x4f>;
+						qcom,ratiometric;
+						qcom,hw-settle-time-us = <0xc8>;
+					};
+				};
+
+				pm7250b_bcl: bcl@1d00 {
+					compatible = "qcom,bcl-v5";
+					reg = <0x1d00>;
+					interrupts = <0x02 0x1d 0x00 0x00 0x02 0x1d 0x01 0x00 0x02 0x1d 0x02 0x00>;
+					interrupt-names = "bcl-lvl0", "bcl-lvl1", "bcl-lvl2";
+					#thermal-sensor-cells = <0x01>;
+					phandle = <0x06>;
+				};
+
+				bcl_soc: bcl-soc {
+					compatible = "qcom,msm-bcl-soc";
+					#thermal-sensor-cells = <0x00>;
+					phandle = <0x07>;
+				};
+			};
+
+			qcom,pm7250b@3 {
+				compatible = "qcom,spmi-pmic";
+				reg = <0x03 0x00>;
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				pm7250b_vib: qcom,vibrator@5300 {
+					compatible = "qcom,qpnp-vibrator-ldo";
+					reg = <0x5300>;
+					qcom,vib-ldo-volt-uv = <0x2dc6c0>;
+					qcom,disable-overdrive;
+					phandle = <0x12>;
+				};
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&thermal_zones>;
+
+		__overlay__ {
+
+			pm7250b_temp_alarm: pm7250b-tz {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-sensors = <&pm7250b_tz>;
+				phandle = <0x13>;
+
+				trips {
+
+					pm7250b_trip0: trip0 {
+						temperature = <0x17318>;
+						hysteresis = <0x00>;
+						type = "passive";
+						phandle = <0x14>;
+					};
+
+					pm7250b_trip1: trip1 {
+						temperature = <0x1c138>;
+						hysteresis = <0x00>;
+						type = "passive";
+						phandle = <0x15>;
+					};
+
+					trip2 {
+						temperature = <0x23668>;
+						hysteresis = <0x00>;
+						type = "passive";
+					};
+				};
+			};
+
+			pm7250b-ibat-lvl0 {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-sensors = <&pm7250b_bcl>, <0x00>;
+
+				trips {
+
+					ibat_lvl0: ibat-lvl0 {
+						temperature = <0x157c>;
+						hysteresis = <0xc8>;
+						type = "passive";
+						phandle = <0x16>;
+					};
+				};
+			};
+
+			pm7250b-ibat-lvl1 {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-sensors = <&pm7250b_bcl>, <0x01>;
+
+				trips {
+
+					ibat_lvl1: ibat-lvl1 {
+						temperature = <0x1770>;
+						hysteresis = <0xc8>;
+						type = "passive";
+						phandle = <0x17>;
+					};
+				};
+			};
+
+			pm7250b-bcl-lvl0 {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-sensors = <&pm7250b_bcl>, <0x05>;
+
+				trips {
+
+					b_bcl_lvl0: b-bcl-lvl0 {
+						temperature = <0x01>;
+						hysteresis = <0x01>;
+						type = "passive";
+						phandle = <0x18>;
+					};
+				};
+			};
+
+			pm7250b-bcl-lvl1 {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-sensors = <&pm7250b_bcl>, <0x06>;
+
+				trips {
+
+					b_bcl_lvl1: b-bcl-lvl1 {
+						temperature = <0x01>;
+						hysteresis = <0x01>;
+						type = "passive";
+						phandle = <0x19>;
+					};
+				};
+			};
+
+			pm7250b-bcl-lvl2 {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-sensors = <&pm7250b_bcl>, <0x07>;
+
+				trips {
+
+					b_bcl_lvl2: b-bcl-lvl2 {
+						temperature = <0x01>;
+						hysteresis = <0x01>;
+						type = "passive";
+						phandle = <0x1a>;
+					};
+				};
+			};
+
+			socd {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-sensors = <&bcl_soc>;
+
+				trips {
+
+					thermal-engine-trip {
+						temperature = <0x64>;
+						hysteresis = <0x00>;
+						type = "passive";
+					};
+
+					thermal-hal-trip {
+						temperature = <0x64>;
+						hysteresis = <0x00>;
+						type = "passive";
+					};
+
+					soc_trip: soc-trip {
+						temperature = <0x5a>;
+						hysteresis = <0x00>;
+						type = "passive";
+						phandle = <0x1b>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&thermal_zones>;
+
+		__overlay__ {
+
+			charger-therm-usr {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "user_space";
+				thermal-sensors = <&pm7250b_adc_tm>, <0x00>;
+				wake-capable-sensor;
+
+				trips {
+
+					active-config0 {
+						temperature = <0x1e848>;
+						hysteresis = <0x3e8>;
+						type = "passive";
+					};
+				};
+			};
+
+			conn-therm-usr {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "user_space";
+				thermal-sensors = <&pm7250b_adc_tm>, <0x01>;
+				wake-capable-sensor;
+
+				trips {
+
+					active-config0 {
+						temperature = <0x1e848>;
+						hysteresis = <0x3e8>;
+						type = "passive";
+					};
+				};
+			};
+		};
+	};
+
+	fragment@3 {
+		target = <&pm6125_gpios>;
+
+		__overlay__ {
+
+			eldo9_pin {
+
+				usb_eldo9: gpio@c000 {
+					pins = "gpio1";
+					function = "normal";
+					qcom,drive-strength = <0x02>;
+					power-source = <0x00>;
+					bias-disable;
+					output-high;
+					phandle = <0x09>;
+				};
+			};
+		};
+	};
+
+	fragment@4 {
+		target = <&soc>;
+
+		__overlay__ {
+
+			vdda_usb_ss_dp_core: vdda_usb_ss_dp_core {
+				compatible = "regulator-fixed";
+				regulator-name = "vdd_supply";
+				regulator-min-microvolt = <0xd6d80>;
+				regulator-max-microvolt = <0xd6d80>;
+				enable-active-high;
+				gpio = <&pm6125_gpios>, <0x01 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&usb_eldo9>;
+				phandle = <0x0a>;
+			};
+		};
+	};
+
+	fragment@5 {
+		target = <&sdhc_1>;
+
+		__overlay__ {
+			vdd-supply = <&L24A>;
+			qcom,vdd-voltage-level = <0x2d2a80 0x2d2a80>;
+			qcom,vdd-current-level = <0x00 0x8b290>;
+			vdd-io-supply = <&L11A>;
+			qcom,vdd-io-always-on;
+			qcom,vdd-io-lpm-sup;
+			qcom,vdd-io-voltage-level = <0x1b7740 0x1b7740>;
+			qcom,vdd-io-current-level = <0x00 0x4f588>;
+			pinctrl-names = "active", "sleep";
+			pinctrl-0 = <&sdc1_on>;
+			pinctrl-1 = <&sdc1_off>;
+			status = "ok";
+		};
+	};
+
+	fragment@6 {
+		target = <&sdhc_2>;
+
+		__overlay__ {
+			vdd-supply = <&L22A>;
+			qcom,vdd-voltage-level = <0x2d2a80 0x2d2a80>;
+			qcom,vdd-current-level = <0x00 0xc3500>;
+			vdd-io-supply = <&L5A>;
+			qcom,vdd-io-voltage-level = <0x1b7740 0x2d2a80>;
+			qcom,vdd-io-current-level = <0x00 0x55f0>;
+			vdd-io-bias-supply = <&L7A>;
+			qcom,vdd-io-bias-voltage-level = <0x132a40 0x132a40>;
+			qcom,vdd-io-bias-current-level = <0x00 0x1770>;
+			pinctrl-names = "active", "sleep";
+			pinctrl-0 = <&sdc2_on>;
+			pinctrl-1 = <&sdc2_off>;
+			cd-gpios = <&tlmm>, <0x58 0x01>;
+			status = "ok";
+		};
+	};
+
+	fragment@7 {
+		target = <&ufsphy_mem>;
+
+		__overlay__ {
+			compatible = "qcom,ufs-phy-qmp-v4-khaje";
+			vdda-phy-supply = <&L4A>;
+			vdda-pll-supply = <&L18A>;
+			vdda-phy-max-microamp = <0x14ec4>;
+			vdda-pll-max-microamp = <0x477c>;
+			status = "ok";
+		};
+	};
+
+	fragment@8 {
+		target = <&ufshc_mem>;
+
+		__overlay__ {
+			vdd-hba-supply = <&gcc_ufs_phy_gdsc>;
+			vdd-hba-fixed-regulator;
+			vcc-supply = <&L24A>;
+			vcc-max-microamp = "", "\f5";
+			vccq2-supply = <&L11A>;
+			vccq2-max-microamp = "", "\f5";
+			qcom,vddp-ref-clk-supply = <&L18A>;
+			qcom,vddp-ref-clk-max-microamp = <0x64>;
+			reset-gpios = <&tlmm>, <0x71 0x01>;
+			resets = <&gcc>, <0x04>;
+			reset-names = "rst";
+			status = "ok";
+		};
+	};
+
+	fragment@9 {
+		target = <&usb_qmp_dp_phy>;
+
+		__overlay__ {
+			vdd-supply = <&vdda_usb_ss_dp_core>;
+		};
+	};
+
+	fragment@10 {
+		target = <&pm6125_vadc>;
+
+		__overlay__ {
+			pinctrl-0 = <&camera_therm_default>, <&emmc_therm_default>, <&rf_pa1_therm_default>;
+
+			rf_pa1_therm {
+				reg = <0x55>;
+				label = "rf_pa1_therm";
+				qcom,ratiometric;
+				qcom,hw-settle-time = <0xc8>;
+				qcom,pre-scaling = <0x01 0x01>;
+			};
+		};
+	};
+
+	fragment@11 {
+		target = <&pm6125_adc_tm>;
+
+		__overlay__ {
+			status = "ok";
+
+			rf_pa1_therm {
+				reg = <0x03>;
+				io-channels = <&pm6125_vadc>, <0x55>;
+				qcom,ratiometric;
+				qcom,hw-settle-time-us = <0xc8>;
+			};
+		};
+	};
+
+	fragment@12 {
+		target = <&thermal_zones>;
+
+		__overlay__ {
+
+			rf-pa1-therm-usr {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "user_space";
+				thermal-sensors = <&pm6125_adc_tm>, <0x03>;
+				wake-capable-sensor;
+
+				trips {
+
+					active-config0 {
+						temperature = <0x1e848>;
+						hysteresis = <0x3e8>;
+						type = "passive";
+					};
+				};
+			};
+		};
+	};
+
+	fragment@13 {
+		target = <&pm6125_gpios>;
+
+		__overlay__ {
+
+			rf_pa1_therm {
+
+				rf_pa1_therm_default: rf_pa1_therm_default {
+					pins = "gpio7";
+					bias-high-impedance;
+					phandle = <0x0b>;
+				};
+			};
+
+			key_vol_up {
+
+				key_vol_up_default: key_vol_up_default {
+					pins = "gpio5";
+					function = "normal";
+					input-enable;
+					bias-pull-up;
+					power-source = <0x00>;
+					phandle = <0x0c>;
+				};
+			};
+		};
+	};
+
+	fragment@14 {
+		target = <&soc>;
+
+		__overlay__ {
+
+			gpio_keys {
+				compatible = "gpio-keys";
+				label = "gpio-keys";
+				pinctrl-names = "default";
+				pinctrl-0 = <&key_vol_up_default>;
+
+				vol_up {
+					label = "volume_up";
+					gpios = <&pm6125_gpios>, <0x05 0x01>;
+					linux,input-type = <0x01>;
+					linux,code = <0x73>;
+					linux,can-disable;
+					debounce-interval = <0x0f>;
+					gpio-key,wakeup;
+				};
+			};
+		};
+	};
+
+	fragment@15 {
+		target = <&pm8008_8>;
+
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@16 {
+		target = <&pm8008_9>;
+
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@17 {
+		target = <&pm6125_pwm>;
+
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@18 {
+		target = <&qupv3_se2_i2c>;
+
+		__overlay__ {
+			status = "okay";
+
+			novatek@62 {
+				reg = <0x62>;
+				status = "ok";
+				interrupt-parent = <&tlmm>;
+				interrupts = <0x50 0x2008>;
+				pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release";
+				pinctrl-0 = <&ts_int_active>, <&ts_reset_active>;
+				pinctrl-1 = <&ts_int_suspend>, <&ts_reset_suspend>;
+				pinctrl-2 = <&ts_release>;
+				novatek,reset-gpio = <&tlmm>, <0x56 0x00>;
+				novatek,irq-gpio = <&tlmm>, <0x50 0x2008>;
+			};
+		};
+	};
+
+	fragment@19 {
+		target = <&usb0>;
+
+		__overlay__ {
+			extcon = <&pm7250b_pdphy>, <&pm7250b_charger>, <&eud>;
+		};
+	};
+
+	__symbols__ {
+		pm7250b_charger = "/fragment@0/__overlay__/qcom,pm7250b@2/qcom,qpnp-smb5";
+		smb5_vbus = "/fragment@0/__overlay__/qcom,pm7250b@2/qcom,qpnp-smb5/qcom,smb5-vbus";
+		smb5_vconn = "/fragment@0/__overlay__/qcom,pm7250b@2/qcom,qpnp-smb5/qcom,smb5-vconn";
+		pm7250b_pdphy = "/fragment@0/__overlay__/qcom,pm7250b@2/qcom,usb-pdphy@1700";
+		pm7250b_tz = "/fragment@0/__overlay__/qcom,pm7250b@2/qcom,temp-alarm@2400";
+		pm7250b_qg = "/fragment@0/__overlay__/qcom,pm7250b@2/qpnp,qg";
+		pm7250b_clkdiv = "/fragment@0/__overlay__/qcom,pm7250b@2/clock-controller@5b00";
+		pm7250b_gpios = "/fragment@0/__overlay__/qcom,pm7250b@2/pinctrl@c000";
+		disp_lcd_bias_en_default = "/fragment@0/__overlay__/qcom,pm7250b@2/pinctrl@c000/disp_lcd_bias_en/disp_lcd_bias_en_default";
+		pm7250b_vadc = "/fragment@0/__overlay__/qcom,pm7250b@2/vadc@3100";
+		pm7250b_adc_tm = "/fragment@0/__overlay__/qcom,pm7250b@2/adc_tm@3500";
+		pm7250b_bcl = "/fragment@0/__overlay__/qcom,pm7250b@2/bcl@1d00";
+		bcl_soc = "/fragment@0/__overlay__/qcom,pm7250b@2/bcl-soc";
+		pm7250b_vib = "/fragment@0/__overlay__/qcom,pm7250b@3/qcom,vibrator@5300";
+		pm7250b_temp_alarm = "/fragment@1/__overlay__/pm7250b-tz";
+		pm7250b_trip0 = "/fragment@1/__overlay__/pm7250b-tz/trips/trip0";
+		pm7250b_trip1 = "/fragment@1/__overlay__/pm7250b-tz/trips/trip1";
+		ibat_lvl0 = "/fragment@1/__overlay__/pm7250b-ibat-lvl0/trips/ibat-lvl0";
+		ibat_lvl1 = "/fragment@1/__overlay__/pm7250b-ibat-lvl1/trips/ibat-lvl1";
+		b_bcl_lvl0 = "/fragment@1/__overlay__/pm7250b-bcl-lvl0/trips/b-bcl-lvl0";
+		b_bcl_lvl1 = "/fragment@1/__overlay__/pm7250b-bcl-lvl1/trips/b-bcl-lvl1";
+		b_bcl_lvl2 = "/fragment@1/__overlay__/pm7250b-bcl-lvl2/trips/b-bcl-lvl2";
+		soc_trip = "/fragment@1/__overlay__/socd/trips/soc-trip";
+		usb_eldo9 = "/fragment@3/__overlay__/eldo9_pin/gpio@c000";
+		vdda_usb_ss_dp_core = "/fragment@4/__overlay__/vdda_usb_ss_dp_core";
+		rf_pa1_therm_default = "/fragment@13/__overlay__/rf_pa1_therm/rf_pa1_therm_default";
+		key_vol_up_default = "/fragment@13/__overlay__/key_vol_up/key_vol_up_default";
+	};
+
+	__fixups__ {
+		spmi_bus = "/fragment@0:target:0";
+		usb2_phy0 = "/fragment@0/__overlay__/qcom,pm7250b@2/qcom,qpnp-smb5:dpdm-supply:0";
+		L15A = "/fragment@0/__overlay__/qcom,pm7250b@2/qcom,usb-pdphy@1700:vdd-pdphy-supply:0";
+		rpmcc = "/fragment@0/__overlay__/qcom,pm7250b@2/clock-controller@5b00:clocks:0";
+		thermal_zones = "/fragment@1:target:0", "/fragment@2:target:0", "/fragment@12:target:0";
+		pm6125_gpios = "/fragment@3:target:0", "/fragment@4/__overlay__/vdda_usb_ss_dp_core:gpio:0", "/fragment@13:target:0", "/fragment@14/__overlay__/gpio_keys/vol_up:gpios:0";
+		soc = "/fragment@4:target:0", "/fragment@14:target:0";
+		sdhc_1 = "/fragment@5:target:0";
+		L24A = "/fragment@5/__overlay__:vdd-supply:0", "/fragment@8/__overlay__:vcc-supply:0";
+		L11A = "/fragment@5/__overlay__:vdd-io-supply:0", "/fragment@8/__overlay__:vccq2-supply:0";
+		sdc1_on = "/fragment@5/__overlay__:pinctrl-0:0";
+		sdc1_off = "/fragment@5/__overlay__:pinctrl-1:0";
+		sdhc_2 = "/fragment@6:target:0";
+		L22A = "/fragment@6/__overlay__:vdd-supply:0";
+		L5A = "/fragment@6/__overlay__:vdd-io-supply:0";
+		L7A = "/fragment@6/__overlay__:vdd-io-bias-supply:0";
+		sdc2_on = "/fragment@6/__overlay__:pinctrl-0:0";
+		sdc2_off = "/fragment@6/__overlay__:pinctrl-1:0";
+		tlmm = "/fragment@6/__overlay__:cd-gpios:0", "/fragment@8/__overlay__:reset-gpios:0", "/fragment@18/__overlay__/novatek@62:interrupt-parent:0", "/fragment@18/__overlay__/novatek@62:novatek,reset-gpio:0", "/fragment@18/__overlay__/novatek@62:novatek,irq-gpio:0";
+		ufsphy_mem = "/fragment@7:target:0";
+		L4A = "/fragment@7/__overlay__:vdda-phy-supply:0";
+		L18A = "/fragment@7/__overlay__:vdda-pll-supply:0", "/fragment@8/__overlay__:qcom,vddp-ref-clk-supply:0";
+		ufshc_mem = "/fragment@8:target:0";
+		gcc_ufs_phy_gdsc = "/fragment@8/__overlay__:vdd-hba-supply:0";
+		gcc = "/fragment@8/__overlay__:resets:0";
+		usb_qmp_dp_phy = "/fragment@9:target:0";
+		pm6125_vadc = "/fragment@10:target:0", "/fragment@11/__overlay__/rf_pa1_therm:io-channels:0";
+		camera_therm_default = "/fragment@10/__overlay__:pinctrl-0:0";
+		emmc_therm_default = "/fragment@10/__overlay__:pinctrl-0:4";
+		pm6125_adc_tm = "/fragment@11:target:0", "/fragment@12/__overlay__/rf-pa1-therm-usr:thermal-sensors:0";
+		pm8008_8 = "/fragment@15:target:0";
+		pm8008_9 = "/fragment@16:target:0";
+		pm6125_pwm = "/fragment@17:target:0";
+		qupv3_se2_i2c = "/fragment@18:target:0";
+		ts_int_active = "/fragment@18/__overlay__/novatek@62:pinctrl-0:0";
+		ts_reset_active = "/fragment@18/__overlay__/novatek@62:pinctrl-0:4";
+		ts_int_suspend = "/fragment@18/__overlay__/novatek@62:pinctrl-1:0";
+		ts_reset_suspend = "/fragment@18/__overlay__/novatek@62:pinctrl-1:4";
+		ts_release = "/fragment@18/__overlay__/novatek@62:pinctrl-2:0";
+		usb0 = "/fragment@19:target:0";
+		eud = "/fragment@19/__overlay__:extcon:8";
+	};
+
+	__local_fixups__ {
+
+		fragment@0 {
+
+			__overlay__ {
+
+				qcom,pm7250b@2 {
+
+					qcom,qpnp-smb5 {
+						depends-on-supply = <0x00>;
+						io-channels = <0x00 0x08 0x10 0x18 0x20 0x28 0x30>;
+					};
+
+					qcom,usb-pdphy@1700 {
+						vbus-supply = <0x00>;
+						vconn-supply = <0x00>;
+					};
+
+					qcom,temp-alarm@2400 {
+						io-channels = <0x00>;
+					};
+
+					qpnp,qg {
+						io-channels = <0x00 0x08>;
+					};
+
+					clock-controller@5b00 {
+						assigned-clocks = <0x00>;
+					};
+
+					adc_tm@3500 {
+
+						charger_skin_therm@4d {
+							io-channels = <0x00>;
+						};
+
+						conn_therm@4f {
+							io-channels = <0x00>;
+						};
+					};
+				};
+			};
+		};
+
+		fragment@1 {
+
+			__overlay__ {
+
+				pm7250b-tz {
+					thermal-sensors = <0x00>;
+				};
+
+				pm7250b-ibat-lvl0 {
+					thermal-sensors = <0x00>;
+				};
+
+				pm7250b-ibat-lvl1 {
+					thermal-sensors = <0x00>;
+				};
+
+				pm7250b-bcl-lvl0 {
+					thermal-sensors = <0x00>;
+				};
+
+				pm7250b-bcl-lvl1 {
+					thermal-sensors = <0x00>;
+				};
+
+				pm7250b-bcl-lvl2 {
+					thermal-sensors = <0x00>;
+				};
+
+				socd {
+					thermal-sensors = <0x00>;
+				};
+			};
+		};
+
+		fragment@2 {
+
+			__overlay__ {
+
+				charger-therm-usr {
+					thermal-sensors = <0x00>;
+				};
+
+				conn-therm-usr {
+					thermal-sensors = <0x00>;
+				};
+			};
+		};
+
+		fragment@4 {
+
+			__overlay__ {
+
+				vdda_usb_ss_dp_core {
+					pinctrl-0 = <0x00>;
+				};
+			};
+		};
+
+		fragment@9 {
+
+			__overlay__ {
+				vdd-supply = <0x00>;
+			};
+		};
+
+		fragment@10 {
+
+			__overlay__ {
+				pinctrl-0 = <0x08>;
+			};
+		};
+
+		fragment@14 {
+
+			__overlay__ {
+
+				gpio_keys {
+					pinctrl-0 = <0x00>;
+				};
+			};
+		};
+
+		fragment@19 {
+
+			__overlay__ {
+				extcon = <0x00 0x04>;
+			};
+		};
+	};
+};

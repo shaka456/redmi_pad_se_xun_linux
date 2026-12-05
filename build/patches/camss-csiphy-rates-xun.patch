@@ -1,0 +1,68 @@
+xun stock csiphy clock plan (vendor CPAS camss node): csiphyN runs from
+cphy_rx_clk_src steps 192/256/300/384 MHz and the PHY timer stays at
+19.2 MHz (camx computes the settle counter against it).  Mainline's
+100 MHz timer halves the settle count (0-based 3 instead of ~19) making
+the D-PHY accept packets out of spec; align the rates with the stock
+clock-rates so the settle counter matches what the sensor expects.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/media/platform/qcom/camss/camss.c
++++ b/drivers/media/platform/qcom/camss/camss.c
+@@ -1710,19 +1710,19 @@ static const struct camss_subdev_resources csiphy_res_sm6225[] = {
+ 		.clock = { "top_ahb", "ahb", "csiphy0", "csiphy0_timer" },
+ 		/* xun: stock csiphy0 clock rates (cphy_rx src steps and the
+ 		 * 19.2 MHz timer used by camx for the settle counter calc). */
+ 		.clock_rate = { { 0 },
+ 				{ 0 },
+-				{ 240000000, 341330000, 384000000 },
+-				{ 100000000, 200000000, 268800000 } },
++				{ 192000000, 256000000, 300000000, 384000000 },
++				{ 100000000, 200000000, 268800000 } },
+ 		.reg = { "csiphy0" },
+ 		.interrupt = { "csiphy0" },
+ 		.csiphy = {
+ 			.id = 0,
+ 			.hw_ops = &csiphy_ops_3ph_1_0,
+ 			.formats = &csiphy_formats_sdm845
+ 		}
+ 	},
+ 	/* CSIPHY1 */
+ 	{
+ 		.regulators = {
+@@ -1730,19 +1730,19 @@ static const struct camss_subdev_resources csiphy_res_sm6225[] = {
+ 		.clock = { "top_ahb", "ahb", "csiphy1", "csiphy1_timer" },
+ 		.clock_rate = { { 0 },
+ 				{ 0 },
+-				{ 240000000, 341330000, 384000000 },
+-				{ 100000000, 200000000, 268800000 } },
++				{ 192000000, 256000000, 300000000, 384000000 },
++				{ 100000000, 200000000, 268800000 } },
+ 		.reg = { "csiphy1" },
+ 		.interrupt = { "csiphy1" },
+ 		.csiphy = {
+ 			.id = 1,
+ 			.hw_ops = &csiphy_ops_3ph_1_0,
+ 			.formats = &csiphy_formats_sdm845
+ 		}
+ 	},
+ 	/* CSIPHY2 */
+ 	{
+ 		.regulators = {
+@@ -1750,19 +1750,19 @@ static const struct camss_subdev_resources csiphy_res_sm6225[] = {
+ 		.clock = { "top_ahb", "ahb", "csiphy2", "csiphy2_timer" },
+ 		.clock_rate = { { 0 },
+ 				{ 0 },
+-				{ 240000000, 341330000, 384000000 },
+-				{ 100000000, 200000000, 268800000 } },
++				{ 192000000, 256000000, 300000000, 384000000 },
++				{ 100000000, 200000000, 268800000 } },
+ 		.reg = { "csiphy2" },
+ 		.interrupt = { "csiphy2" },
+ 		.csiphy = {
+ 			.id = 2,
+ 			.hw_ops = &csiphy_ops_3ph_1_0,
+ 			.formats = &csiphy_formats_sdm845
+ 		}
+ 	},
+ };

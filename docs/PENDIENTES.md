@@ -5,15 +5,21 @@ documento de cada subsistema. Estado global: `docs/ESTADO.md`.
 
 ## Audio (`docs/AUDIO.md`)
 - [ ] Identificar cuál de los 4 altavoces suena y si la salida viva es AUX o EAR.
+- [ ] Probar `build/audio-port/re/fs-rotation-test.sh apply` (campo de selección de canal FS1815) y restaurar si no mejora. Ver `docs/AUDIO-RE-ANDROID-HAL.md`.
 - [ ] Volver a los 4 altavoces en estéreo desde el estado `5c416fc`.
-- [ ] Corregir la inversión de canales sin romper el estéreo (preferiblemente en userspace).
+- [ ] Corregir la inversión de canales sin romper el estéreo: Android usa `channel_mapping={2,1}` en el MFC del DSP (`build/audio-port/re/xun-mfc-payload`).
 - [ ] Que el jack con mic active `Mic Jack` y cambie la fuente en PipeWire.
 - [ ] Decidir qué hacer con los altavoces como dispositivo secundario al conectar jack (WirePlumber).
 
 ## Brillo (`docs/BRIGHTNESS.md`)
-- [ ] Confirmar visualmente que la rampa (~0,25 s) es suave.
+- [x] **Rediseño stock-exact (2026-12-02)**: decompilación de `msm_drm.ko` demostró
+  que stock no envía DBV runtime; el único control es el KTZ8866. Panel sin rampa
+  DCS, backlight por phandle DT, BL_EN sin toggle, sync service fuera. Registros
+  y sweep verificados idénticos a Android en el kernel #23.
+- [ ] Confirmar visualmente que el mínimo (nivel 1 raw ≈ 0,05 % PWM del chip) es
+  utilizable; si KDE necesita suelo perceptual, hacerlo en KWin/PowerDevil, no en
+  el kernel (así lo hace Android: el suelo 73 lo pone el HAL).
 - [ ] Comprobar si el CABC-off sube el brillo máximo; si no, comparar el init completo del panel 42 con el 36 oficial.
-- [ ] El mínimo medido en Android es DCS 73 / KTZ 0x49; Linux ya usa 73.
 
 ## Cámaras (`docs/CAMERAS.md`)
 - [ ] `gc08a3 0-0010: Error reading reg 0x03f0: -6`. Confirmar dirección real.

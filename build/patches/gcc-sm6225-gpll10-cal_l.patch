@@ -1,0 +1,24 @@
+gpll10 on xun (khaje die) needs the cal_l calibration threshold programmed
+like the Xiaomi kernel does; otherwise alpha_pll_lucid_prepare() never sees
+LUCID_PCAL_DONE, tries the calibrate enable cycle, and fails with
+"gpll10 failed to enable!".  gpll10 feeds gcc_camss_tfe_{0,1,2}_clk_src, so
+every camera stream (and the VFE branch halt check) dies with -110.
+
+Config taken verbatim from the Xiaomi khaje tree (xun-t-oss).
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/clk/qcom/gcc-sm6225.c
++++ b/drivers/clk/qcom/gcc-sm6225.c
+@@ -129,6 +129,11 @@
+ /* 1152MHz configuration */
+ static const struct alpha_pll_config gpll10_config = {
+ 	.l = 0x3C,
++	/* xun: the Xiaomi khaje tree programs cal_l for the lucid PLL;
++	 * without it the PLL never reports calibration done and prepare
++	 * fails ("gpll10 failed to enable!"), which breaks every CAMSS
++	 * branch fed by tfe clk srcs (sensor streams time out with -110). */
++	.cal_l = 0x44,
+ 	.alpha = 0x0,
+ 	.config_ctl_val = 0x20485699,
+ 	.config_ctl_hi_val = 0x00002261,

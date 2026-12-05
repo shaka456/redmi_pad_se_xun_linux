@@ -1,0 +1,16 @@
+--- a/drivers/media/platform/qcom/camss/camss.c
++++ b/drivers/media/platform/qcom/camss/camss.c
+@@ -1822,12 +1822,10 @@
+ 	{
+ 		.regulators = {},
+ 		.clock = { "top_ahb", "ahb", "axi", "vfe0", "camnoc_rt_axi", "camnoc_nrt_axi" },
+-		/* xun smoke-test: 19.2 MHz comes from TCXO so the branch does
+-		 * not depend on gpll10 (whose CX voltage vote mainline lacks). */
+ 		.clock_rate = { { 0 },
+ 				{ 0 },
+ 				{ 0 },
+-				{ 19200000 },
++				{ 19200000, 153600000, 192000000, 256000000, 384000000, 460800000 },
+ 				{ 0 },
+ 				{ 0 } },
+ 		.reg = { "vfe0" },

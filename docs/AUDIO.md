@@ -85,3 +85,25 @@ byte-idéntico a este archivo (MD5 `4fb96d297cd5c8af7cdfcd1209fa1b42`).
 2. Confirmar qué salida del WCD (AUX o EAR) está viva.
 3. Volver al estado `5c416fc` y no cambiar más de una cosa a la vez.
 4. Solo después aplicar la inversión de canales, preferiblemente en userspace.
+
+## Nueva evidencia REA (2026-11-30)
+
+El usuario confirma que **los 4 amps están encendidos pero solo suena uno**.
+La causa más probable, según `docs/AUDIO-RE-ANDROID-HAL.md`, es que falta
+programar el **campo de selección de canal** de cada FS1815 (reg `0x04`/`0x17`
+bits 3-4), que el driver vendor escribe desde `fsm_swap_channel` y nuestro
+`fs1815.c` nunca escribe.
+
+Orden de prueba (sin recompilar kernel):
+
+1. `sudo sh build/audio-port/re/fs-rotation-test.sh apply` y reproducir tono;
+   el script guarda los valores originales y escribe el campo en los 4 chips.
+2. Si no mejora, `... restore` y volver al punto 1 de "Puntos de partida".
+3. El port permanente ya está preparado en `build/kernel-audio/fs1815.c`
+   (parámetro `fsm_bf_regs`), pero **no está flasheado**: requiere validación
+   previa en userspace y confirmación antes de recompilar el boot image.
+
+La inversión de canales de Android es independiente: es un `channel_mapping`
+`{2,1}` enviado al módulo MFC del DSP (`param_id 0x08001024`), no un cambio en
+los FS1815 ni en el UCM. La herramienta glibc
+`build/audio-port/re/xun-mfc-payload` genera ese payload.

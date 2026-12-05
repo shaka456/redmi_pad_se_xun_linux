@@ -16,6 +16,7 @@
 #include <linux/input.h>
 #include <linux/input/mt.h>
 #include <linux/module.h>
+#include <linux/pm.h>
 #include <linux/spi/spi.h>
 
 #define FT8203_MAX_TOUCH		10
@@ -44,6 +45,9 @@ struct ft8203 {
 	u8 *rx;
 	struct input_dev *wake_input;
 	bool gesture;
+	/* True when the armed-gesture IRQ masked the line instead of reading
+	 * the controller, leaving an event in the FIFO to drain on resume. */
+	bool wake_masked;
 	struct drm_panel_follower follower;
 	struct delayed_work follower_work;
 	int follower_tries;
@@ -387,7 +391,10 @@ static void ft8203_cancel_follower(void *data)
 	cancel_delayed_work_sync(data);
 }
 
-static bool ft8203_report_gesture(struct ft8203 *ts)
+/* Read and report a pending gesture, leaving gesture mode as it is. Called
+ * both from the IRQ path (before exiting gesture mode) and from resume to
+ * drain an event the suspended handler could not read. */
+static bool ft8203_handle_gesture(struct ft8203 *ts)
 {
 	u8 data[FT8203_GESTURE_DATA_LEN];
 	int ret;
@@ -427,8 +434,15 @@ static bool ft8203_report_gesture(struct ft8203 *ts)
 	input_mt_sync_frame(ts->input);
 	input_sync(ts->input);
 
-	ft8203_gesture_exit(ts);
 	return true;
+}
+
+static bool ft8203_report_gesture(struct ft8203 *ts)
+{
+	bool handled = ft8203_handle_gesture(ts);
+
+	ft8203_gesture_exit(ts);
+	return handled;
 }
 
 static void ft8203_report(struct ft8203 *ts, const u8 *buf)
@@ -496,7 +510,18 @@ static irqreturn_t ft8203_irq(int irq, void *dev_id)
 	int ret;
 
 	if (ts->gesture) {
-		ft8203_report_gesture(ts);
+		/*
+		 * A wake gesture fires this while the system is still
+		 * suspended, where SPI is unreachable (runtime PM is off for
+		 * the whole system sleep). Reading the controller here fails
+		 * instead of draining its event FIFO; the line is level
+		 * triggered, so the controller keeps it asserted and
+		 * IRQF_ONESHOT re-invokes this handler forever, hanging resume
+		 * until the watchdog. Mask the line and leave the event in
+		 * the FIFO; ft8203_resume() drains it once SPI is back.
+		 */
+		disable_irq_nosync(irq);
+		ts->wake_masked = true;
 		return IRQ_HANDLED;
 	}
 
@@ -539,6 +564,7 @@ static int ft8203_probe(struct spi_device *spi)
 		return -ENOMEM;
 
 	ts->spi = spi;
+	spi_set_drvdata(spi, ts);
 	mutex_init(&ts->lock);
 	device_init_wakeup(&spi->dev, true);
 
@@ -629,6 +655,30 @@ static int ft8203_probe(struct spi_device *spi)
 	return 0;
 }
 
+static int ft8203_resume(struct device *dev)
+{
+	struct spi_device *spi = to_spi_device(dev);
+	struct ft8203 *ts = spi_get_drvdata(spi);
+
+	/*
+	 * If the armed-gesture IRQ masked the line during suspend, SPI is
+	 * usable again now. Drain the FIFO before anything resets the
+	 * controller (which would drop the event), report the gesture and
+	 * unmask exactly once -- the handler already took one disable depth.
+	 */
+	if (ts && ts->wake_masked) {
+		ft8203_handle_gesture(ts);
+		ts->wake_masked = false;
+		enable_irq(spi->irq);
+	}
+
+	return 0;
+}
+
+static const struct dev_pm_ops ft8203_pm_ops = {
+	.resume = ft8203_resume,
+};
+
 static const struct of_device_id ft8203_of_match[] = {
 	{ .compatible = "focaltech,ft8203" },
 	{ /* sentinel */ }
@@ -638,6 +688,7 @@ MODULE_DEVICE_TABLE(of, ft8203_of_match);
 static struct spi_driver ft8203_driver = {
 	.probe = ft8203_probe,
 	.driver = {
+		.pm = &ft8203_pm_ops,
 		.name = "ft8203-spi",
 		.of_match_table = ft8203_of_match,
 	},

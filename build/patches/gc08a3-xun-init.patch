@@ -1,0 +1,37 @@
+xun carries a GC08A3 module variant ("aac_gc08a3_i") whose register map
+differs from the upstream MediaTek-derived table: the stock chromatix
+init sequence (263 regs, 16-bit addr/8-bit data, decoded from
+com.qti.sensormodule.m84_aac_gc08a3_i.bin) shares only 16 register
+addresses with the upstream tables and zero values.  With only the
+upstream init the sensor never emits CSI-2 data (csiphy IRQ counter
+stays at 0 during streams).
+
+Write the chromatix sequence at streaming start INSTEAD OF the per-mode
+register list (which keeps the exposure/GAIN timing registers).
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/media/i2c/gc08a3.c
++++ b/drivers/media/i2c/gc08a3.c
+@@ -58,6 +58,10 @@
+ #define GC08A3_DEFAULT_CLK_FREQ (19200000)
+ 
++/* xun module init sequence (chromatix-derived); see gc08a3_xun_init below. */
++#include "gc08a3-xun-init-table.inc"
++
+ static const char *const gc08a3_test_pattern_menu[] = {
+@@ -1000,7 +1004,18 @@ static int gc08a3_start_streaming(struct gc08a3 *gc08a3)
+ 	if (ret < 0)
+ 		goto err_rpm_put;
+ 
+-	ret = cci_multi_reg_write(gc08a3->regmap, reg_list->regs, reg_list->num_of_regs, NULL);
++	ret = cci_multi_reg_write(gc08a3->regmap,
++				  gc08a3_xun_init,
++				  ARRAY_SIZE(gc08a3_xun_init), NULL);
+ 	if (ret < 0)
+ 		goto err_rpm_put;
+ 
++	/* xun: the chromatix sequence above is the complete register map of
++	 * this module variant; writing the upstream per-mode tables after it
++	 * would corrupt the map (different addresses/values).  The exposure
++	 * and gain controls are handled by the chromatix values themselves. */

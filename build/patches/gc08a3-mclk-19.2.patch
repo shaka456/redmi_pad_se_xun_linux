@@ -1,0 +1,22 @@
+The xun board wires MCLK0 at 19.2 MHz (stock chromatix powerSetting and
+FDT assigned-clock-rates), but the driver requests its upstream default
+24 MHz with devm_v4l2_sensor_clk_get_legacy(fixed_rate=true), overriding
+the assigned rate.  The sensor's internal PLL tables assume 19.2 MHz, so
+with 24 MHz the MIPI timing is wrong and no frames ever arrive.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/media/i2c/gc08a3.c
++++ b/drivers/media/i2c/gc08a3.c
+@@ -55,7 +55,10 @@
+ #define GC08A3_NATIVE_WIDTH 3264
+ #define GC08A3_NATIVE_HEIGHT 2448
+ 
+-#define GC08A3_DEFAULT_CLK_FREQ (24 * HZ_PER_MHZ)
++/* xun: the board feeds 19.2 MHz (stock chromatix powerSetting) and the
++ * sensor register tables are tuned for that rate; the upstream 24 MHz
++ * default breaks the MIPI timing and the sensor never streams. */
++#define GC08A3_DEFAULT_CLK_FREQ (19200000)
+ #define GC08A3_MBUS_CODE MEDIA_BUS_FMT_SRGGB10_1X10
+ #define GC08A3_DATA_LANES 4
+ 

@@ -1,0 +1,21 @@
+xun vendor probe (khaje tree) leaves GCC_CAMERA_AHB_CLK (0x17008),
+GCC_DISP_AHB_CLK (0x1700c) and GCC_SYS_NOC_CPUSS_AHB_CLK (0x2b06c) on
+before configuring the PLLs.  gpll10 enable still fails with only the
+four mainline always-on bits, so mirror the vendor set here.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/clk/qcom/gcc-sm6225.c
++++ b/drivers/clk/qcom/gcc-sm6225.c
+@@ -3464,6 +3464,11 @@
+ 	regmap_update_bits(regmap, 0x2b004, BIT(0), BIT(0));
+ 	regmap_update_bits(regmap, 0x1702c, BIT(0), BIT(0));
+ 	regmap_update_bits(regmap, 0x36004, BIT(0), BIT(0));
++	/* xun (khaje): keep GCC_CAMERA_AHB_CLK always-on before the PLLs are
++	 * configured; the vendor probe also does 0x17008 and 0x1700c here. */
++	regmap_update_bits(regmap, 0x17008, BIT(0), BIT(0));
++	regmap_update_bits(regmap, 0x1700c, BIT(0), BIT(0));
++	regmap_update_bits(regmap, 0x2b06c, BIT(0), BIT(0));
+ 
+ 	ret = qcom_cc_register_rcg_dfs(regmap, gcc_dfs_clocks,
+ 			ARRAY_SIZE(gcc_dfs_clocks));

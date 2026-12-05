@@ -1,0 +1,32 @@
+xun's GC08A3 rear sensor requests camx i2cFrequencyMode 6, which the stock
+FDT maps to i2c_freq_custom_cci0: the only mode with hw-scl-stretch-en=1
+(thigh=tlow=22, i.e. ~1 MHz with stretching).  The front GC05A2 (mode 5)
+works with plain FAST, so only the FAST_PLUS table changes here.
+
+Without stretching the chip ID read at 0x03f0 times out (ENXIO).
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/i2c/busses/i2c-qcom-cci.c
++++ b/drivers/i2c/busses/i2c-qcom-cci.c
+@@ -742,14 +742,18 @@
+ 		.tsp = 3
+ 	},
+ 	.params[I2C_MODE_FAST_PLUS] = {
+-		.thigh = 16,
++		/* xun GC08A3 rear: the vendor camx uses a custom mode for this
++		 * sensor with SCL clock stretching enabled (hw-scl-stretch-en
++		 * = 1 in i2c_freq_custom_cci0 of the stock FDT); the same
++		 * sensor does not answer chip ID reads without it. */
++		.thigh = 22,
+ 		.tlow = 22,
+ 		.tsu_sto = 17,
+ 		.tsu_sta = 18,
+ 		.thd_dat = 16,
+ 		.thd_sta = 15,
+ 		.tbuf = 24,
+-		.scl_stretch_en = 0,
++		.scl_stretch_en = 1,
+ 		.trdhld = 3,
+ 		.tsp = 3
+ 	},

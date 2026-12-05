@@ -1,0 +1,42 @@
+xun: the camss tfe pixel RCGs only reach their >300 MHz steps through
+gpll10, which cannot enable on this board (mainline lacks the vendor
+per-rate vdd_cx voting the khaje tree does with clk vdd classes).  Drop the
+gpll10 steps and keep TCXO plus the gpll0-derived 192/240/300 MHz entries:
+GC08A3 at 30 fps full res needs a ~190 MHz pixel clock, which 192 MHz
+covers.  Removes the -110 clock enable timeout on every camera stream.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/clk/qcom/gcc-sm6225.c
++++ b/drivers/clk/qcom/gcc-sm6225.c
+@@ -885,24 +885,15 @@
+ 	},
+ };
+ 
++/* xun: the tfe RCGs only feed gpll10 for rates above 300 MHz, and gpll10
++ * cannot enable on this board without the vendor CX per-rate voting.  Keep
++ * TCXO and the gpll0-sourced steps (192/240/300 MHz) which cover the camera
++ * use cases (GC08A3 max lane rate 336 MHz needs a 192 MHz pixel clock). */
+ static const struct freq_tbl ftbl_gcc_camss_tfe_0_clk_src[] = {
+ 	F(19200000, P_BI_TCXO, 1, 0, 0),
+-	F(128000000, P_GPLL10_OUT_MAIN, 9, 0, 0),
+-	F(135529412, P_GPLL10_OUT_MAIN, 8.5, 0, 0),
+-	F(144000000, P_GPLL10_OUT_MAIN, 8, 0, 0),
+-	F(153600000, P_GPLL10_OUT_MAIN, 7.5, 0, 0),
+-	F(164571429, P_GPLL10_OUT_MAIN, 7, 0, 0),
+-	F(177230769, P_GPLL10_OUT_MAIN, 6.5, 0, 0),
+-	F(192000000, P_GPLL10_OUT_MAIN, 6, 0, 0),
+-	F(209454545, P_GPLL10_OUT_MAIN, 5.5, 0, 0),
+-	F(230400000, P_GPLL10_OUT_MAIN, 5, 0, 0),
+-	F(256000000, P_GPLL10_OUT_MAIN, 4.5, 0, 0),
+-	F(288000000, P_GPLL10_OUT_MAIN, 4, 0, 0),
++	F(192000000, P_GPLL0_OUT_MAIN, 4, 0, 0),
++	F(240000000, P_GPLL0_OUT_MAIN, 3, 0, 0),
+ 	F(300000000, P_GPLL0_OUT_MAIN, 2, 0, 0),
+-	F(329142857, P_GPLL10_OUT_MAIN, 3.5, 0, 0),
+-	F(384000000, P_GPLL10_OUT_MAIN, 3, 0, 0),
+-	F(460800000, P_GPLL10_OUT_MAIN, 2.5, 0, 0),
+-	F(576000000, P_GPLL10_OUT_MAIN, 2, 0, 0),
+ 	{ }
+ };
+ 

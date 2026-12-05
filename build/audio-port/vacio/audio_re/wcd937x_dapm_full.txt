@@ -1,0 +1,209 @@
+### ADC1
+ADC1: Off  in 1 out 0
+ out  "static" "ADC1 REQ"
+ in  "static" "AMIC1"
+### ADC1
+ADC1 REQ: Off  in 1 out 0
+ in  "static" "ADC1"
+### ADC1_MIXER
+ADC1_MIXER: Off  in 0 out 0
+ out  "static" "WCD_TX_OUTPUT"
+### ADC1_OUTPUT
+ADC1_OUTPUT: Off  in 0 out 1
+### ADC2
+ADC2: Off  in 1 out 0
+ out  "static" "ADC2 REQ"
+ in  "static" "ADC2 MUX"
+### ADC2
+ADC2 MUX: Off  in 1 out 0
+ out  "static" "ADC2"
+ in  "INP2" "AMIC2"
+### ADC2
+ADC2 REQ: Off  in 1 out 0
+ in  "static" "ADC2"
+### ADC2_MIXER
+ADC2_MIXER: Off  in 0 out 0
+ out  "static" "WCD_TX_OUTPUT"
+### ADC2_OUTPUT
+ADC2_OUTPUT: Off  in 0 out 1
+### AMIC1
+AMIC1: Off  in 1 out 0
+ out  "static" "ADC1"
+ in  "static" "MIC BIAS1"
+ in  "static" "Analog Mic1"
+### AMIC2
+AMIC2: Off  in 1 out 0
+ out  "INP2" "ADC2 MUX"
+ in  "static" "MIC BIAS2"
+ in  "static" "Analog Mic2"
+### AMIC3
+AMIC3: Off  in 1 out 0
+ in  "static" "MIC BIAS3"
+ in  "static" "Analog Mic3"
+### AUX
+AUX: On  in 3 out 1
+ in  "static" "FS1815_DEV_0"
+ in  "static" "SIA81XX_DEV_0"
+### AUX
+AUX PGA: On  in 1 out 3 - R12584(0x3128) mask 0x80
+ out  "static" "FS1815_DEV_0"
+ out  "static" "SIA81XX_DEV_0"
+ in  "static" "AUX_RDAC"
+### AUX_RDAC
+AUX_RDAC: On  in 1 out 3
+ out  "static" "AUX PGA"
+ in  "Switch" "RDAC4"
+### CLS_H_PORT
+CLS_H_PORT: On  in 0 out 0
+ out  "static" "IN3_AUX"
+ out  "static" "IN2_HPHR"
+ out  "static" "IN1_HPHL"
+### EAR
+EAR: On  in 3 out 1
+ in  "static" "FS1815_DEV_0"
+ in  "static" "SIA81XX_DEV_1"
+### EAR
+EAR PGA: On  in 1 out 3 - R12298(0x300a) mask 0x80
+ out  "static" "FS1815_DEV_0"
+ out  "static" "SIA81XX_DEV_1"
+ in  "static" "EAR_RDAC"
+### EAR_RDAC
+EAR_RDAC: On  in 1 out 3
+ out  "static" "EAR PGA"
+ in  "Switch" "RDAC3"
+### FS1815_DEV_0
+FS1815_DEV_0: On  in 2 out 2
+ out  "static" "EAR"
+ out  "static" "AUX"
+ in  "static" "EAR PGA"
+ in  "static" "AUX PGA"
+### HPHL
+HPHL: Off  in 0 out 1
+ in  "static" "HPHL PGA"
+### HPHL
+HPHL PGA: Off  in 0 out 1 - R12297(0x3009) mask 0x80
+ out  "static" "HPHL"
+ in  "static" "HPHL_RDAC"
+### HPHL_RDAC
+HPHL_RDAC: Off  in 0 out 1
+ out  "static" "HPHL PGA"
+### HPHR
+HPHR: Off  in 0 out 1
+ in  "static" "HPHR PGA"
+### HPHR
+HPHR PGA: Off  in 0 out 1 - R12297(0x3009) mask 0x40
+ out  "static" "HPHR"
+ in  "static" "HPHR_RDAC"
+### HPHR_RDAC
+HPHR_RDAC: Off  in 0 out 1
+ out  "static" "HPHR PGA"
+### IN1_HPHL
+IN1_HPHL: On  in 1 out 3
+ out  "static" "RX1"
+ in  "static" "HPHL_OUT"
+ in  "static" "CLS_H_PORT"
+ in  "static" "VDD_BUCK"
+ in  "static" "WCD_RX_DUMMY"
+### IN2_HPHR
+IN2_HPHR: Off  in 0 out 0
+ out  "static" "RX2"
+ in  "static" "HPHR_OUT"
+ in  "static" "CLS_H_PORT"
+ in  "static" "VDD_BUCK"
+ in  "static" "WCD_RX_DUMMY"
+### IN3_AUX
+IN3_AUX: On  in 1 out 3
+ out  "static" "RX3"
+ in  "static" "AUX_OUT"
+ in  "static" "CLS_H_PORT"
+ in  "static" "VDD_BUCK"
+ in  "static" "WCD_RX_DUMMY"
+### MIC
+MIC BIAS1: Off  in 0 out 0
+ out  "static" "TX DMIC1"
+ out  "static" "TX DMIC0"
+ out  "static" "AMIC1"
+### MIC
+MIC BIAS2: Off  in 0 out 0
+ out  "static" "AMIC2"
+### MIC
+MIC BIAS3: Off  in 0 out 0
+ out  "static" "TX DMIC3"
+ out  "static" "TX DMIC2"
+ out  "static" "AMIC3"
+### RDAC1
+RDAC1: Off  in 1 out 0
+ in  "static" "RX1"
+### RDAC2
+RDAC2: Off  in 0 out 0
+ in  "static" "RX2"
+### RDAC3
+RDAC3: On  in 1 out 3
+ out  "Switch" "EAR_RDAC"
+ in  "static" "RDAC3_MUX"
+### RDAC3_MUX
+RDAC3_MUX: On  in 1 out 3
+ out  "static" "RDAC3"
+ in  "RX1" "RX1"
+### RDAC4
+RDAC4: On  in 1 out 3
+ out  "Switch" "AUX_RDAC"
+ in  "static" "RX3"
+### RX1
+RX1: On  in 1 out 3
+ out  "RX1" "RDAC3_MUX"
+ out  "static" "RDAC1"
+ in  "static" "IN1_HPHL"
+### RX2
+RX2: Off  in 0 out 0
+ out  "static" "RDAC2"
+ in  "static" "IN2_HPHR"
+### RX3
+RX3: On  in 1 out 3
+ out  "static" "RDAC4"
+ in  "static" "IN3_AUX"
+### SIA81XX_DEV_0
+SIA81XX_DEV_0: On  in 1 out 1
+ out  "static" "AUX"
+ in  "static" "AUX PGA"
+### SIA81XX_DEV_1
+SIA81XX_DEV_1: On  in 1 out 1
+ out  "static" "EAR"
+ in  "static" "EAR PGA"
+basename: too many args
+### 
+VA MIC BIAS1: Off  in 0 out 0
+basename: too many args
+### 
+VA MIC BIAS2: Off  in 0 out 0
+basename: too many args
+### 
+VA MIC BIAS3: Off  in 0 out 0
+### VDD_BUCK
+VDD_BUCK: On  in 0 out 0
+ out  "static" "IN3_AUX"
+ out  "static" "IN2_HPHR"
+ out  "static" "IN1_HPHL"
+### WCD937X_AIF
+WCD937X_AIF Capture: Off  in 0 out 0
+ stream WCD937X_AIF Capture inactive
+### WCD937X_AIF
+WCD937X_AIF Playback: Off  in 1 out 0
+ stream WCD937X_AIF Playback active
+### WCD_RX_DUMMY
+WCD_RX_DUMMY: Off  in 0 out 6
+ out  "static" "IN3_AUX"
+ out  "static" "IN2_HPHR"
+ out  "static" "IN1_HPHL"
+### WCD_TX_DUMMY
+WCD_TX_DUMMY: Off  in 0 out 0
+ in  "static" "WCD_TX_OUTPUT"
+### WCD_TX_OUTPUT
+WCD_TX_OUTPUT: Off  in 0 out 0
+ out  "static" "VA SWR_INPUT"
+ out  "static" "TX SWR_INPUT"
+ out  "static" "WCD_TX_DUMMY"
+ in  "static" "ADC2_MIXER"
+ in  "static" "ADC1_MIXER"
+### bias_level
+On

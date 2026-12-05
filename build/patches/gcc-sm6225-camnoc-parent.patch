@@ -1,0 +1,38 @@
+The xun CAMSS camnoc branches (gcc_camss_{rt,nrt}_axi_clk) have no parent
+in the mainline table, so they sit at 0 Hz and their BRANCH_HALT check
+never clears: every CAMSS streamon dies with "clock enable failed: -110".
+Hardware-wise they ride the gcc_camss_axi_clk_src (the stock CPAS lists
+them together with gcc_camss_axi_clk and drives the camnoc AXI from that
+RCG), so give them that parent like the other camss branches.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/clk/qcom/gcc-sm6225.c
++++ b/drivers/clk/qcom/gcc-sm6225.c
+@@ -1821,6 +1821,14 @@
+ 		.enable_mask = BIT(0),
+ 		.hw.init = &(struct clk_init_data){
+ 			.name = "gcc_camss_nrt_axi_clk",
++			/* xun: clocked from gcc_camss_axi_clk_src like the
++			 * plain axi branch; without a parent the BRANCH_HALT
++			 * check never clears and camss streams time out. */
++			.parent_hws = (const struct clk_hw *[]){
++				&gcc_camss_axi_clk_src.clkr.hw,
++			},
++			.num_parents = 1,
++			.flags = CLK_SET_RATE_PARENT,
+ 			.ops = &clk_branch2_ops,
+ 		},
+ 	},
+@@ -1870,6 +1878,11 @@
+ 		.enable_mask = BIT(0),
+ 		.hw.init = &(struct clk_init_data){
+ 			.name = "gcc_camss_rt_axi_clk",
++			.parent_hws = (const struct clk_hw *[]){
++				&gcc_camss_axi_clk_src.clkr.hw,
++			},
++			.num_parents = 1,
++			.flags = CLK_SET_RATE_PARENT,
+ 			.ops = &clk_branch2_ops,
+ 		},
+ 	},

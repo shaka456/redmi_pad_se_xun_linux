@@ -1,0 +1,16 @@
+Same 19.2 MHz MCLK fix as gc08a3 for the front sensor.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/media/i2c/gc05a2.c
++++ b/drivers/media/i2c/gc05a2.c
+@@ -55,7 +55,8 @@
+ #define GC05A2_NATIVE_WIDTH 2592
+ #define GC05A2_NATIVE_HEIGHT 1944
+ 
+-#define GC05A2_DEFAULT_CLK_FREQ (24 * HZ_PER_MHZ)
++/* xun: board MCLK is 19.2 MHz (stock chromatix); see gc08a3. */
++#define GC05A2_DEFAULT_CLK_FREQ (19200000)
+ #define GC05A2_MBUS_CODE MEDIA_BUS_FMT_SGRBG10_1X10
+ #define GC05A2_DATA_LANES 2
+ #define GC05A2_RGB_DEPTH 10

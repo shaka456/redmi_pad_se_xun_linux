@@ -1,0 +1,204 @@
+MIXER:TX DMIC MUX0 type=enum[1] 0=ZERO
+MIXER:TX DMIC MUX1 type=enum[1] 0=ZERO
+MIXER:TX DMIC MUX2 type=enum[1] 0=ZERO
+MIXER:TX DMIC MUX3 type=enum[1] 0=ZERO
+MIXER:TX DEC0 MUX type=enum[1] 0=MSM_DMIC
+MIXER:TX DEC1 MUX type=enum[1] 0=MSM_DMIC
+MIXER:TX DEC2 MUX type=enum[1] 0=MSM_DMIC
+MIXER:TX DEC3 MUX type=enum[1] 0=MSM_DMIC
+MIXER:TX_AIF1_CAP Mixer DEC0 type=bool[1] 0
+MIXER:TX_AIF1_CAP Mixer DEC1 type=bool[1] 0
+MIXER:TX_AIF1_CAP Mixer DEC2 type=bool[1] 0
+MIXER:TX_AIF1_CAP Mixer DEC3 type=bool[1] 0
+MIXER:TX_AIF2_CAP Mixer DEC0 type=bool[1] 0
+MIXER:TX_AIF2_CAP Mixer DEC1 type=bool[1] 0
+MIXER:TX_AIF2_CAP Mixer DEC2 type=bool[1] 0
+MIXER:TX_AIF2_CAP Mixer DEC3 type=bool[1] 0
+MIXER:TX_AIF3_CAP Mixer DEC0 type=bool[1] 0
+MIXER:TX_AIF3_CAP Mixer DEC1 type=bool[1] 0
+MIXER:TX_AIF3_CAP Mixer DEC2 type=bool[1] 0
+MIXER:TX_AIF3_CAP Mixer DEC3 type=bool[1] 0
+MIXER:TX SMIC MUX0 type=enum[1] 0=ZERO
+MIXER:TX SMIC MUX1 type=enum[1] 0=ZERO
+MIXER:TX SMIC MUX2 type=enum[1] 0=ZERO
+MIXER:TX SMIC MUX3 type=enum[1] 0=ZERO
+MIXER:RX SWR TX MUX0 type=enum[1] 0=SWR_MIC
+MIXER:RX SWR TX MUX1 type=enum[1] 0=SWR_MIC
+MIXER:TX_DEC0 Volume type=int[1] 84
+MIXER:TX_DEC1 Volume type=int[1] 84
+MIXER:TX_DEC2 Volume type=int[1] 84
+MIXER:TX_DEC3 Volume type=int[1] 84
+MIXER:TX LPI Enable type=bool[1] 0
+MIXER:DEC0 MODE type=enum[1] 0=ADC_DEFAULT
+MIXER:DEC1 MODE type=enum[1] 0=ADC_DEFAULT
+MIXER:DEC2 MODE type=enum[1] 0=ADC_DEFAULT
+MIXER:DEC3 MODE type=enum[1] 0=ADC_DEFAULT
+MIXER:DEC0_BCS Switch type=bool[1] 0
+MIXER:BCS Channel type=enum[1] 0=CH0
+MIXER:BCS CH_SEL type=enum[1] 6=SWR_MIC6
+MIXER:RX_MACRO RX0 MUX type=enum[1] 0=ZERO
+MIXER:RX_MACRO RX1 MUX type=enum[1] 0=ZERO
+MIXER:RX_MACRO RX2 MUX type=enum[1] 2=AIF2_PB
+MIXER:RX_MACRO RX3 MUX type=enum[1] 2=AIF2_PB
+MIXER:RX_MACRO RX4 MUX type=enum[1] 0=ZERO
+MIXER:RX_MACRO RX5 MUX type=enum[1] 0=ZERO
+MIXER:IIR0 INP0 MUX type=enum[1] 0=ZERO
+MIXER:IIR0 INP1 MUX type=enum[1] 0=ZERO
+MIXER:IIR0 INP2 MUX type=enum[1] 0=ZERO
+MIXER:IIR0 INP3 MUX type=enum[1] 0=ZERO
+MIXER:IIR1 INP0 MUX type=enum[1] 0=ZERO
+MIXER:IIR1 INP1 MUX type=enum[1] 0=ZERO
+MIXER:IIR1 INP2 MUX type=enum[1] 0=ZERO
+MIXER:IIR1 INP3 MUX type=enum[1] 0=ZERO
+MIXER:RX MIX TX0 MUX type=enum[1] 0=ZERO
+MIXER:RX MIX TX1 MUX type=enum[1] 0=ZERO
+MIXER:RX MIX TX2 MUX type=enum[1] 0=ZERO
+MIXER:RX INT0 DEM MUX type=enum[1] 1=CLSH_DSM_OUT
+MIXER:RX INT1 DEM MUX type=enum[1] 0=NORMAL_DSM_OUT
+MIXER:RX INT0_2 MUX type=enum[1] 0=ZERO
+MIXER:RX INT1_2 MUX type=enum[1] 0=ZERO
+MIXER:RX INT2_2 MUX type=enum[1] 0=ZERO
+MIXER:RX INT0_1 MIX1 INP0 type=enum[1] 0=ZERO
+MIXER:RX INT0_1 MIX1 INP1 type=enum[1] 7=RX2
+MIXER:RX INT0_1 MIX1 INP2 type=enum[1] 0=ZERO
+MIXER:RX INT1_1 MIX1 INP0 type=enum[1] 0=ZERO
+MIXER:RX INT1_1 MIX1 INP1 type=enum[1] 0=ZERO
+MIXER:RX INT1_1 MIX1 INP2 type=enum[1] 0=ZERO
+MIXER:RX INT2_1 MIX1 INP0 type=enum[1] 8=RX3
+MIXER:RX INT2_1 MIX1 INP1 type=enum[1] 0=ZERO
+MIXER:RX INT2_1 MIX1 INP2 type=enum[1] 0=ZERO
+MIXER:RX INT0_1 INTERP type=enum[1] 0=ZERO
+MIXER:RX INT1_1 INTERP type=enum[1] 0=ZERO
+MIXER:RX INT2_1 INTERP type=enum[1] 0=ZERO
+MIXER:RX INT0_2 INTERP type=enum[1] 0=ZERO
+MIXER:RX INT1_2 INTERP type=enum[1] 0=ZERO
+MIXER:RX INT2_2 INTERP type=enum[1] 0=ZERO
+MIXER:RX INT0 MIX2 INP type=enum[1] 0=ZERO
+MIXER:RX INT1 MIX2 INP type=enum[1] 0=ZERO
+MIXER:RX INT2 MIX2 INP type=enum[1] 0=ZERO
+MIXER:RX INT2_1 VBAT RX AUX VBAT Enable type=bool[1] 0
+MIXER:RX_RX0 Digital Volume type=int[1] 84
+MIXER:RX_RX1 Digital Volume type=int[1] 84
+MIXER:RX_RX2 Digital Volume type=int[1] 79
+MIXER:RX_RX0 Mix Digital Volume type=int[1] 84
+MIXER:RX_RX1 Mix Digital Volume type=int[1] 84
+MIXER:RX_RX2 Mix Digital Volume type=int[1] 84
+MIXER:RX_COMP1 Switch type=bool[1] 0
+MIXER:RX_COMP2 Switch type=bool[1] 0
+MIXER:HPH Idle Detect type=enum[1] 0=OFF
+MIXER:RX_EAR Mode type=enum[1] 1=ON
+MIXER:RX_HPH HD2 Mode type=enum[1] 0=OFF
+MIXER:RX_HPH_PWR_MODE type=enum[1] 0=ULP
+MIXER:RX_GSM mode Enable type=enum[1] 0=OFF
+MIXER:RX_Softclip Enable type=bool[1] 0
+MIXER:AUX_HPF Enable type=bool[1] 1
+MIXER:IIR0 INP0 Volume type=int[1] 54
+MIXER:IIR0 INP1 Volume type=int[1] 84
+MIXER:IIR0 INP2 Volume type=int[1] 84
+MIXER:IIR0 INP3 Volume type=int[1] 84
+MIXER:IIR1 INP0 Volume type=int[1] 84
+MIXER:IIR1 INP1 Volume type=int[1] 84
+MIXER:IIR1 INP2 Volume type=int[1] 84
+MIXER:IIR1 INP3 Volume type=int[1] 84
+MIXER:IIR0 Enable Band1 type=bool[1] 0
+MIXER:IIR0 Enable Band2 type=bool[1] 0
+MIXER:IIR0 Enable Band3 type=bool[1] 0
+MIXER:IIR0 Enable Band4 type=bool[1] 0
+MIXER:IIR0 Enable Band5 type=bool[1] 0
+MIXER:IIR1 Enable Band1 type=bool[1] 0
+MIXER:IIR1 Enable Band2 type=bool[1] 0
+MIXER:IIR1 Enable Band3 type=bool[1] 0
+MIXER:IIR1 Enable Band4 type=bool[1] 0
+MIXER:IIR1 Enable Band5 type=bool[1] 0
+MIXER:IIR0 Band1 type=int[5] 0 0 0 0 0
+MIXER:IIR0 Band2 type=int[5] 0 0 0 0 0
+MIXER:IIR0 Band3 type=int[5] 0 0 0 0 0
+MIXER:IIR0 Band4 type=int[5] 0 0 0 0 0
+MIXER:IIR0 Band5 type=int[5] 0 0 0 0 0
+MIXER:IIR1 Band1 type=int[5] 0 0 0 0 0
+MIXER:IIR1 Band2 type=int[5] 0 0 0 0 0
+MIXER:IIR1 Band3 type=int[5] 0 0 0 0 0
+MIXER:IIR1 Band4 type=int[5] 0 0 0 0 0
+MIXER:IIR1 Band5 type=int[5] 0 0 0 0 0
+MIXER:VA DMIC MUX0 type=enum[1] 0=ZERO
+MIXER:VA DMIC MUX1 type=enum[1] 0=ZERO
+MIXER:VA SMIC MUX0 type=enum[1] 0=ZERO
+MIXER:VA SMIC MUX1 type=enum[1] 0=ZERO
+MIXER:VA DEC0 MUX type=enum[1] 1=SWR_MIC
+MIXER:VA DEC1 MUX type=enum[1] 1=SWR_MIC
+MIXER:VA_AIF1_CAP Mixer DEC0 type=bool[1] 0
+MIXER:VA_AIF1_CAP Mixer DEC1 type=bool[1] 0
+MIXER:VA_AIF2_CAP Mixer DEC0 type=bool[1] 0
+MIXER:VA_AIF2_CAP Mixer DEC1 type=bool[1] 0
+MIXER:VA_AIF3_CAP Mixer DEC0 type=bool[1] 0
+MIXER:VA_AIF3_CAP Mixer DEC1 type=bool[1] 0
+MIXER:VA_DEC0 Volume type=int[1] 84
+MIXER:VA_DEC1 Volume type=int[1] 84
+MIXER:LPI Enable type=bool[1] 0
+MIXER:HPHL Impedance type=int[1] 0
+MIXER:HPHR Impedance type=int[1] 0
+MIXER:HPH Type type=int[1] 0
+MIXER:EAR PA GAIN type=enum[1] 4=G_0_DB
+MIXER:RX HPH Mode type=enum[1] 3=CLS_AB
+MIXER:HPHL_COMP Switch type=bool[1] 0
+MIXER:HPHR_COMP Switch type=bool[1] 0
+MIXER:ADC2_BCS Disable type=bool[1] 0
+MIXER:HPHL Volume type=int[1] 20
+MIXER:HPHR Volume type=int[1] 20
+MIXER:ADC1 Volume type=int[1] 12
+MIXER:ADC2 Volume type=int[1] 12
+MIXER:ADC3 Volume type=int[1] 12
+MIXER:ADC1 ChMap type=enum[1] 0=ZERO
+MIXER:ADC2 ChMap type=enum[1] 0=ZERO
+MIXER:ADC3 ChMap type=enum[1] 0=ZERO
+MIXER:DMIC0 ChMap type=enum[1] 0=ZERO
+MIXER:DMIC1 ChMap type=enum[1] 0=ZERO
+MIXER:MBHC ChMap type=enum[1] 0=ZERO
+MIXER:DMIC2 ChMap type=enum[1] 0=ZERO
+MIXER:DMIC3 ChMap type=enum[1] 0=ZERO
+MIXER:DMIC4 ChMap type=enum[1] 0=ZERO
+MIXER:DMIC5 ChMap type=enum[1] 0=ZERO
+MIXER:TX CH1 PWR type=enum[1] 1=L1
+MIXER:TX CH3 PWR type=enum[1] 1=L1
+MIXER:AUX PATH Mode type=enum[1] 0=HP_MODE
+MIXER:wcd937x_sia81xx_index type=int[1] 4
+MIXER:BT SOC status type=bool[1] 0
+MIXER:BT set feedback channel type=bool[1] 0
+MIXER:SpkrRight_Two Sipa Power type=enum[1] 0=Off
+MIXER:SpkrRight_Two Sipa Audio Scene type=enum[1] 0=Playback
+MIXER:SpkrRight_Two Sipa Pvdd Limit type=int[1] 0
+MIXER:SpkrRight_Two Sipa Status type=int[1] 0
+MIXER:SpkrRight_One Sipa Power type=enum[1] 0=Off
+MIXER:SpkrRight_One Sipa Audio Scene type=enum[1] 0=Playback
+MIXER:SpkrRight_One Sipa Pvdd Limit type=int[1] 0
+MIXER:SpkrRight_One Sipa Status type=int[1] 0
+MIXER:SpkrLeft_Two Sipa Power type=enum[1] 0=Off
+MIXER:SpkrLeft_Two Sipa Audio Scene type=enum[1] 0=Playback
+MIXER:SpkrLeft_Two Sipa Pvdd Limit type=int[1] 0
+MIXER:SpkrLeft_Two Sipa Status type=int[1] 0
+MIXER:SpkrLeft_One Sipa Power type=enum[1] 0=Off
+MIXER:SpkrLeft_One Sipa Audio Scene type=enum[1] 0=Playback
+MIXER:SpkrLeft_One Sipa Pvdd Limit type=int[1] 0
+MIXER:SpkrLeft_One Sipa Status type=int[1] 0
+MIXER:FSM_Scene type=int[1] 0
+MIXER:FSM_Init type=bool[1] 1
+MIXER:CODEC_DMA-LPAIF_RXTX-RX-0 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_RXTX-RX-1 Channel Map type=bytes[80] 02 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_RXTX-RX-2 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_RXTX-RX-3 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_RXTX-TX-3 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_RXTX-TX-4 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_VA-TX-0 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_VA-TX-1 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:CODEC_DMA-LPAIF_VA-TX-2 Channel Map type=bytes[80] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:SLIM-DEV1-RX-7 Channel Map type=bytes[80] 01 00 00 00 9d 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:SLIM-DEV1-TX-7 Channel Map type=bytes[80] 01 00 00 00 9f 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:SLIM-DEV1-TX-8 Channel Map type=bytes[80] 02 00 00 00 a0 00 00 00 a1 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+MIXER:ADC2 MUX type=enum[1] 0=INP2
+MIXER:ADC1_MIXER Switch type=bool[1] 0
+MIXER:ADC2_MIXER Switch type=bool[1] 0
+MIXER:RDAC3_MUX type=enum[1] 0=RX1
+MIXER:EAR_RDAC Switch type=bool[1] 1
+MIXER:AUX_RDAC Switch type=bool[1] 1
+MIXER:HPHL_RDAC Switch type=bool[1] 0
+MIXER:HPHR_RDAC Switch type=bool[1] 0

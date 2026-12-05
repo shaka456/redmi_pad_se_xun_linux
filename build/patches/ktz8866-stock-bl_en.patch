@@ -1,0 +1,48 @@
+The vendor ktz8866_leds.ko keeps BL_EN (0x08) constant at 0x5f for the whole
+brightness sweep and only writes the brightness registers 0x04/0x05; verified
+live against stock Android (bkl_reg before/after each sysfs write).  The
+mainline driver toggles the global enable bit at zero, which deviates from
+the stock chip state and adds a state machine that stock does not have.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/video/backlight/ktz8866.c
++++ b/drivers/video/backlight/ktz8866.c
+@@ -46,7 +46,6 @@
+ struct ktz8866 {
+ 	struct i2c_client *client;
+ 	struct regmap *regmap;
+-	bool led_on;
+ 	struct gpio_desc *enable_gpio;
+ };
+ 
+@@ -62,26 +61,14 @@
+ 	return regmap_write(ktz->regmap, reg, val);
+ }
+ 
+-static int ktz8866_update_bits(struct ktz8866 *ktz, unsigned int reg,
+-			       unsigned int mask, unsigned int val)
+-{
+-	return regmap_update_bits(ktz->regmap, reg, mask, val);
+-}
+-
+ static int ktz8866_backlight_update_status(struct backlight_device *backlight_dev)
+ {
+ 	struct ktz8866 *ktz = bl_get_data(backlight_dev);
+ 	unsigned int brightness = backlight_get_brightness(backlight_dev);
+ 
+-	if (!ktz->led_on && brightness > 0) {
+-		ktz8866_update_bits(ktz, BL_EN, BL_EN_BIT, BL_EN_BIT);
+-		ktz->led_on = true;
+-	} else if (brightness == 0) {
+-		ktz8866_update_bits(ktz, BL_EN, BL_EN_BIT, 0);
+-		ktz->led_on = false;
+-	}
+-
+-	/* Set brightness */
++	/* stock bkl_brightness_set: only write the brightness registers.
++	 * BL_EN stays at the value set by probe (0x5f, six sinks + bias).
++	 */
+ 	ktz8866_write(ktz, BL_BRT_LSB, brightness & 0x7);
+ 	ktz8866_write(ktz, BL_BRT_MSB, (brightness >> 3) & 0xFF);
+ 

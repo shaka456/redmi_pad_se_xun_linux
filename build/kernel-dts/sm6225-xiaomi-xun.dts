@@ -158,6 +158,7 @@
 		reg = <0>;
 
 		reset-gpios = <&tlmm 82 GPIO_ACTIVE_LOW>;
+		backlight = <&backlight>;
 
 		pinctrl-0 = <&panel_te_active>;
 		pinctrl-names = "default";
@@ -229,16 +230,16 @@
 			regulator-max-microvolt = <1170000>;
 		};
 
-		/* camera dvdd (stock cam_vdig) */
+		/* camera dvdd (stock cam_vdig) and csiphy 1.2 V analog */
 		pm6125_l1: l1 {
 			regulator-min-microvolt = <1200000>;
 			regulator-max-microvolt = <1200000>;
 		};
 
-		/* USB PHY */
+		/* USB PHY and camera CSIPHY analog (stock 720..1050 mV) */
 		pm6125_l4: l4 {
-			regulator-min-microvolt = <880000>;
-			regulator-max-microvolt = <880000>;
+			regulator-min-microvolt = <720000>;
+			regulator-max-microvolt = <1050000>;
 		};
 
 		/* eMMC / SD card I/O */
@@ -320,8 +321,9 @@
 		};
 
 		pm6125_l18: l18 {
-			regulator-min-microvolt = <1232000>;
-			regulator-max-microvolt = <1232000>;
+			/* camera CSIPHY digital (stock 1100..1300 mV) */
+			regulator-min-microvolt = <1100000>;
+			regulator-max-microvolt = <1300000>;
 		};
 
 		pm6125_l19: l19 {
@@ -407,7 +409,7 @@
 	assigned-clock-rates = <19200000>;
 
 	/* Stock bkl-bl@11: KTZ8866 backlight driver on i2c1 (4a84000). */
-	backlight@11 {
+	backlight: backlight@11 {
 		compatible = "kinetic,ktz8866";
 		reg = <0x11>;
 		enable-gpios = <&tlmm 102 GPIO_ACTIVE_HIGH>;
@@ -416,7 +418,9 @@
 		pinctrl-1 = <&bkl_sleep>;
 		current-num-sinks = <6>;
 		kinetic,current-ramp-delay-ms = <128>;
-		kinetic,led-enable-ramp-delay-ms = <1>;
+		/* No led-enable-ramp-delay-ms: stock never writes BL_DIMMING
+		 * and the chip keeps its power-on default (0x44, live-verified).
+		 */
 		kinetic,enable-lcd-bias;
 	};
 
@@ -447,6 +451,7 @@
 		interrupts = <93 IRQ_TYPE_LEVEL_LOW>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&wusb3801_int_default>;
+		vbus-supply = <&bq2589x_charger 0>;
 
 		connector {
 			compatible = "usb-c-connector";
@@ -460,7 +465,7 @@
 	};
 
 	/* BQ2589X charger (register compatible with the BQ25890 driver) */
-	charger@6a {
+	bq2589x_charger: charger@6a {
 		compatible = "ti,bq2589x-1";
 		reg = <0x6a>;
 
@@ -470,6 +475,7 @@
 		pinctrl-0 = <&bq2589x_int_default>;
 
 		/* 18 W fast charge: 9 V / 2 A in, 3.6 A into the cell */
+		#regulator-cells = <1>;
 		ti,charge-current = <3600000>;
 		ti,battery-regulation-voltage = <4450000>;
 		ti,termination-current = <450000>;
@@ -1222,13 +1228,19 @@
 	pinctrl-0 = <&cam_sensor_mclk0_default &cam_sensor_mclk1_default>;
 	status = "okay";
 
+	/* Stock CPAS clock plan drives the AXI fabric at 300 MHz; mainline
+	 * never sets the plain "axi" clock, leaving it at the 19.2 MHz TCXO
+	 * default and starving the VFE write masters. */
+	assigned-clocks = <&gcc GCC_CAMSS_AXI_CLK_SRC>;
+	assigned-clock-rates = <300000000>;
+
 	ports {
 		port@0 {
 			reg = <0>;
 
 			csiphy0_ep: endpoint {
-				data-lanes = <1 2 3 4>;
-				link-frequencies = /bits/ 64 <336000000 207000000>;
+				data-lanes = <0 1 2 3>;
+				link-frequencies = /bits/ 64 <268800000>; /* Stock chromatix mode s7. */
 				remote-endpoint = <&gc08a3_ep>;
 			};
 		};
@@ -1237,8 +1249,8 @@
 			reg = <2>;
 
 			csiphy2_ep: endpoint {
-				data-lanes = <1 2>;
-				link-frequencies = /bits/ 64 <448000000 224000000>;
+				data-lanes = <0 1>;
+				link-frequencies = /bits/ 64 <179200000>; /* Stock chromatix mode s7. */
 				remote-endpoint = <&gc05a2_ep>;
 			};
 		};
@@ -1252,6 +1264,11 @@
 /* sm6225.dtsi does not label the CCI child buses; address them by path. */
 &cci {
 	i2c-bus@0 {
+		/* The GC08A3 rear sensor requests an I2C mode above FAST in its
+		 * chromatix (i2cFrequencyMode 6 vs 5 for the front); try
+		 * fast-mode-plus for this master. */
+		clock-frequency = <1000000>;
+
 		rear_camera: camera@10 {
 			compatible = "galaxycore,gc08a3";
 			reg = <0x10>;
@@ -1267,8 +1284,8 @@
 
 			port {
 				gc08a3_ep: endpoint {
-					data-lanes = <1 2 3 4>;
-					link-frequencies = /bits/ 64 <336000000 207000000>;
+					data-lanes = <0 1 2 3>;
+					link-frequencies = /bits/ 64 <268800000>; /* Stock chromatix mode s7. */
 					remote-endpoint = <&csiphy0_ep>;
 				};
 			};
@@ -1292,8 +1309,8 @@
 
 			port {
 				gc05a2_ep: endpoint {
-					data-lanes = <1 2>;
-					link-frequencies = /bits/ 64 <448000000 224000000>;
+					data-lanes = <0 1>;
+					link-frequencies = /bits/ 64 <179200000>; /* Stock chromatix mode s7. */
 					remote-endpoint = <&csiphy2_ep>;
 				};
 			};

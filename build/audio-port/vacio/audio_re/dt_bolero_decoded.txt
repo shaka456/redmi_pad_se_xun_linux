@@ -1,0 +1,84 @@
+########## bolero-codec/wcd937x-codec
+  cdc-vdd-buck-supply                  =  b3010000
+  cdc-vddpx-supply                     =  83000000
+  cdc-vdd-rxtx-supply                  =  83000000
+  compatible                           =  6d6f6371 6463772c 78373339 646f632d 00006365
+  qcom,cdc-micbias1-mv                 =  8c0a0000
+  qcom,cdc-micbias2-mv                 =  8c0a0000
+  qcom,cdc-micbias3-mv                 =  8c0a0000
+  qcom,cdc-on-demand-supplies          =  2d636463 2d646476 6b637562 00000000
+  qcom,cdc-static-supplies             =  2d636463 2d646476 78747872 63646300 6464762d 00007870
+  qcom,cdc-vdd-buck-current            =  10eb0900
+  qcom,cdc-vdd-buck-voltage            =  40771b00 40771b00
+  qcom,cdc-vddpx-current               =  204e0000
+  qcom,cdc-vddpx-voltage               =  40771b00 40771b00
+  qcom,cdc-vdd-rxtx-current            =  10270000
+  qcom,cdc-vdd-rxtx-voltage            =  40771b00 40771b00
+  qcom,rx-slave                        =  4f030000
+  qcom,rx_swr_ch_map                   =  00000000 0e000000 01000000 00000000 0e000000 00000000 0f000000 02000000 00000000 0f000000 01000000 12000000 01000000 00000000 12000000 02000000 10000000 01000000 00000000 10000000 02000000 11000000 02000000 00000000 11000000 03000000 13000000 01000000 00000000 13000000 04000000 14000000 01000000 00000000 14000000 04000000 15000000 02000000 00000000 15000000
+  qcom,split-codec                     =  01000000
+  qcom,swr-tx-port-params              =  01000000 00000000 00000000 01000000 01000000 00000000 01000000 00000000 00000000 01000000 01000000 00000000 01000000 00000000 01000000 00000000 00000000 01000000 02000000 00000000 01000000 00000000 02000000 00000000 01000000 00000000 01000000 00000000*
+  qcom,tx-slave                        =  50030000
+  qcom,tx_swr_ch_map                   =  00000000 1e000000 01000000 003e4900 2e000000 01000000 1f000000 01000000 003e4900 32000000 01000000 20000000 02000000 003e4900 33000000 02000000 22000000 01000000 00000000 31000000 02000000 23000000 02000000 00000000 32000000 02000000 1d000000 04000000 003e4900 33000000 03000000 24000000 01000000 00000000 34000000 03000000 25000000 02000000 00000000 35000000 03000000 26000000 04000000 00000000 36000000 03000000 27000000 08000000 00000000 37000000
+  qcom,wcd-rst-gpio-node               =  4e030000
+########## bolero-codec/rx-macro@a600000
+  clock-names                          =  635f7872 5f65726f 006b6c63 6e5f7872 635f6c70 00006b6c
+  clocks                               =  4a030000 00000000 4b030000 00000000
+  compatible                           =  6d6f6371 2d78722c 7263616d 0000006f
+  qcom,default-clk-id                  =  00000000
+  qcom,rx-bcl-pmic-params              =  003e0400
+  qcom,rx_mclk_mode_muxsel             = 
+V@ÿ
+  qcom,rx-swr-gpios                    =  0d030000
+  reg                                  =  0000600a 00000000
+########## bolero-codec/tx-macro@a620000
+  clock-names                          =  635f7874 5f65726f 006b6c63 6e5f7874 635f6c70 00006b6c
+  clocks                               =  48030000 00000000 49030000 00000000
+  compatible                           =  6d6f6371 2d78742c 7263616d 0000006f
+  qcom,is-used-swr-gpio                =  00000000
+  qcom,tx-dmic-sample-rate             =  009f2400
+  reg                                  =  0000620a 00000000
+########## bolero-codec/va-macro@a730000
+  clock-names                          =  7361706c 75615f73 5f6f6964 765f7768 0065746f
+  clocks                               =  7f020000 00000000
+  compatible                           =  6d6f6371 2d61762c 7263616d 0000006f
+  qcom,default-clk-id                  =  00000000
+  qcom,is-used-swr-gpio                =  01000000
+  qcom,va-clk-mux-select               =  01000000
+  qcom,va-dmic-sample-rate             =  c0270900
+  qcom,va-island-mode-muxsel           =  00007a0a
+  qcom,va-swr-gpios                    =  0e030000
+  reg                                  =  0000730a 00000000
+########## bolero-codec/rx-macro@a600000/rx_swr_master
+  #address-cells                       =  02000000
+  clock-names                          =  7361706c 75615f73 5f6f6964 765f7768 0065746f
+  clocks                               =  7f020000 00000000
+  compatible                           =  6d6f6371 7277732c 74736d2d 00000072
+  interrupt-names                      =  5f727773 7473616d 695f7265 00007172
+  interrupts                           =  00000000 29010000 04000000
+  qcom,disable-div2-clk-switch         =  01000000
+  qcom,mipi-sdw-block-packing-mode     =  01000000
+  qcom,swr-clock-stop-mode0            =  01000000
+  qcom,swr_master_id                   =  02000000
+  qcom,swr-master-version              =  00000601
+  qcom,swrm-hctl-reg                   = 
+jêò
+  qcom,swr-num-dev                     =  01000000
+  qcom,swr-num-ports                   =  05000000
+  qcom,swr-port-mapping                =  01000000 0e000000 01000000 01000000 0f000000 02000000 02000000 12000000 01000000 03000000 10000000 01000000 03000000 11000000 02000000 04000000 13000000 01000000 05000000 14000000 01000000 05000000 15000000 02000000
+  #size-cells                          =  00000000
+  swrm-io-base                         =  0000610a 00000000
+########## bolero-codec/rx-macro@a600000/rx_swr_master/wcd937x-rx-slave
+  compatible                           =  6d6f6371 6463772c 78373339 616c732d 00006576
+  reg                                  =  0a000000 24021701
+########## bolero-codec/va-macro@a730000/va_swr_master/wcd937x-tx-slave
+  compatible                           =  6d6f6371 6463772c 78373339 616c732d 00006576
+  reg                                  =  0a000000 23021701
+########## bolero-codec/bolero-clk-rsc-mngr
+  clock-names                          =  635f7874 5f65726f 006b6c63 6e5f7874 635f6c70 72006b6c 6f635f78 635f6572 72006b6c 706e5f78 6c635f6c 6176006b 726f635f 6c635f65 6176006b 6c706e5f 6b6c635f 00000000
+  clocks                               =  48030000 00000000 49030000 00000000 4a030000 00000000 4b030000 00000000 4c030000 00000000 4d030000 00000000
+  compatible                           =  6d6f6371 6c6f622c 2d6f7265 2d6b6c63 2d637372 72676e6d 00000000
+  qcom,fs-gen-sequence                 =  00300000 01000000 01000000 04300000 03000000 03000000 04300000 03000000 01000000 80300000 02000000 02000000
+  qcom,rx_mclk_mode_muxsel             = 
+V@ÿ
+  qcom,va_mclk_mode_muxsel             =  00007a0a

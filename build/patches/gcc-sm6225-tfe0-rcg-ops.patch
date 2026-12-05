@@ -1,0 +1,27 @@
+xun's vendor khaje tree runs the camss tfe RCGs with clk_rcg2_ops and
+enable_safe_config; mainline uses clk_rcg2_shared_ops.  With shared ops the
+RCG only leaves the TCXO safe config when enabled, and the gcc_camss_tfe_0_clk
+BRANCH_HALT poll inside camss_enable_clocks times out before the RCG switch
+completes: "clock enable failed [vfe0]: -110".  Match the vendor
+configuration.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/clk/qcom/gcc-sm6225.c
++++ b/drivers/clk/qcom/gcc-sm6225.c
+@@ -912,11 +912,14 @@
+ 	.hid_width = 5,
+ 	.parent_map = gcc_parent_map_5,
+ 	.freq_tbl = ftbl_gcc_camss_tfe_0_clk_src,
++	.enable_safe_config = true,
+ 	.clkr.hw.init = &(struct clk_init_data){
+ 		.name = "gcc_camss_tfe_0_clk_src",
+ 		.parent_data = gcc_parents_5,
+ 		.num_parents = ARRAY_SIZE(gcc_parents_5),
+-		.ops = &clk_rcg2_shared_ops,
++		/* xun: vendor khaje uses clk_rcg2_ops + safe config here;
++		 * with shared ops the vfe0 branch halt poll times out (-110). */
++		.ops = &clk_rcg2_ops,
+ 	},
+ };
+ 

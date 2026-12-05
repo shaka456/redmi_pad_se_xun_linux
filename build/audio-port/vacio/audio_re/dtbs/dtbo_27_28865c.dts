@@ -1,0 +1,461 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	model = "Qualcomm Technologies, Inc. KHAJEP IDP nopmi";
+	compatible = "qcom,khajep-idp", "qcom,khajep", "qcom,idp";
+	qcom,msm-id = <0x231 0x10000>;
+	qcom,board-id = <0x10022 0x00>;
+	qcom,pmic-id = <0x2d 0x00 0x00 0x00>;
+
+	fragment@0 {
+		target = <&thermal_zones>;
+
+		__overlay__ {
+
+			pm6125-tz {
+
+				cooling-maps {
+
+					trip0_cpu0 {
+						trip = <&pm6125_trip0>;
+						cooling-device = <&CPU0>, <0x07 0x07>;
+					};
+
+					trip0_cpu4 {
+						trip = <&pm6125_trip0>;
+						cooling-device = <&CPU4>, <0x06 0xffffffff>;
+					};
+
+					trip1_cpu1 {
+						trip = <&pm6125_trip1>;
+						cooling-device = <&cpu1_pause>, <0x01 0x01>;
+					};
+
+					trip1_cpu2 {
+						trip = <&pm6125_trip1>;
+						cooling-device = <&cpu2_pause>, <0x01 0x01>;
+					};
+
+					trip1_cpu3 {
+						trip = <&pm6125_trip1>;
+						cooling-device = <&cpu3_pause>, <0x01 0x01>;
+					};
+
+					trip1_cpu4 {
+						trip = <&pm6125_trip1>;
+						cooling-device = <&cpu4_pause>, <0x01 0x01>;
+					};
+
+					trip1_cpu5 {
+						trip = <&pm6125_trip1>;
+						cooling-device = <&cpu5_pause>, <0x01 0x01>;
+					};
+
+					trip1_cpu6 {
+						trip = <&pm6125_trip1>;
+						cooling-device = <&cpu6_pause>, <0x01 0x01>;
+					};
+
+					trip1_cpu7 {
+						trip = <&pm6125_trip1>;
+						cooling-device = <&cpu7_pause>, <0x01 0x01>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&qupv3_se4_2uart>;
+
+		__overlay__ {
+			status = "ok";
+		};
+	};
+
+	fragment@2 {
+		target = <&pm6125_vadc>;
+
+		__overlay__ {
+			pinctrl-0 = <&camera_therm_default>, <&emmc_therm_default>, <&rf_pa1_therm_default>;
+
+			rf_pa1_therm {
+				reg = <0x55>;
+				label = "rf_pa1_therm";
+				qcom,ratiometric;
+				qcom,hw-settle-time = <0xc8>;
+				qcom,pre-scaling = <0x01 0x01>;
+			};
+		};
+	};
+
+	fragment@3 {
+		target = <&pm6125_adc_tm>;
+
+		__overlay__ {
+			status = "ok";
+
+			rf_pa1_therm {
+				reg = <0x03>;
+				io-channels = <&pm6125_vadc>, <0x55>;
+				qcom,ratiometric;
+				qcom,hw-settle-time-us = <0xc8>;
+			};
+		};
+	};
+
+	fragment@4 {
+		target = <&thermal_zones>;
+
+		__overlay__ {
+
+			charger-therm-usr {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "user_space";
+				thermal-sensors = <&pm6125_adc_tm>, <0x03>;
+				wake-capable-sensor;
+
+				trips {
+
+					active-config0 {
+						temperature = <0x1e848>;
+						hysteresis = <0x3e8>;
+						type = "passive";
+					};
+				};
+			};
+		};
+	};
+
+	fragment@5 {
+		target = <&pm6125_gpios>;
+
+		__overlay__ {
+
+			rf_pa1_therm {
+
+				rf_pa1_therm_default: rf_pa1_therm_default {
+					pins = "gpio7";
+					bias-high-impedance;
+					phandle = <0x01>;
+				};
+			};
+
+			key_vol_up {
+
+				key_vol_up_default: key_vol_up_default {
+					pins = "gpio5";
+					function = "normal";
+					input-enable;
+					bias-pull-up;
+					power-source = <0x00>;
+					phandle = <0x02>;
+				};
+			};
+
+			eldo9_pin {
+
+				usb_eldo9: gpio@c000 {
+					pins = "gpio1";
+					function = "normal";
+					qcom,drive-strength = <0x02>;
+					power-source = <0x00>;
+					bias-disable;
+					output-high;
+					phandle = <0x03>;
+				};
+			};
+		};
+	};
+
+	fragment@6 {
+		target = <&soc>;
+
+		__overlay__ {
+
+			gpio_keys {
+				compatible = "gpio-keys";
+				label = "gpio-keys";
+				pinctrl-names = "default";
+				pinctrl-0 = <&key_vol_up_default>;
+
+				vol_up {
+					label = "volume_up";
+					gpios = <&pm6125_gpios>, <0x05 0x01>;
+					linux,input-type = <0x01>;
+					linux,code = <0x73>;
+					linux,can-disable;
+					debounce-interval = <0x0f>;
+					gpio-key,wakeup;
+				};
+
+				hall_key {
+					label = "hall_key";
+					gpios = <&tlmm>, <0x42 0x01>;
+					linux,input-type = <0x05>;
+					linux,code = <0x00>;
+					gpio-key,wakeup;
+					debounce-interval = <0x0f>;
+				};
+			};
+
+			vdda_usb_ss_dp_core: vdda_usb_ss_dp_core {
+				compatible = "regulator-fixed";
+				regulator-name = "vdd_supply";
+				regulator-min-microvolt = <0xd6d80>;
+				regulator-max-microvolt = <0xd6d80>;
+				enable-active-high;
+				gpio = <&pm6125_gpios>, <0x01 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&usb_eldo9>;
+				phandle = <0x04>;
+			};
+		};
+	};
+
+	fragment@7 {
+		target = <&usb_qmp_dp_phy>;
+
+		__overlay__ {
+			vdd-supply = <&vdda_usb_ss_dp_core>;
+		};
+	};
+
+	fragment@8 {
+		target = <&sdhc_1>;
+
+		__overlay__ {
+			vdd-supply = <&L24A>;
+			qcom,vdd-voltage-level = <0x2d2a80 0x2d2a80>;
+			qcom,vdd-current-level = <0x00 0x8b290>;
+			vdd-io-supply = <&L11A>;
+			qcom,vdd-io-always-on;
+			qcom,vdd-io-lpm-sup;
+			qcom,vdd-io-voltage-level = <0x1b7740 0x1b7740>;
+			qcom,vdd-io-current-level = <0x00 0x4f588>;
+			pinctrl-names = "default", "sleep";
+			pinctrl-0 = <&sdc1_on>;
+			pinctrl-1 = <&sdc1_off>;
+			status = "ok";
+		};
+	};
+
+	fragment@9 {
+		target = <&sdhc_2>;
+
+		__overlay__ {
+			vdd-supply = <&L22A>;
+			qcom,vdd-voltage-level = <0x2d2a80 0x2d2a80>;
+			qcom,vdd-current-level = <0x00 0xc3500>;
+			vdd-io-supply = <&L5A>;
+			qcom,vdd-io-voltage-level = <0x1b7740 0x2d2a80>;
+			qcom,vdd-io-current-level = <0x00 0x55f0>;
+			vdd-io-bias-supply = <&L7A>;
+			qcom,vdd-io-bias-voltage-level = <0x132a40 0x132a40>;
+			qcom,vdd-io-bias-current-level = <0x00 0x1770>;
+			pinctrl-names = "default", "sleep";
+			pinctrl-0 = <&sdc2_on>;
+			pinctrl-1 = <&sdc2_off>;
+			cd-gpios = <&tlmm>, <0x58 0x01>;
+			status = "ok";
+		};
+	};
+
+	fragment@10 {
+		target = <&ufsphy_mem>;
+
+		__overlay__ {
+			compatible = "qcom,ufs-phy-qmp-v4-khaje";
+			vdda-phy-supply = <&L4A>;
+			vdda-pll-supply = <&L18A>;
+			vdda-phy-max-microamp = <0x14ec4>;
+			vdda-pll-max-microamp = <0x477c>;
+			status = "ok";
+		};
+	};
+
+	fragment@11 {
+		target = <&ufshc_mem>;
+
+		__overlay__ {
+			vdd-hba-supply = <&gcc_ufs_phy_gdsc>;
+			vdd-hba-fixed-regulator;
+			vcc-supply = <&L24A>;
+			vcc-max-microamp = "", "\f5";
+			vccq2-supply = <&L11A>;
+			vccq2-max-microamp = "", "\f5";
+			qcom,vddp-ref-clk-supply = <&L18A>;
+			qcom,vddp-ref-clk-max-microamp = <0x64>;
+			reset-gpios = <&tlmm>, <0x71 0x01>;
+			resets = <&gcc>, <0x04>;
+			reset-names = "rst";
+			status = "ok";
+		};
+	};
+
+	fragment@12 {
+		target = <&pm6125_pwm>;
+
+		__overlay__ {
+			status = "ok";
+		};
+	};
+
+	fragment@13 {
+		target = <&qupv3_se2_i2c>;
+
+		__overlay__ {
+			status = "okay";
+			qcom,i2c-touch-active = "synaptics,tcm-i2c";
+
+			synaptics_tcm@20 {
+				compatible = "synaptics,tcm-i2c";
+				reg = <0x20>;
+				interrupt-parent = <&tlmm>;
+				interrupts = <0x50 0x2008>;
+				pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release";
+				pinctrl-0 = <&ts_int_active>, <&ts_reset_active>;
+				pinctrl-1 = <&ts_int_suspend>, <&ts_reset_suspend>;
+				pinctrl-2 = <&ts_release>;
+				synaptics,irq-gpio = <&tlmm>, <0x50 0x2008>;
+				synaptics,irq-on-state = <0x00>;
+				synaptics,reset-gpio = <&tlmm>, <0x56 0x00>;
+				synaptics,reset-on-state = <0x00>;
+				synaptics,reset-active-ms = <0x14>;
+				synaptics,reset-delay-ms = <0xc8>;
+				synaptics,power-delay-ms = <0xc8>;
+				synaptics,ubl-i2c-addr = <0x20>;
+				synaptics,extend_report;
+				synaptics,firmware-name = "synaptics_firmware_k.img";
+			};
+
+			novatek@62 {
+				reg = <0x62>;
+				status = "ok";
+				interrupt-parent = <&tlmm>;
+				interrupts = <0x50 0x2008>;
+				pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release";
+				pinctrl-0 = <&ts_int_active>, <&ts_reset_active>;
+				pinctrl-1 = <&ts_int_suspend>, <&ts_reset_suspend>;
+				pinctrl-2 = <&ts_release>;
+				novatek,reset-gpio = <&tlmm>, <0x56 0x00>;
+				novatek,irq-gpio = <&tlmm>, <0x50 0x2008>;
+			};
+		};
+	};
+
+	fragment@14 {
+		target = <&qupv3_se2_i2c>;
+
+		__overlay__ {
+
+			synaptics_tcm@20 {
+				status = "disabled";
+			};
+
+			novatek@62 {
+				status = "disabled";
+			};
+		};
+	};
+
+	fragment@15 {
+		target = <&usb0>;
+
+		__overlay__ {
+
+			dwc3@4e00000 {
+				dr_mode = "otg";
+			};
+		};
+	};
+
+	__symbols__ {
+		rf_pa1_therm_default = "/fragment@5/__overlay__/rf_pa1_therm/rf_pa1_therm_default";
+		key_vol_up_default = "/fragment@5/__overlay__/key_vol_up/key_vol_up_default";
+		usb_eldo9 = "/fragment@5/__overlay__/eldo9_pin/gpio@c000";
+		vdda_usb_ss_dp_core = "/fragment@6/__overlay__/vdda_usb_ss_dp_core";
+	};
+
+	__fixups__ {
+		thermal_zones = "/fragment@0:target:0", "/fragment@4:target:0";
+		pm6125_trip0 = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip0_cpu0:trip:0", "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip0_cpu4:trip:0";
+		CPU0 = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip0_cpu0:cooling-device:0";
+		CPU4 = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip0_cpu4:cooling-device:0";
+		pm6125_trip1 = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu1:trip:0", "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu2:trip:0", "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu3:trip:0", "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu4:trip:0", "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu5:trip:0", "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu6:trip:0", "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu7:trip:0";
+		cpu1_pause = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu1:cooling-device:0";
+		cpu2_pause = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu2:cooling-device:0";
+		cpu3_pause = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu3:cooling-device:0";
+		cpu4_pause = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu4:cooling-device:0";
+		cpu5_pause = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu5:cooling-device:0";
+		cpu6_pause = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu6:cooling-device:0";
+		cpu7_pause = "/fragment@0/__overlay__/pm6125-tz/cooling-maps/trip1_cpu7:cooling-device:0";
+		qupv3_se4_2uart = "/fragment@1:target:0";
+		pm6125_vadc = "/fragment@2:target:0", "/fragment@3/__overlay__/rf_pa1_therm:io-channels:0";
+		camera_therm_default = "/fragment@2/__overlay__:pinctrl-0:0";
+		emmc_therm_default = "/fragment@2/__overlay__:pinctrl-0:4";
+		pm6125_adc_tm = "/fragment@3:target:0", "/fragment@4/__overlay__/charger-therm-usr:thermal-sensors:0";
+		pm6125_gpios = "/fragment@5:target:0", "/fragment@6/__overlay__/gpio_keys/vol_up:gpios:0", "/fragment@6/__overlay__/vdda_usb_ss_dp_core:gpio:0";
+		soc = "/fragment@6:target:0";
+		tlmm = "/fragment@6/__overlay__/gpio_keys/hall_key:gpios:0", "/fragment@9/__overlay__:cd-gpios:0", "/fragment@11/__overlay__:reset-gpios:0", "/fragment@13/__overlay__/synaptics_tcm@20:interrupt-parent:0", "/fragment@13/__overlay__/synaptics_tcm@20:synaptics,irq-gpio:0", "/fragment@13/__overlay__/synaptics_tcm@20:synaptics,reset-gpio:0", "/fragment@13/__overlay__/novatek@62:interrupt-parent:0", "/fragment@13/__overlay__/novatek@62:novatek,reset-gpio:0", "/fragment@13/__overlay__/novatek@62:novatek,irq-gpio:0";
+		usb_qmp_dp_phy = "/fragment@7:target:0";
+		sdhc_1 = "/fragment@8:target:0";
+		L24A = "/fragment@8/__overlay__:vdd-supply:0", "/fragment@11/__overlay__:vcc-supply:0";
+		L11A = "/fragment@8/__overlay__:vdd-io-supply:0", "/fragment@11/__overlay__:vccq2-supply:0";
+		sdc1_on = "/fragment@8/__overlay__:pinctrl-0:0";
+		sdc1_off = "/fragment@8/__overlay__:pinctrl-1:0";
+		sdhc_2 = "/fragment@9:target:0";
+		L22A = "/fragment@9/__overlay__:vdd-supply:0";
+		L5A = "/fragment@9/__overlay__:vdd-io-supply:0";
+		L7A = "/fragment@9/__overlay__:vdd-io-bias-supply:0";
+		sdc2_on = "/fragment@9/__overlay__:pinctrl-0:0";
+		sdc2_off = "/fragment@9/__overlay__:pinctrl-1:0";
+		ufsphy_mem = "/fragment@10:target:0";
+		L4A = "/fragment@10/__overlay__:vdda-phy-supply:0";
+		L18A = "/fragment@10/__overlay__:vdda-pll-supply:0", "/fragment@11/__overlay__:qcom,vddp-ref-clk-supply:0";
+		ufshc_mem = "/fragment@11:target:0";
+		gcc_ufs_phy_gdsc = "/fragment@11/__overlay__:vdd-hba-supply:0";
+		gcc = "/fragment@11/__overlay__:resets:0";
+		pm6125_pwm = "/fragment@12:target:0";
+		qupv3_se2_i2c = "/fragment@13:target:0", "/fragment@14:target:0";
+		ts_int_active = "/fragment@13/__overlay__/synaptics_tcm@20:pinctrl-0:0", "/fragment@13/__overlay__/novatek@62:pinctrl-0:0";
+		ts_reset_active = "/fragment@13/__overlay__/synaptics_tcm@20:pinctrl-0:4", "/fragment@13/__overlay__/novatek@62:pinctrl-0:4";
+		ts_int_suspend = "/fragment@13/__overlay__/synaptics_tcm@20:pinctrl-1:0", "/fragment@13/__overlay__/novatek@62:pinctrl-1:0";
+		ts_reset_suspend = "/fragment@13/__overlay__/synaptics_tcm@20:pinctrl-1:4", "/fragment@13/__overlay__/novatek@62:pinctrl-1:4";
+		ts_release = "/fragment@13/__overlay__/synaptics_tcm@20:pinctrl-2:0", "/fragment@13/__overlay__/novatek@62:pinctrl-2:0";
+		usb0 = "/fragment@15:target:0";
+	};
+
+	__local_fixups__ {
+
+		fragment@2 {
+
+			__overlay__ {
+				pinctrl-0 = <0x08>;
+			};
+		};
+
+		fragment@6 {
+
+			__overlay__ {
+
+				gpio_keys {
+					pinctrl-0 = <0x00>;
+				};
+
+				vdda_usb_ss_dp_core {
+					pinctrl-0 = <0x00>;
+				};
+			};
+		};
+
+		fragment@7 {
+
+			__overlay__ {
+				vdd-supply = <0x00>;
+			};
+		};
+	};
+};

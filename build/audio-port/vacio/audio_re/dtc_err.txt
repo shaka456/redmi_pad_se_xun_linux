@@ -1,0 +1,795 @@
+running_dt.dts: Warning (label_is_string): /soc/qcom,cam_smmu/msm_cam_smmu_ope:label: property is not a string
+running_dt.dts: Warning (reg_format): /soc/funnel@8042000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/funnel@8045000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/spf_core_platform/bolero-codec/tx-macro@a620000:reg: property has invalid length (8 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/spf_core_platform/bolero-codec/rx-macro@a600000:reg: property has invalid length (8 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/spf_core_platform/bolero-codec/va-macro@a730000:reg: property has invalid length (8 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/spf_core_platform/lpi_pinctrl@ac40000:reg: property has invalid length (8 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/funnel@8005000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/funnel@9810000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/tpda@8a04000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/funnel@8944000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/tmc@8047000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/replicator@8046000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/tpda@98c0000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/funnel@9800000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/tpda@9832000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/spf_core:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/q6prm:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/audio-pkt:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/funnel@8041000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/tpda@9862000/out-ports/port@0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l2@4100:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l5@4400:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l3@4200:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l6@4400:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l1@4000:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l7@4400:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (reg_format): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l4@4300:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+running_dt.dts: Warning (unit_address_vs_reg): /memory: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/slim@a5c0000/ngd@1/btfmslim-driver: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/tpdm@8861000: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,msm_notifier@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/interconnect@1: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qfprom@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,cpufreq-hw: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/tpdm@899c000: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/spf_core_platform/bolero-codec/rx-macro@a600000/rx_swr_master/wcd937x-rx-slave: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/spf_core_platform/bolero-codec/va-macro@a730000/va_swr_master/wcd937x-tx-slave: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/spf_core_platform/msm_cdc_pinctrl@18: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/quiet_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/pa_therm0: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/rf_pa1_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/xo_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/pinctrl@c000/eldo9_pin/gpio@c000: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/batt_id: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/emmc_ufs_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/quiet_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/pa_therm0: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/die_temp: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/vref_1p25: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/rf_pa1_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/vph_pwr: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/ref_gnd: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/vadc@3100/xo_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3400/emmc_ufs_therm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,cci0: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,cci0/qcom,camera-flash@1: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,cci0/qcom,camera-flash@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,cci0/qcom,camera-flash@2: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,csiphy1: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/funnel@8a24000: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/interconnect@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,kgsl-3d0@5900000/qcom,gpu-cx-ipeak/qcom,gpu-cx-ipeak@1: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,kgsl-3d0@5900000/qcom,gpu-cx-ipeak/qcom,gpu-cx-ipeak@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/tpdm@8a26000: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_rotator: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/spf_core: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/q6prm: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/audio-pkt: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_nt36672e_fhd_plus_120hz_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_nt36672e_fhd_plus_90hz_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_panel_m84_36_02_0a_fhdp_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_video/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_sim_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_panel_m84_42_03_0c_fhdp_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp/qcom,mdss_dsi_panel_m84_35_03_0b_fhdp_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,csiphy0: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/clock-controller@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/msm_cdc_pinctrl@92: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/dsi_pll_codes: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,csiphy2: node has a reg or ranges property, but no unit name
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000/touch@0/novatek-mp-criteria-597A@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/msm_cdc_pinctrl@106: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_vs_reg): /soc/qcom,wb-display@0: node has a unit name, but no reg or ranges property
+running_dt.dts: Warning (unit_address_format): /soc/apps-smmu@0xc600000/anoc_1_tbu@0xc785000: unit name should not have leading "0x"
+running_dt.dts: Warning (unit_address_format): /soc/apps-smmu@0xc600000/mm_rt_tbu@0xc789000: unit name should not have leading "0x"
+running_dt.dts: Warning (unit_address_format): /soc/apps-smmu@0xc600000/mm_nrt_tbu@0xc78d000: unit name should not have leading "0x"
+running_dt.dts: Warning (unit_address_format): /soc/apps-smmu@0xc600000/cdsp_tbu@0xc791000: unit name should not have leading "0x"
+running_dt.dts: Warning (unit_address_format): /soc/ssusb@4e00000/qcom,usbbam@0x04f04000: unit name should not have leading "0x"
+running_dt.dts: Warning (unit_address_format): /soc/ssusb@4e00000/qcom,usbbam@0x04f04000: unit name should not have leading 0s
+running_dt.dts: Warning (unit_address_format): /soc/kgsl-smmu@0x59a0000/gfx_0_tbu@0x59c5000: unit name should not have leading "0x"
+running_dt.dts: Warning (pci_device_reg): Failed prerequisite 'reg_format'
+running_dt.dts: Warning (pci_device_bus_num): Failed prerequisite 'reg_format'
+running_dt.dts: Warning (simple_bus_reg): Failed prerequisite 'reg_format'
+running_dt.dts: Warning (i2c_bus_reg): Failed prerequisite 'reg_format'
+running_dt.dts: Warning (spi_bus_reg): Failed prerequisite 'reg_format'
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8042000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8042000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8045000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8045000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/bolero-codec/tx-macro@a620000: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/bolero-codec/tx-macro@a620000: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/bolero-codec/rx-macro@a600000: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/bolero-codec/rx-macro@a600000: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/bolero-codec/va-macro@a730000: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/bolero-codec/va-macro@a730000: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/lpi_pinctrl@ac40000: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/lpi_pinctrl@ac40000: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8005000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8005000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@9810000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@9810000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@8a04000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@8a04000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8944000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8944000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tmc@8047000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tmc@8047000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/replicator@8046000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/replicator@8046000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@98c0000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@98c0000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@9800000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@9800000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@9832000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@9832000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/spf_core: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/spf_core: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/q6prm: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/q6prm: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/audio-pkt: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@ab00000/glink-edge/qcom,gpr/audio-pkt: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8041000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/funnel@8041000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@9862000/out-ports/port@0: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/tpda@9862000/out-ports/port@0: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l2@4100: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l2@4100: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l5@4400: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l5@4400: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l3@4200: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l3@4200: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l6@4400: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l6@4400: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l1@4000: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l1@4000: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l7@4400: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l7@4400: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l4@4300: Relying on default #address-cells value
+running_dt.dts: Warning (avoid_default_addr_size): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/qcom,pm8008@9/qcom,pm8008-regulator/qcom,pm8008-l4@4300: Relying on default #size-cells value
+running_dt.dts: Warning (avoid_unnecessary_addr_size): Failed prerequisite 'avoid_default_addr_size'
+running_dt.dts: Warning (unique_unit_address): Failed prerequisite 'avoid_default_addr_size'
+running_dt.dts: Warning (clocks_property): /soc/cti@8A02000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/sdhci@4784000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/sdhci@4784000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/sdhci@4744000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/sdhci@4744000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/sdhci@4744000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@801a000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcrypto@1b20000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcrypto@1b20000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcrypto@1b20000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcrypto@1b20000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/stm@8002000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@801d000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9540000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9440000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@98F0000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tpg0@5c68000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tpg0@5c68000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tpg0@5c68000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,msm-gladiator-v2@f100000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8A21000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpd@9830000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1880000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1880000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1880000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1880000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpda@8004000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/remoteproc-mss@6080000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@89A4000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@800f000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ppi0@5cb3000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8862000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@8042000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cpufreq-hw:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cpufreq-hw:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8840000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9640000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8B5A000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ppi1@5cb3200:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9540000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8B59000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcedev@1b20000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcedev@1b20000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcedev@1b20000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcedev@1b20000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@8045000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ope-cdm0@5c42000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ope-cdm0@5c42000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ope-cdm0@5c42000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8012000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ope@0x5c42000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ope@0x5c42000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ope@0x5c42000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/tx-macro@a620000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/tx-macro@a620000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/rx-macro@a600000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/rx-macro@a600000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/rx-macro@a600000/rx_swr_master:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/bolero-clk-rsc-mngr:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/bolero-clk-rsc-mngr:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/bolero-clk-rsc-mngr:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/bolero-clk-rsc-mngr:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/bolero-clk-rsc-mngr:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/bolero-clk-rsc-mngr:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/va-macro@a730000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/bolero-codec/va-macro@a730000/va_swr_master:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/spf_core_platform/lpi_pinctrl@ac40000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8015000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@98a0000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@8005000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ppi2@5cb3400:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@1400000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@1400000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@1400000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@1400000:clocks: cell 5 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@1400000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@1400000:clocks: cell 7 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@1400000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9040000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8018000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@9810000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpda@8a04000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@8863000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,spmi@1c40000/qcom,pm6125@0/clock-controller@5b00:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cci0:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cci0:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cci0/qcom,cam-sensor1:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cci0/qcom,eeprom0:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cci0/qcom,eeprom2:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cci0/qcom,cam-sensor0:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@8944000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8833000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssusb@4e00000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssusb@4e00000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssusb@4e00000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssusb@4e00000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssusb@4e00000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy1:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy1:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy1:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy1:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@98E0000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1900000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@1900000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8940000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9740000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@884c000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@801b000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe2@5c7c000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe2@5c7c000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9640000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tmc@8047000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@801e000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@9860000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tpg0@5c66000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tpg0@5c66000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tpg0@5c66000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/kgsl-smmu@0x59a0000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/kgsl-smmu@0x59a0000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/kgsl-smmu@0x59a0000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/kgsl-smmu@0x59a0000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9140000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8870000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9040000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe0@5c6e000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe0@5c6e000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@5f00000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@5f00000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@5f00000:clocks: cell 3 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@5f00000:clocks: cell 5 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8a01000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/replicator@8046000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe1@5c75000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe1@5c75000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@89A5000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cpas-cdm0@5c23000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpda@98c0000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8941000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 7 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 9 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 11 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ssphy@1615000:clocks: cell 13 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9740000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@9800000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8010000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8B5B000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 12 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 14 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufshc@4804000:clocks: cell 16 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8a58000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/csr@8a03000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8013000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@0:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@0:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9240000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qrng@1b53000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8016000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9140000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,vidc@5a00000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,vidc@5a00000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,vidc@5a00000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,vidc@5a00000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,vidc@5a00000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,vidc@5a00000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8019000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@5990000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@5990000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@5990000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 12 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 14 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 16 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 18 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 20 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,kgsl-3d0@5900000:clocks: cell 22 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,dsi-display-primary:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,dsi-display-primary:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,dsi-display-primary:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpda@9832000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@4480000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/interconnect@4480000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/hwevent:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8B30000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,msm-eud@1610000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8860000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 12 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 14 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/ufsphy_mem@4807000:clocks: cell 16 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@801c000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_rotator:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_rotator:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_rotator:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8b58000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tmc@8048000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/remoteproc-adsp@ab00000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@801f000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9340000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9240000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid2@5c7c000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid2@5c7c000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid2@5c7c000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid2@5c7c000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid2@5c7c000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid2@5c7c000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tgu@9900000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_mdp:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_mdp:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_mdp:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_mdp:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_mdp:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_mdp:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_mdp:clocks: cell 12 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy0:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy0:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy0:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy0:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@0:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@0:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@0:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/clock-controller@0:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qseecom@61800000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qseecom@61800000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qseecom@61800000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qseecom@61800000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cam-cpas@5c11000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cam-cpas@5c11000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cam-cpas@5c11000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cam-cpas@5c11000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cam-cpas@5c11000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,cam-cpas@5c11000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/remoteproc-cdsp@b300000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid0@5c6e000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid0@5c6e000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid0@5c6e000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid0@5c6e000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid0@5c6e000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid0@5c6e000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@89A6000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_dsi_ctrl0@5e94000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_dsi_ctrl0@5e94000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_dsi_ctrl0@5e94000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_dsi_ctrl0@5e94000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_dsi_ctrl0@5e94000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,mdss_dsi_ctrl0@5e94000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid1@5c75000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid1@5c75000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid1@5c75000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid1@5c75000:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid1@5c75000:clocks: cell 8 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,tfe_csid1@5c75000:clocks: cell 10 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/funnel@8041000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpda@9862000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy2:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy2:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy2:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,csiphy2:clocks: cell 6 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8011000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8B5C000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,ipa@0x5800000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/jtagmm@9440000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a84000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/qcom,qup_uart@4a90000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/wsa881x-i2c-codec@e:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/qcom,qup_uart@4a8c000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a94000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a80000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/etm@9340000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@89d0000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8014000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/cti@8017000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/hsphy@1613000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/hsphy@1613000:clocks: cell 2 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/hsphy@1613000:clocks: cell 4 is not a phandle reference
+running_dt.dts: Warning (clocks_property): /soc/tpdm@8850000:clocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpu-1-1/cooling-maps/cpu5_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-1/cooling-maps/cpu6_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-1/cooling-maps/cpu7_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-0/cooling-maps/mdm0-cx-cdev1:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-0/cooling-maps/mdm0-cx-cdev3:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-0/cooling-maps/mdm0-cx-cdev0:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-0/cooling-maps/mdm0-cx-cdev2:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpu-1-3/cooling-maps/cpu7_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpu-1-0/cooling-maps/cpu4_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-0/cooling-maps/cpu4_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-0/cooling-maps/cpu5_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpu-1-2/cooling-maps/cpu6_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-2/cooling-maps/cpu3_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-2/cooling-maps/cpu0_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-2/cooling-maps/cpu1_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cpuss-2/cooling-maps/cpu2_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-1/cooling-maps/mdm1-cx-cdev0:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-1/cooling-maps/mdm1-cx-cdev2:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-1/cooling-maps/mdm1-cx-cdev1:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/mdm-1/cooling-maps/mdm1-cx-cdev3:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip1_cpu1:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip1_cpu3:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip1_cpu5:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip1_cpu7:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip0_cpu0:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip0_cpu4:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip1_cpu2:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip1_cpu4:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/pm6125-tz/cooling-maps/trip1_cpu6:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/gpu/cooling-maps/gpu-cx-cdev0:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/gpu/cooling-maps/gpu-cx-cdev2:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/gpu/cooling-maps/gpu_cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/gpu/cooling-maps/gpu-cx-cdev1:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/gpu/cooling-maps/gpu-cx-cdev3:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cdsp-hvx/cooling-maps/cdsp-cx-cdev1:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cdsp-hvx/cooling-maps/cdsp-cx-cdev3:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cdsp-hvx/cooling-maps/cdsp-cx-cdev0:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cdsp-hvx/cooling-maps/cdsp-cx-cdev2:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cdsp-hvx/cooling-maps/cxip-cdev:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (cooling_device_property): /soc/thermal-zones/cdsp-hvx/cooling-maps/cdsp-cdev0:cooling-device: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/slim@a5c0000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/slim@a5c0000:dmas: cell 2 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a84000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a84000:dmas: cell 6 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000:dmas: cell 6 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000:dmas: cell 6 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000:dmas: cell 6 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/qcom,qup_uart@4a8c000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/qcom,qup_uart@4a8c000:dmas: cell 6 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a94000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a94000:dmas: cell 6 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a80000:dmas: cell 0 is not a phandle reference
+running_dt.dts: Warning (dmas_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a80000:dmas: cell 6 is not a phandle reference
+running_dt.dts: Warning (hwlocks_property): /soc/qcom,smem:hwlocks: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/sdhci@4744000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/sdhci@4744000:interrupts-extended: cell 4 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/sdhci@4744000:interrupts-extended: cell 8 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-mss@6080000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-mss@6080000:interrupts-extended: cell 4 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-mss@6080000:interrupts-extended: cell 7 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-mss@6080000:interrupts-extended: cell 10 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-mss@6080000:interrupts-extended: cell 13 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-mss@6080000:interrupts-extended: cell 16 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,smp2p_interrupt_rdbg_2_in:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,smp2p_interrupt_rdbg_5_in:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,icnss@C800000/qcom,smp2p_map_wlan_1_in:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,icnss@C800000/qcom,smp2p_map_wlan_1_in:interrupts-extended: cell 3 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,spmi@1c40000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/ssusb@4e00000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/ssusb@4e00000:interrupts-extended: cell 4 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/ssusb@4e00000:interrupts-extended: cell 7 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/ssusb@4e00000:interrupts-extended: cell 10 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/tsens@c222000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/tsens@c222000:interrupts-extended: cell 4 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-adsp@ab00000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-adsp@ab00000:interrupts-extended: cell 4 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-adsp@ab00000:interrupts-extended: cell 7 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-adsp@ab00000:interrupts-extended: cell 10 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-adsp@ab00000:interrupts-extended: cell 13 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-cdsp@b300000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-cdsp@b300000:interrupts-extended: cell 4 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-cdsp@b300000:interrupts-extended: cell 7 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-cdsp@b300000:interrupts-extended: cell 10 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/remoteproc-cdsp@b300000:interrupts-extended: cell 13 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,ipa@0x5800000/qcom,smp2p_map_ipa_1_in:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,qupv3_0_geni_se@4ac0000/qcom,qup_uart@4a8c000:interrupts-extended: cell 0 is not a phandle reference
+running_dt.dts: Warning (interrupts_extended_property): /soc/qcom,qupv3_0_geni_se@4ac0000/qcom,qup_uart@4a8c000:interrupts-extended: cell 4 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/quiet_therm:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/pa_therm0:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/rf_pa1_therm:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500/xo_therm:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3400/emmc_ufs_therm:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 2 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 4 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 6 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 8 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 10 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 12 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 14 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 16 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,nopmi-chg:io-channels: cell 18 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/bq2589x@6A:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/bq2589x@6A:io-channels: cell 2 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/bq2589x@6A:io-channels: cell 4 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/bq2589x@6A:io-channels: cell 6 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/bq2589x@6A:io-channels: cell 8 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/sh366101@55:io-channels: cell 0 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/sh366101@55:io-channels: cell 2 is not a phandle reference
+running_dt.dts: Warning (io_channels_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/sh366101@55:io-channels: cell 4 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/ipa_smmu_wlan:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/sdhci@4784000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/sdhci@4744000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcrypto@1b20000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcrypto@1b20000:iommus: cell 3 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,kgsl-iommu@59a0000/gfx3d_secure:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,kgsl-iommu@59a0000/gfx3d_user:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000:iommus: cell 3 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000/qcom_cedev_ns_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000/qcom_cedev_ns_cb:iommus: cell 3 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000/qcom_cedev_ns_cb:iommus: cell 6 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000/qcom_cedev_s_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000/qcom_cedev_s_cb:iommus: cell 3 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcedev@1b20000/qcom_cedev_s_cb:iommus: cell 6 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,icnss@C800000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/spf_core_platform/qcom,msm-audio-ion:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/ssusb@4e00000/dwc3@4e00000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/iommu_test_device/usecase1_apps_fastmap:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/iommu_test_device/usecase3_apps_dma:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/iommu_test_device/usecase2_apps_atomic:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/iommu_test_device/usecase4_apps_secure:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/iommu_test_device/usecase0_apps:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/ipa_smmu_ap:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb10:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb5:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb12:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb14:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb9:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb2:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb4:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb11:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb6:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb13:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb1:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,msm_fastrpc/qcom,msm_fastrpc_compute_cb3:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,gpi-dma@4a00000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/ufshc@4804000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,vidc@5a00000/secure_pixel_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,vidc@5a00000/secure_bitstream_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,vidc@5a00000/secure_non_pixel_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,vidc@5a00000/non_secure_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,vidc@5a00000/non_secure_cb:iommus: cell 3 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/usb_audio_qmi_dev:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,smmu_sde_sec_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,mdss_rotator/qcom,smmu_rot_sec_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,mdss_rotator/qcom,smmu_rot_unsec_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/tmc@8048000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/tmc@8048000:iommus: cell 3 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/ipa_smmu_uc:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,smmu_sde_unsec_cb:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,cam_smmu/msm_cam_smmu_tfe:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,cam_smmu/msm_cam_smmu_cpas_cdm:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,cam_smmu/msm_cam_smmu_ope:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,cam_smmu/msm_cam_smmu_ope:iommus: cell 3 is not a phandle reference
+running_dt.dts: Warning (iommus_property): /soc/qcom,qupv3_0_geni_se@4ac0000:iommus: cell 0 is not a phandle reference
+running_dt.dts: Warning (mboxes_property): /soc/remoteproc-mss@6080000/glink-edge:mboxes: cell 0 is not a phandle reference
+running_dt.dts: Warning (mboxes_property): /soc/qcom,smp2p-modem:mboxes: cell 0 is not a phandle reference
+running_dt.dts: Warning (mboxes_property): /soc/qcom,smp2p-cdsp:mboxes: cell 0 is not a phandle reference
+running_dt.dts: Warning (mboxes_property): /soc/rpm-glink:mboxes: cell 0 is not a phandle reference
+running_dt.dts: Warning (mboxes_property): /soc/qcom,smp2p-adsp:mboxes: cell 0 is not a phandle reference
+running_dt.dts: Warning (mboxes_property): /soc/remoteproc-adsp@ab00000/glink-edge:mboxes: cell 0 is not a phandle reference
+running_dt.dts: Warning (mboxes_property): /soc/remoteproc-cdsp@b300000/glink-edge:mboxes: cell 0 is not a phandle reference
+running_dt.dts: Warning (phys_property): /soc/ufshc@4804000:phys: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@3:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@100:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@102:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@0:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@2:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@101:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@103:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /cpus/cpu@1:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd5:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd7:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd0:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cluster-pd0:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd2:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cluster-pd2:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd4:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd6:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd1:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cluster-pd1:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /psci/cpu-pd3:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /soc/cluster-device3:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /soc/cluster-device0:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /soc/cluster-device2:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /soc/qcom,mdss_rotator:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /soc/cluster-device1:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (power_domains_property): /soc/qcom,rpm-smd:power-domains: cell 0 is not a phandle reference
+running_dt.dts: Warning (pwms_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_nt36672e_fhd_plus_120hz_video:pwms: cell 0 is not a phandle reference
+running_dt.dts: Warning (pwms_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_nt36672e_fhd_plus_90hz_video:pwms: cell 0 is not a phandle reference
+running_dt.dts: Warning (pwms_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_cmd:pwms: cell 0 is not a phandle reference
+running_dt.dts: Warning (pwms_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_video:pwms: cell 0 is not a phandle reference
+running_dt.dts: Warning (resets_property): /soc/sdhci@4744000:resets: cell 0 is not a phandle reference
+running_dt.dts: Warning (resets_property): /soc/ssusb@4e00000:resets: cell 0 is not a phandle reference
+running_dt.dts: Warning (resets_property): /soc/ssphy@1615000:resets: cell 0 is not a phandle reference
+running_dt.dts: Warning (resets_property): /soc/ssphy@1615000:resets: cell 2 is not a phandle reference
+running_dt.dts: Warning (resets_property): /soc/ufshc@4804000:resets: cell 0 is not a phandle reference
+running_dt.dts: Warning (resets_property): /soc/ufsphy_mem@4807000:resets: cell 0 is not a phandle reference
+running_dt.dts: Warning (resets_property): /soc/hsphy@1613000:resets: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/backlight_therm:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpu-1-1:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/mapss:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpuss-1:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/mdm-0:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpu-1-3:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpu-therm:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/wlan:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/camera-therm:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpu-1-0:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpuss-0:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/display:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpu-1-2:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cpuss-2:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/xo-therm:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/camera:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/mdm-1:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/pm6125-tz:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/charger-therm-usr:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/quiet-therm:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/gpu:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/video:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (thermal_sensors_property): /soc/thermal-zones/cdsp-hvx:thermal-sensors: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/sdhci@4784000:cd-gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/bt_wcn3990:qca,bt-sw-ctrl-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/bt_wcn3990:qcom,bt-sw-ctrl-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/spf_core_platform/sound:qcom,cdc-dmic23-gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/spf_core_platform/sound:qcom,cdc-dmic01-gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/spf_core_platform/bolero-codec/rx-macro@a600000:qcom,rx-swr-gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/spf_core_platform/bolero-codec/va-macro@a730000:qcom,is-used-swr-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/spf_core_platform/bolero-codec/va-macro@a730000: Missing property '#gpio-cells' in node /soc/interrupt-controller@f200000 or bad phandle (referred from qcom,is-used-swr-gpio[0])
+running_dt.dts: Warning (gpios_property): /soc/spf_core_platform/bolero-codec/va-macro@a730000:qcom,va-swr-gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0:gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0:gpios: cell 3 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0:gpios: cell 6 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0:gpios: cell 9 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,cam-sensor1:gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,cam-sensor1:gpios: cell 3 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,eeprom0:gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,eeprom0:gpios: cell 3 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,eeprom2:gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,eeprom2:gpios: cell 3 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,cam-sensor0:gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,cci0/qcom,cam-sensor0:gpios: cell 3 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/simtray:status-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/gpio_keys/vol_up:gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/gpio_keys/hall_key:gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/ufshc@4804000:reset-gpios: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,dsi-display-primary:qcom,platform-te-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/vdda_usb_ss_dp_core:gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_nt36672e_fhd_plus_120hz_video:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_nt36672e_fhd_plus_90hz_video:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_panel_m84_36_02_0a_fhdp_video:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_cmd:qcom,platform-te-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_cmd:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_td4330_truly_v2_video:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_sim_video:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_panel_m84_42_03_0c_fhdp_video:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,mdss_mdp/qcom,mdss_dsi_panel_m84_35_03_0b_fhdp_video:qcom,platform-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/wusb3801@60:wusb3801,irq-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/fs16xx@34:fsm,rst-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/bq2589x@6A:intr-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/bkl-bl@11:bkl,hwen-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/wsa881x-i2c-codec@e:qcom,wsa-analog-reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/wsa881x-i2c-codec@e:qcom,wsa-analog-clk-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a84000/fs16xx@35:fsm,rst-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/sh366101@55:qcom,irq-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/fs16xx@34:fsm,rst-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/synaptics_tcm@20:synaptics,reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/synaptics_tcm@20:synaptics,irq-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/novatek@62:novatek,irq-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/novatek@62:novatek,reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/i2c@4a88000/fs16xx@35:fsm,rst-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000/touch@0:focaltech,irq-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000/touch@0:novatek,irq-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000/touch@0:novatek,reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (gpios_property): /soc/qcom,qupv3_0_geni_se@4ac0000/spi@4a80000/touch@0:focaltech,reset-gpio: cell 0 is not a phandle reference
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@2: graph node unit address error, expected "1"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@4: graph node unit address error, expected "7"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@6: graph node unit address error, expected "a"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@8: graph node unit address error, expected "c"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@1: graph node unit address error, expected "0"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@3: graph node unit address error, expected "5"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@5: graph node unit address error, expected "8"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@10: graph node unit address error, expected "f"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@7: graph node unit address error, expected "b"
+running_dt.dts: Warning (graph_port): /soc/tpda@8004000/ports/port@9: graph node unit address error, expected "d"
+running_dt.dts: Warning (graph_port): /soc/funnel@8042000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/funnel@8042000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/funnel@8045000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/funnel@8045000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/funnel@8005000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/funnel@8005000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/funnel@9810000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/funnel@9810000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/tpda@8a04000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/tpda@8a04000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/funnel@8863000/ports/port@2: graph node unit address error, expected "0"
+running_dt.dts: Warning (graph_port): /soc/funnel@8863000/ports/port@4: graph node unit address error, expected "2"
+running_dt.dts: Warning (graph_port): /soc/funnel@8863000/ports/port@3: graph node unit address error, expected "1"
+running_dt.dts: Warning (graph_port): /soc/funnel@8944000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/funnel@8944000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/tmc@8047000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/tmc@8047000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/replicator@8046000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/replicator@8046000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/tpda@98c0000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/tpda@98c0000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/funnel@9800000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/funnel@9800000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/tpda@9832000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/tpda@9832000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/funnel@8041000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/funnel@8041000/out-ports/port@0: graph node '#size-cells' is -1, must be 0
+running_dt.dts: Warning (graph_port): /soc/tpda@9862000/out-ports/port@0: graph node '#address-cells' is -1, must be 1
+running_dt.dts: Warning (graph_port): /soc/tpda@9862000/out-ports/port@0: graph node '#size-cells' is -1, must be 0

@@ -1,0 +1,61 @@
+xun's GC08A3 rear sensor needs the camx power-up order: the mainline
+sequence (all rails at once, MCLK, reset) leaves the chip ID read timing
+out (ENXIO at 0x3f0), while Android brings it up as VANA -> VIO -> MCLK ->
+VDIG with the chromatix delays.  The front GC05A2 probes with the mainline
+order and is left untouched.
+
+Sequence from com.qti.sensormodule.m84_aac_gc08a3_i.bin powerSetting
+(decoded 2026-12-02): VANA 1ms -> standby/reset 5ms -> PWDN 1ms ->
+MCLK 19.2MHz 5ms -> VDIG 5ms.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/media/i2c/gc08a3.c
++++ b/drivers/media/i2c/gc08a3.c
+@@ -589,22 +589,40 @@
+ 	struct gc08a3 *gc08a3 = to_gc08a3(sd);
+ 	int ret;
+ 
+-	ret = regulator_bulk_enable(ARRAY_SIZE(gc08a3_supply_name),
+-				    gc08a3->supplies);
++	/* camx power sequence for xun (chromatix powerSetting): VANA first,
++	 * then VIO, then MCLK, then the core rail, releasing reset after
++	 * DVDD.  Delays are the chromatix delayMs values.  */
++	ret = regulator_enable(gc08a3->supplies[0].consumer);
+ 	if (ret < 0) {
+-		dev_err(gc08a3->dev, "failed to enable regulators: %d\n", ret);
++		dev_err(gc08a3->dev, "failed to enable avdd: %d\n", ret);
++		return ret;
++	}
++	fsleep(1000);
++
++	ret = regulator_enable(gc08a3->supplies[2].consumer);
++	if (ret < 0) {
++		regulator_disable(gc08a3->supplies[0].consumer);
++		dev_err(gc08a3->dev, "failed to enable dovdd: %d\n", ret);
+ 		return ret;
+ 	}
+ 
+ 	ret = clk_prepare_enable(gc08a3->xclk);
+ 	if (ret < 0) {
+-		regulator_bulk_disable(ARRAY_SIZE(gc08a3_supply_name),
+-				       gc08a3->supplies);
++		regulator_disable(gc08a3->supplies[2].consumer);
++		regulator_disable(gc08a3->supplies[0].consumer);
+ 		dev_err(gc08a3->dev, "clk prepare enable failed\n");
+ 		return ret;
+ 	}
++	fsleep(5000);
+ 
+-	fsleep(GC08A3_SLEEP_US);
++	ret = regulator_enable(gc08a3->supplies[1].consumer);
++	if (ret < 0) {
++		clk_disable_unprepare(gc08a3->xclk);
++		regulator_disable(gc08a3->supplies[2].consumer);
++		regulator_disable(gc08a3->supplies[0].consumer);
++		dev_err(gc08a3->dev, "failed to enable dvdd: %d\n", ret);
++		return ret;
++	}
+ 
+ 	gpiod_set_value_cansleep(gc08a3->reset_gpio, 0);
+ 	fsleep(GC08A3_SLEEP_US);

@@ -47,6 +47,108 @@ if ! grep -q 'get_enable_optional(&client->dev, "vddpos")' \
 	}
 fi
 
+# Stock never toggles BL_EN: bkl_brightness_set only writes the brightness
+# registers (verified live; see /home/deck/luz/BACKLIGHT_RE.md). Drop the
+# mainline enable/disable state machine so zero behaves like Android.
+if ! grep -q 'stock bkl_brightness_set' "$SRC/drivers/video/backlight/ktz8866.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/ktz8866-stock-bl_en.patch" || {
+		echo "ktz8866 stock-bl_en patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+
+# The rear GC08A3 needs the camx power-up order (VANA -> VIO -> MCLK ->
+# DVDD) or the chip ID read times out; see the chromatix powerSetting.
+if ! grep -q 'camx power sequence for xun' "$SRC/drivers/media/i2c/gc08a3.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gc08a3-xun-power-sequence.patch" || {
+		echo "gc08a3 xun power sequence patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+
+# The GC08A3 also needs SCL clock stretching on the CCI (vendor custom
+# I2C mode 6 = the only one with hw-scl-stretch-en=1 in the stock FDT).
+if ! grep -q 'scl_stretch_en = 1' "$SRC/drivers/i2c/busses/i2c-qcom-cci.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/cci-v2-fastplus-stretch.patch" || {
+		echo "cci v2 fastplus stretch patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+
+# The camnoc AXI branches must be parented on gcc_camss_axi_clk_src; at
+# 0 Hz with no parent the BRANCH_HALT never clears (streamon -110).
+if ! sed -n '/static struct clk_branch gcc_camss_rt_axi_clk/,/^};/p' "$SRC/drivers/clk/qcom/gcc-sm6225.c" | grep -q 'gcc_camss_axi_clk_src'; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gcc-sm6225-camnoc-parent.patch" || {
+		echo "gcc sm6225 camnoc parent patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+
+# gpll10 needs cal_l (Xiaomi khaje programs it) or the PLL never reports
+# PCAL_DONE: "gpll10 failed to enable!" breaks all CAMSS streams.
+if ! grep -q 'cal_l = 0x44' "$SRC/drivers/clk/qcom/gcc-sm6225.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gcc-sm6225-gpll10-cal_l.patch" || {
+		echo "gcc sm6225 gpll10 cal_l patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+
+# The tfe RCGs need the vendor ops (clk_rcg2_ops + safe config) or the vfe0
+# branch halt poll times out (-110) in camss_enable_clocks.
+if ! grep -q 'vendor khaje uses clk_rcg2_ops' "$SRC/drivers/clk/qcom/gcc-sm6225.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gcc-sm6225-tfe0-rcg-ops.patch" || true
+fi
+# Vendor always-on camera AHB bits at probe.
+if ! grep -q '0x2b06c' "$SRC/drivers/clk/qcom/gcc-sm6225.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gcc-sm6225-alwayson-camera.patch" || true
+fi
+# The tfe pixel RCGs must not depend on gpll10 (no CX voting in mainline):
+# keep TCXO + gpll0 steps only (192/240/300 MHz).
+if ! grep -q 'the tfe RCGs only feed gpll10' "$SRC/drivers/clk/qcom/gcc-sm6225.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gcc-sm6225-tfe-nopll10.patch" || {
+		echo "gcc sm6225 tfe no-pll10 patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+# CSIPHY rates per the stock clock plan (192 MHz timer for settle calc).
+if ! grep -q 'stock csiphy0 clock rates' "$SRC/drivers/media/platform/qcom/camss/camss.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/camss-csiphy-rates-xun.patch" || {
+		echo "camss csiphy rates patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+# xun's CSIPHY is v1.2.1; the upstream lane_regs_qcm2290 table is for a
+# different PHY revision (v2.0.1) and writes different values, so no MIPI
+# traffic ever reaches CSID.  Transcribe the stock vendor table.
+if ! grep -q 'xun CSIPHY v1.2.1 2PH register table' "$SRC/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/csiphy-v1_2_1-xun-lane-regs.patch" || {
+		echo "csiphy v1.2.1 xun lane regs patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+# Board MCLK is 19.2 MHz (stock chromatix); the 24 MHz upstream default
+# breaks the sensor PLL timing and no frames ever arrive.
+if ! grep -q '19200000)' "$SRC/drivers/media/i2c/gc08a3.c" || \
+   ! grep -q '19200000)' "$SRC/drivers/media/i2c/gc05a2.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gc08a3-mclk-19.2.patch" || {
+		echo "gc08a3 mclk patch did not apply cleanly" >&2
+		exit 1
+	}
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gc05a2-mclk-19.2.patch" || {
+		echo "gc05a2 mclk patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
+# xun GC08A3 needs the stock chromatix init sequence (different register map).
+if ! grep -q 'gc08a3_xun_init' "$SRC/drivers/media/i2c/gc08a3.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/gc08a3-xun-init.patch" || {
+		echo "gc08a3 xun init patch did not apply cleanly" >&2
+		exit 1
+	}
+	cp "$ROOT/kernel-extra/gc08a3-xun-init-table.inc" "$SRC/drivers/media/i2c/"
+	cp "$ROOT/kernel-extra/gc08a3-xun-mode-table.inc" "$SRC/drivers/media/i2c/"
+fi
+
 # xun's 3.5 mm jack is reported as SND_JACK_LINEOUT (WCD MBHC) when a
 # 3-pole plug is inserted; the generic jack pin only watches HEADPHONE,
 # so UCM never enables the Headphones device.
@@ -411,6 +513,12 @@ EOF3
 	fi
 fi
 
+# FS1815 smart-amplifier preset container (fs1815 driver, speaker presets)
+if [ -f "$ROOT/kernel-audio/fs1815.fsm" ]; then
+	echo 'dir /lib/firmware 755 0 0' >>"$WORK/initramfs.list"
+	echo "file /lib/firmware/fs1815.fsm $ROOT/kernel-audio/fs1815.fsm 644 0 0" >>"$WORK/initramfs.list"
+fi
+
 # ath10k host firmware/board table for WCN3990.  The board table is generated
 # from the stock bdwlan.* files during the firmware audit and is copied into
 # the initramfs so ath10k can probe before the rootfs is fully online.
@@ -499,6 +607,31 @@ done
 # --- build ---------------------------------------------------------------
 make -C "$SRC" O="$KO" ARCH=arm64 LLVM=1 -j"$(nproc)" Image qcom/sm6225-xiaomi-xun.dtb
 ls -l "$KO/arch/arm64/boot/Image" "$KO/$DTS_DIR/sm6225-xiaomi-xun.dtb"
+
+# Omarchy aarch64 patches (from omacom/omarchy-pkgs, 7.3.6 -> our 7.3.5).
+# Applied in the project's order; each has a guard so re-runs are safe.
+if ! grep -q 'video_stop_subdevices' "$SRC/drivers/media/platform/qcom/camss/camss-video.c"; then
+	for p in omarchy-2123-media-qcom-camss-unwind-failed-stream-starts.patch \
+	         omarchy-2145-drm-msm-dpu-Reassert-core-clock-rate-on-runtime-resu.patch \
+	         omarchy-2208-i2c-qcom-cci-Reset-the-controller-when-it-resumes.patch \
+	         omarchy-2209-i2c-qcom-cci-Suspend-the-controller-50-ms-after-the-last-transfer.patch \
+	         omarchy-0110-bore-7.0.1.patch \
+	         omarchy-0130-sched-detach-tasks.patch \
+	         omarchy-0140-sched-always-inline.patch \
+	         omarchy-0146-sched-fair-revert-default-cgroup-mode-concur.patch \
+	         omarchy-0147-sched-fair-reweight-current-task-at-enqueue.patch \
+	         omarchy-0149-sched-cache-ignore-non-fair-current-in-alb-break-llc.patch \
+	         omarchy-0150-adios-3.3.0r2.patch \
+	         omarchy-0151-sched-eevdf-fix-vprot-across-reweighting.patch \
+	         omarchy-0152-sched-fair-reweight-current-task-only-for-a-common-cgroup.patch \
+	         omarchy-0153-sched-fair-reweight-current-task-at-dequeue-and-weight-change.patch \
+	         omarchy-0154-sched-fair-limit-positive-lag-of-delayed-wakeup.patch; do
+		patch -d "$SRC" -p1 -s -N <"$ROOT/patches/$p" || {
+			echo "omarchy patch $p did not apply cleanly" >&2
+			exit 1
+		}
+	done
+fi
 
 # --- boot image v4 -------------------------------------------------------
 # Use the original tapas shim payload. It is the known-good ABL handoff path;

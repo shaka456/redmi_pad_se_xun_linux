@@ -1,0 +1,25 @@
+ABL on xun leaves gpll10's MODE with the legacy FSM vote bit (BIT(20))
+set.  Mainline then takes the FSM branch in clk_trion_pll_enable(), casts a
+vote into the APC register at 0x79000 and waits for ACTIVE — but the vote
+only completes with the vendor's per-rate CX scaling, so it times out:
+"gpll10 failed to enable!" and every VFE stream fails with -110.
+
+Clear the FSM bit after clk_lucid_pll_configure() so the standard OPMODE
+enable path runs instead.
+
+Signed-off-by: xun port <port@local>
+
+--- a/drivers/clk/qcom/gcc-sm6225.c
++++ b/drivers/clk/qcom/gcc-sm6225.c
+@@ -3476,6 +3476,11 @@
+ 		return ret;
+ 
+ 	clk_lucid_pll_configure(&gpll10, regmap, &gpll10_config);
++	/* xun: ABL leaves gpll10 with the FSM vote bit set in MODE; the vote
++	 * cannot complete without the vendor CX scaling, so the standard
++	 * TRION enable path never runs and the PLL times out.  Clear the bit
++	 * (gpll10 MODE = offset + 0, bit 20) to force the OPMODE path. */
++	regmap_update_bits(regmap, gpll10.offset + 0x00, BIT(20), 0);
+ 	clk_alpha_pll_configure(&gpll11, regmap, &gpll11_config);
+ 	clk_lucid_pll_configure(&gpll8, regmap, &gpll8_config);
+ 	clk_zonda_pll_configure(&gpll9, regmap, &gpll9_config);
