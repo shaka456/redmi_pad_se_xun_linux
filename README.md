@@ -3,6 +3,18 @@
 Native mainline Linux support for the Xiaomi Redmi Pad SE 11" tablet
 (codename **`xun`**, Qualcomm **SM6225** / Snapdragon 680).
 
+> **Objetivo del proyecto:** tener Linux en la Redmi Pad SE de forma completa.
+> Aún sigue en investigaciones.
+
+## Resumen
+
+Este repositorio concentra el port nativo: kernel propio 7.3.5 con todos los
+fixes (`build/patches/`), DTS, backlight exacto al stock, audio de cuatro
+altavoces, Wi-Fi/Bluetooth, y rootfs glibc + systemd (Arch Linux ARM + Plasma
+Wayland en `p91`) con sus ajustes. La evidencia de ingeniería inversa del audio
+está en `build/audio-port/vacio/`. Quedan frentes abiertos —cámara, sensores,
+suspensión y USB— recogidos en `docs/PENDIENTES.md`.
+
 **Status: usable.** Mainline Linux boots on the tablet from slot B into Alpine
 with GNOME on Wayland. The kernel, device tree and board drivers live under
 `build/`; `pmaports/` carries the device, kernel and firmware packages, and
