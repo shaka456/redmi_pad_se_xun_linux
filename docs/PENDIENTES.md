@@ -27,17 +27,18 @@ documento de cada subsistema. Estado global: `docs/ESTADO.md`.
 - [ ] No ha sido posible sondear con las cámaras alimentadas; utils `i2c-tools` disponibles en Linux.
 
 ## Suspensión (`docs/SUSPEND.md`, recordatorio en `docs/SUSPEND-ESTADO.md`)
-- [x] **Progreso parcial (2026-12-06)**: `mem_sleep=[s2idle] deep` aplicado; el
-  sistema suspende y **despierta de forma inmediata**. Aparentemente **todo el
-  hardware se recupera** (display, backlight, Wi‑Fi, audio, almacenamiento) a
-  excepción del **touchscreen**, que es lo que aún queda resolver.
-- [ ] **Touchscreen tras resume**: el FT8203 queda sin IRQs (controlador SPI en
-  `runtime_status=suspended`, IRQ 150 en 0); un re-probe contesta ROM `id=0003/0004`
-  y `firmware upload failed: -19`. El `resume()` actual solo drena gesture y
-  rehabilita el IRQ; falta una re-inicialización completa del chip.
-- [ ] Corregir el canal de logs del resume: RAM normal se pone a cero y
-  `pstore`/ramoops se limpian tanto en Linux como en Android; usar RAM reservada
-  fuera de pstore con lectura por módulo (ver `06-linux-resume/`).
+- [x] **Suspensión funcional (2026-12-06)**: `mem_sleep=[s2idle] deep` aplicado;
+  el sistema suspende y **despierta de forma inmediata**. Tras repetidos ciclos
+  suspend/resume se recupera **todo el hardware**, incluido el touchscreen.
+- [x] **Touchscreen tras resume**: el fallo observado una vez (FT8203 sin IRQs,
+  SPI `runtime_status=suspended`, re-probe con ROM `id=0003/0004` y
+  `firmware upload failed: -19`) **no se reprodució**: tras suspender y reanudar
+  muchas veces el touch sigue respondiendo. Tratado como caso aislado; sin cambio
+  de código. Si vuelve a aparecer, revisar `ft8203_resume()` en
+  `build/kernel-touch/ft8203-spi.c`.
+- [ ] Canal de logs del resume (solo diagnóstico, no funcional): RAM normal se
+  pone a cero y `pstore`/ramoops se limpian en Linux y Android; ver
+  `/home/deck/xun-modern-suspend/06-linux-resume/`.
 
 ## Rotación y CPU (`docs/SENSORS-ROTATION.md`, `docs/CPU-GOVERNOR.md`)
 - [ ] Confirmar el toggle de rotación automática en Ajustes → Pantalla.
