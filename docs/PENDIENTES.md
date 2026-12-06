@@ -26,9 +26,18 @@ documento de cada subsistema. Estado global: `docs/ESTADO.md`.
 - [ ] `gc05a2` no llega a probe en `1-003f`.
 - [ ] No ha sido posible sondear con las cámaras alimentadas; utils `i2c-tools` disponibles en Linux.
 
-## Suspensión (`docs/SUSPEND.md`)
-- [ ] `mem_sleep=[s2idle] deep` ya aplicado. Probar `loginctl suspend` y resume con botón de encendido.
-- [ ] Verificar que no se pierden periféricos ni audio tras el resume.
+## Suspensión (`docs/SUSPEND.md`, recordatorio en `docs/SUSPEND-ESTADO.md`)
+- [x] **Progreso parcial (2026-12-06)**: `mem_sleep=[s2idle] deep` aplicado; el
+  sistema suspende y **despierta de forma inmediata**. Aparentemente **todo el
+  hardware se recupera** (display, backlight, Wi‑Fi, audio, almacenamiento) a
+  excepción del **touchscreen**, que es lo que aún queda resolver.
+- [ ] **Touchscreen tras resume**: el FT8203 queda sin IRQs (controlador SPI en
+  `runtime_status=suspended`, IRQ 150 en 0); un re-probe contesta ROM `id=0003/0004`
+  y `firmware upload failed: -19`. El `resume()` actual solo drena gesture y
+  rehabilita el IRQ; falta una re-inicialización completa del chip.
+- [ ] Corregir el canal de logs del resume: RAM normal se pone a cero y
+  `pstore`/ramoops se limpian tanto en Linux como en Android; usar RAM reservada
+  fuera de pstore con lectura por módulo (ver `06-linux-resume/`).
 
 ## Rotación y CPU (`docs/SENSORS-ROTATION.md`, `docs/CPU-GOVERNOR.md`)
 - [ ] Confirmar el toggle de rotación automática en Ajustes → Pantalla.
@@ -36,5 +45,5 @@ documento de cada subsistema. Estado global: `docs/ESTADO.md`.
 
 ## Restauración
 - Boot images y respaldos en `build/out/boot-xun.prev-*.img`.
-- Último image escrito en `boot_b`: el revert al estado `5c416fc`.
+- Último image escrito en `boot_b`: revert a `c813e96` (md5 `d7211b7e39f2d4542b7d0e30626a8df1`, 70.619.136 bytes), confirmado arrancando Linux.
 - Slots: Android en `_a`, Linux en `_b`; no se ha tocado `boot_a`.
