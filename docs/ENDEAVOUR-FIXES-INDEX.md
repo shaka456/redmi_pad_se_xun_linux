@@ -37,8 +37,8 @@ Verificado: `pactl list short sinks` → `alsa_output.platform-sound.HiFi__Speak
 
 | Archivo | Destino | Origen |
 |---|---|---|
-| `rotation/hexagonrpcd` | `/usr/local/bin/hexagonrpcd` | compilado glibc 0.5.0 (fuente `linux-msm/hexagonrpc`, `sensor-build/hexagonrpc`) |
-| `rotation/libhexagonrpc.so.0.5` (+ symlinks `.so.0`, `.so`) | `/usr/lib/` | compilado con `aarch64-linux-gnu-gcc` desde la misma fuente; sin él el daemon falla con `status=127` |
+| `rotation/hexagonrpcd` | `/usr/local/bin/hexagonrpcd` | compilado glibc desde `linux-msm/hexagonrpc` **v0.4.0** |
+| `rotation/libhexagonrpc.so.0.4` (+ symlinks `.so.0`, `.so`) | `/usr/lib/` | compilado con `aarch64-linux-gnu-gcc` desde **la misma fuente v0.4.0**. ⚠️ El par debe ser de la misma versión: mezclar el binario v0.4.0 con la lib v0.5.0 da `undefined symbol: fastrpc2` y `HasAccelerometer=false` |
 | `rotation/libssc.so.2` | `/usr/lib/libssc.so.2` (+ `libssc.so.1`) | rootfs Arch (libssc 0.4.4) |
 | `rotation/ssccli` | `/usr/bin/ssccli` | ídem |
 | `systemd/hexagonrpcd-adsp-sensorspd.service` | `/etc/systemd/system/` | `-f /dev/fastrpc-adsp -d adsp -s -R /usr/share/qcom/sm6225/xiaomi/xun`, `User=fastrpc` |
