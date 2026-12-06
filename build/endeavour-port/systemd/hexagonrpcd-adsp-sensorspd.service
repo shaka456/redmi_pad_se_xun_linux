@@ -1,0 +1,16 @@
+[Unit]
+Description=Hexagonrpcd ADSP SensorPD (xun, glibc)
+After=systemd-udev-settle.service
+ConditionPathExists=/dev/fastrpc-adsp
+
+[Service]
+Type=simple
+User=fastrpc
+Group=fastrpc
+ExecStartPre=/usr/bin/udevadm wait --timeout=30 /dev/fastrpc-adsp
+ExecStart=/usr/local/bin/hexagonrpcd -f /dev/fastrpc-adsp -d adsp -s -R /usr/share/qcom/sm6225/xiaomi/xun
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

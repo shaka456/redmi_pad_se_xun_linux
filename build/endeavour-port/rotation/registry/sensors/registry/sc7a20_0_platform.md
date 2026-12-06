@@ -1,0 +1,1 @@
+{"sc7a20_0_platform.md":{"owner":"sc7a20","config":{"type":"grp","ver":"0","data":""}}}

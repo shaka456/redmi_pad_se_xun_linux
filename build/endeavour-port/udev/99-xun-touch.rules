@@ -1,0 +1,1 @@
+ACTION=="add|change", KERNEL=="event*", ATTRS{name}=="Focaltech FT8203 Touchscreen", ENV{LIBINPUT_CALIBRATION_MATRIX}="1.0257 0 -0.0257 0 1 0"

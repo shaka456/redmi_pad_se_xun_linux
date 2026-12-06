@@ -1,0 +1,4 @@
+# xun: the ADSP SSC exposes the accelerometer (mir3da). The stock rule only
+# tags fastrpc-adsp as light+compass, so the accelerometer is never probed.
+SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp*", ENV{IIO_SENSOR_PROXY_TYPE}+=" ssc-accel"
+SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp*", GROUP="fastrpc", MODE="0660"

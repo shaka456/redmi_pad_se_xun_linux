@@ -1,0 +1,9 @@
+#!/bin/sh
+# Wait for the sound card + FS1815 firmware, then apply the amplifier config.
+i=0
+while [ "$i" -lt 45 ]; do
+    if /usr/local/bin/xun-audioctl apply; then exit 0; fi
+    i=$((i + 1))
+    sleep 1
+done
+exit 1
