@@ -1,8 +1,9 @@
 # Cambio de slot y arranque en xun
 
 Estado (2026-12-10): Android en slot **A**, Linux en slot **B**. `boot_a` nunca se
-modificó. El lanzador **Cambiar a Android** fue probado por el usuario y funcionó:
-confirmó en el diálogo Qt, ejecutó el cambio y el tablet reinició en Android.
+modificó. El ciclo completo **B → A → B** está verificado: el lanzador **Cambiar a
+Android** (diálogo Qt) reinició en Android y la app **Switch My Slot** (diálogo
+Sí/No) reinició en Linux. Ambos lados quedaron funcionales.
 
 ## 1. Numeración del almacenamiento en el initramfs
 
@@ -83,6 +84,52 @@ coincide. Sin eso el diálogo devolvía código 1 con `a password is required`.
 El guiño de root es **solo** para ese script; el resto de comandos siguen
 pidiendo contraseña. El script es `root:root 0750`.
 
+## 3b. App "Switch My Slot" en Android (volver a Linux)
+
+Proyecto: https://github.com/likeadragonmaid/Switch-My-Slot-Android
+Variante modificada: `build/switch-my-slot-xun/` (APK, parche y README).
+
+La app original usa el binario AOSP `bootctl`, que **no funciona** en xun:
+
+```
+Error getting bootctrl v1.0 module.
+```
+
+Motivo: `/data/adb/ksu/bin/bootctl` es cliente **HIDL**
+(`android.hardware.boot@1.0::IBootControl`), pero xun expone el HAL por **AIDL**:
+
+```
+android.hardware.boot.IBootControl/default
+```
+
+Transacciones AIDL verificadas por ADB con root (`su -c`):
+
+| código | método | resultado |
+|---|---|---|
+| 1 | `getActiveBootSlot()` | `0` (A) |
+| 2 | `getCurrentSlot()` | `0` (A) |
+| 3 | `getNumberSlots()` | `2` |
+| 5 | `getSuffix(int)` | `_a` / `_b` |
+| 6 | `isSlotBootable(int)` | `true` |
+| **9** | **`setActiveBootSlot(int)`** | confirmado con slot inválido → excepción, sin cambio |
+
+La app modificada ya no comprueba ni invoca `bootctl`. Al **abrirla** muestra un
+diálogo Sí/No; si se acepta ejecuta, en shell root:
+
+```sh
+service call android.hardware.boot.IBootControl/default 9 i32 1
+```
+
+y reinicia solo si la llamada no devuelve `Operation failed`. `1` = slot B
+(Linux). No toca el GPT ni los GUID: usa el mecanismo del propio Android.
+
+- Instalada por ADB en `192.168.0.4:36545`: `Success`, `versionName=0.8-xun`.
+- Probada por el usuario: aceptó el diálogo y el tablet arrancó en Linux.
+- Verificado en Linux: kernel `7.3.5-xun`, `qbootctl-fixed -a` → `Active slot: _b`.
+
+El build se modernizó a AGP 8.13.2 / Gradle 8.13 / JDK 17 / compileSdk 36 y
+`android:exported="true"` (obligatorio desde targetSdk 31).
+
 ## 4. Suspensión y rotación (fixes relacionados)
 
 - `/usr/lib/systemd/system-sleep/xun-sensors.sh` para `hexagonrpcd-adsp-sensorspd`
@@ -114,5 +161,8 @@ sudo /usr/local/bin/qbootctl-fixed             # dump (solo lectura)
 sudo /usr/local/bin/qbootctl-fixed -a          # slot activo
 ```
 
-Para volver a Linux desde Android: `bootctl set-active-boot-slot 1` (mecanismo
-de Android) o `fastboot set_active b` desde el host. **No** usar `qbootctl -s b`.
+Para volver a Linux desde Android, usar la app **Switch My Slot** (diálogo Sí/No,
+transacción AIDL 9 con slot 1; instalada y probada) o `fastboot set_active b`
+desde el host. El `bootctl` de KernelSU **no sirve** aquí: es cliente HIDL y el
+tablet expone el HAL por AIDL (`Error getting bootctrl v1.0 module.`). **No** usar
+`qbootctl -s b`.

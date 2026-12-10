@@ -53,6 +53,12 @@ documento de cada subsistema. Estado global: `docs/ESTADO.md`.
 ## Cambio de slot (`docs/SLOT-SWITCH.md`)
 - [x] Lanzador **Cambiar a Android** con diálogo Qt y sudo NOPASSWD limitado;
   probado por el usuario: reinició en Android (slot A).
+- [x] App **Switch My Slot** en Android: diálogo Sí/No al abrir, llama al HAL AIDL
+  (`service call android.hardware.boot.IBootControl/default 9 i32 1`), reinicia
+  solo si no hay error. Instalada por ADB y probada por el usuario: reinició en
+  Linux (slot B). `bootctl` de KernelSU descartado (HIDL, no existe en xun).
+- [x] **Ciclo B → A → B verificado (2026-12-10)**: ambos lados funcionales;
+  Linux arranca con kernel `7.3.5-xun` y `Active slot: _b`.
 - [x] `qbootctl-fixed` con el fix de GUID (PR #10) y guard que prohíbe `-s b`.
 - [x] Initramfs sin depender de `mmcblk0`/`mmcblk1`: detecta eMMC/SD por
   `device/type` en sysfs. Boot image `boot_b` md5 `1ec0a594357d25ea3156f1c71ca88a03`.
