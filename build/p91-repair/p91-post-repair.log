@@ -1,0 +1,13 @@
+=== backup metadatos despues de reparar Sun Dec  6 18:16:21 -04 2026 ===
+-rwxr-xr-x 1 gustavo gustavo 734003200 Dec  6 18:16 /mnt/ventoy/p91-metadata-backup.img
+dadc18600b47b3639139d7ff1bef2840  /mnt/ventoy/p91-metadata-backup.img
+=== archivos clave rootfs ===
+OK etc/os-release
+OK bin/bash
+OK usr/bin/bash
+FALTA etc/systemd/system/default.target
+=== Android KSU ===
+-rwxr-xr-x 1 root root 154248 Dec  6 05:56 /mnt/p91check/adb/ksu/bin/bootctl
+=== tamano rootfs Endeavour ===
+8.5G	/mnt/p91check/media/Linux/EndeavourOS/rootfs
+=== fin Sun Dec  6 18:17:54 -04 2026 ===

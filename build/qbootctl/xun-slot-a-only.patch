@@ -1,0 +1,77 @@
+diff --git a/bootctrl_impl.c b/bootctrl_impl.c
+index 5586f72..0c72e7c 100644
+--- a/bootctrl_impl.c
++++ b/bootctrl_impl.c
+@@ -526,16 +526,22 @@ static int boot_ctl_set_active_slot_for_partitions(struct gpt_disk *disk,
+ 		     *(uint16_t *)(pentryB_bak + AB_FLAG_OFFSET));
+ 		memset(active_guid, '\0', sizeof(active_guid));
+ 		memset(inactive_guid, '\0', sizeof(inactive_guid));
+-		if (get_partition_attribute(disk, slotA, ATTR_SLOT_ACTIVE) == 1) {
+-			// A is the current active slot
++		int a_active = get_partition_attribute(disk, slotA, ATTR_SLOT_ACTIVE) == 1;
++		int b_active = get_partition_attribute(disk, slotB, ATTR_SLOT_ACTIVE) == 1;
++		if (a_active && b_active) {
++			fprintf(stderr, "Both A & B are active..Aborting\n");
++			return -1;
++		}
++		if (a_active) {
++			// A is the current active slot: its GUID is the real one.
+ 			memcpy((void *)active_guid, (const void *)pentryA, TYPE_GUID_SIZE);
+ 			memcpy((void *)inactive_guid, (const void *)pentryB, TYPE_GUID_SIZE);
+-		} else if (get_partition_attribute(disk, slotB, ATTR_SLOT_ACTIVE) == 1) {
+-			// B is the current active slot
++		} else if (b_active) {
++			// B is the current active slot: its GUID is the real one.
+ 			memcpy((void *)active_guid, (const void *)pentryB, TYPE_GUID_SIZE);
+ 			memcpy((void *)inactive_guid, (const void *)pentryA, TYPE_GUID_SIZE);
+ 		} else {
+-			fprintf(stderr, "Both A & B are inactive..Aborting");
++			fprintf(stderr, "Both A & B are inactive..Aborting\n");
+ 			return -1;
+ 		}
+ 		int a_state = slot == 0 ? SLOT_ACTIVE : SLOT_INACTIVE;
+@@ -548,14 +554,17 @@ static int boot_ctl_set_active_slot_for_partitions(struct gpt_disk *disk,
+ 			return -1;
+ 		}
+ 
+-		// Mark A as active in primary table
+-		UPDATE_SLOT(pentryA, active_guid, a_state);
+-		// Mark A as active in backup table
+-		UPDATE_SLOT(pentryA_bak, active_guid, a_state);
+-		// Mark B as inactive in primary table
+-		UPDATE_SLOT(pentryB, inactive_guid, b_state);
+-		// Mark B as inactive in backup table
+-		UPDATE_SLOT(pentryB_bak, inactive_guid, b_state);
++		/* The requested slot must get the real GUID; the other gets the
++		 * placeholder. Upstream always wrote active_guid to A and
++		 * inactive_guid to B, which left B active with a placeholder GUID
++		 * and caused the eternal-fastboot state. */
++		const char *guidA = slot == 0 ? active_guid : inactive_guid;
++		const char *guidB = slot == 1 ? active_guid : inactive_guid;
++
++		UPDATE_SLOT(pentryA, guidA, a_state);
++		UPDATE_SLOT(pentryA_bak, guidA, a_state);
++		UPDATE_SLOT(pentryB, guidB, b_state);
++		UPDATE_SLOT(pentryB_bak, guidB, b_state);
+ 	}
+ 
+ 	// write updated content to disk
+diff --git a/qbootctl.c b/qbootctl.c
+index a369fbc..5c3d3d8 100644
+--- a/qbootctl.c
++++ b/qbootctl.c
+@@ -188,6 +188,14 @@ int main(int argc, char **argv)
+ 		printf("%s\n", impl->getSuffix(slot));
+ 		return 0;
+ 	case 's':
++		/* On xun this binary is only used from Linux to go back to
++		 * Android (slot A). Reject slot B before touching the GPT:
++		 * the old code wrote a placeholder GUID to B and caused the
++		 * eternal-fastboot state. */
++		if (slot != 0) {
++			fprintf(stderr, "Only slot A is allowed from Linux\n");
++			return 1;
++		}
+ 		rc = impl->setActiveBootSlot(slot, ignore_missing_bsg);
+ 		if (rc < 0) {
+ 			fprintf(stderr, "SLOT %s: Failed to set active\n",

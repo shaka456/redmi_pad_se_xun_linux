@@ -1,0 +1,14 @@
+Copia de las particiones del eMMC de la tablet xun (sin userdata).
+Tomada desde EndeavourOS el 2026-12-06.
+
+Restaurar desde fastboot (tablet en bootloader):
+  fastboot flash partition gpt_both0.bin      # tabla de particiones primero
+  fastboot flash <nombre> <nombre>.img        # p.ej. fastboot flash boot_b boot_b.img
+  fastboot reboot
+
+No restaurar userdata: ahí vive el rootfs Linux (p91). Si se borra,
+hay que reinstalar el rootfs desde la imagen correspondiente.
+super.img contiene las particiones dinámicas (system/vendor/product).
+
+Orden recomendado: GPT -> bootloader (xbl, abl, rpm, tz, hyp, devcfg) ->
+boot/init_boot/vendor_boot/dtbo/vbmeta -> resto.

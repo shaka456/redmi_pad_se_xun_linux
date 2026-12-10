@@ -26,10 +26,14 @@ documento de cada subsistema. Estado global: `docs/ESTADO.md`.
 - [ ] `gc05a2` no llega a probe en `1-003f`.
 - [ ] No ha sido posible sondear con las cámaras alimentadas; utils `i2c-tools` disponibles en Linux.
 
-## Suspensión (`docs/SUSPEND.md`, recordatorio en `docs/SUSPEND-ESTADO.md`)
+## Suspensión (`docs/SUSPEND.md`, `docs/SUSPEND-ESTADO.md`, `docs/SLOT-SWITCH.md`)
 - [x] **Suspensión funcional (2026-12-06)**: `mem_sleep=[s2idle] deep` aplicado;
   el sistema suspende y **despierta de forma inmediata**. Tras repetidos ciclos
   suspend/resume se recupera **todo el hardware**, incluido el touchscreen.
+- [x] **Crash del ADSP al resumir**: `/usr/lib/systemd/system-sleep/xun-sensors.sh`
+  para los servicios SSC antes de suspend y los reinicia después; evita
+  `sensor_process: frpc_dsp`. El mismo hook hace `ClaimAccelerometer` para que
+  `iio-sensor-proxy` devuelva una orientación real tras el resume.
 - [x] **Touchscreen tras resume**: el fallo observado una vez (FT8203 sin IRQs,
   SPI `runtime_status=suspended`, re-probe con ROM `id=0003/0004` y
   `firmware upload failed: -19`) **no se reprodució**: tras suspender y reanudar
@@ -41,10 +45,22 @@ documento de cada subsistema. Estado global: `docs/ESTADO.md`.
   `/home/deck/xun-modern-suspend/06-linux-resume/`.
 
 ## Rotación y CPU (`docs/SENSORS-ROTATION.md`, `docs/CPU-GOVERNOR.md`)
+- [x] **Rotación tras resume**: corregida con el `ClaimAccelerometer` del hook de
+  suspend. `HasAccelerometer=<true>` y orientación `left-up` verificados.
 - [ ] Confirmar el toggle de rotación automática en Ajustes → Pantalla.
 - [ ] Verificar `schedutil` + cpuset `0-2,4-7` y el reparto little/big con `xun-cpu-probe`.
 
+## Cambio de slot (`docs/SLOT-SWITCH.md`)
+- [x] Lanzador **Cambiar a Android** con diálogo Qt y sudo NOPASSWD limitado;
+  probado por el usuario: reinició en Android (slot A).
+- [x] `qbootctl-fixed` con el fix de GUID (PR #10) y guard que prohíbe `-s b`.
+- [x] Initramfs sin depender de `mmcblk0`/`mmcblk1`: detecta eMMC/SD por
+  `device/type` en sysfs. Boot image `boot_b` md5 `1ec0a594357d25ea3156f1c71ca88a03`.
+
 ## Restauración
 - Boot images y respaldos en `build/out/boot-xun.prev-*.img`.
-- Último image escrito en `boot_b`: revert a `c813e96` (md5 `d7211b7e39f2d4542b7d0e30626a8df1`, 70.619.136 bytes), confirmado arrancando Linux.
+- Último image escrito en `boot_b`: `1ec0a594357d25ea3156f1c71ca88a03`
+  (70.619.136 bytes), con el initramfs de detección eMMC/SD.
 - Slots: Android en `_a`, Linux en `_b`; no se ha tocado `boot_a`.
+- GPT y particiones respaldados en `build/gpt-backups/` y en la Ventoy
+  (`xun-partitions/`). Si hace falta volver al estado anterior, restaurar desde ahí.

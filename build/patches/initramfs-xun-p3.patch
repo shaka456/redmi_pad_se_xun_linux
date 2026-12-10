@@ -1,14 +1,404 @@
+diff --git a/initramfs/init b/initramfs/init
+index 06dca4d..5d82a84 100644
 --- a/initramfs/init
 +++ b/initramfs/init
-@@ -201,6 +201,17 @@
- 	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
+@@ -27,7 +27,7 @@ mount -t sysfs sysfs /sys
+ mount -t devtmpfs devtmpfs /dev 2>/dev/null || mdev -s
+ mkdir -p /dev/pts /sys/kernel/config /sys/fs/pstore
+ mount -t devpts devpts /dev/pts
+-mount -t configfs configfs /sys/kernel/config
++# xun: no configfs/gadget - USB is host-only from power-on
+ mount -t pstore pstore /sys/fs/pstore 2>/dev/null
+ mount -t tmpfs tmpfs /tmp
+ 
+@@ -47,80 +47,8 @@ if ls /sys/fs/pstore/console-ramoops* >/dev/null 2>&1; then
+ 	log "end of previous log"
+ fi
+ 
+-rmw32() {
+-	cur=$(devmem "$1" 32) || return 1
+-	devmem "$1" 32 "$(printf '0x%08x' $(( (cur & ~$2) | $3 )))"
+-}
+-
+-# Fallback when the drivers did not bring USB up: USB30 GDSC and clocks
+-# in GCC, then the QSCRATCH and SNPS femto PHY settings, by hand.
+-usb_phy_init() {
+-	rmw32 0x0141a004 0x1 0x0
+-	for _ in 1 2 3 4 5 6 7 8 9 10; do
+-		[ $(( ($(devmem 0x0141a004 32) >> 31) & 1 )) -eq 1 ] && break
+-		sleep 1
+-	done
+-	devmem 0x0141a014 32 0x1
+-	devmem 0x0141a010 32 0x1
+-	devmem 0x0141a018 32 0x1
+-	devmem 0x0141d000 32 0x0
+-	devmem 0x0141d008 32 0x3
+-	rmw32 0x04ef8808 0x0 0x100
+-	sleep 0.3
+-	rmw32 0x04ef8808 0x0 0x9
+-	sleep 0.3
+-	rmw32 0x04ef8808 0x100 0x0
+-	rmw32 0x04ef8810 0x0 0x10100000
+-	rmw32 0x04ef8830 0x0 0x01000000
+-	devmem 0x0161306c 32 0x61
+-	devmem 0x01613070 32 0x08
+-	devmem 0x01613074 32 0x2d
+-	rmw32 0x04e0c200 0x140 0x0
+-}
+-
+-G=/sys/kernel/config/usb_gadget/g1
+-
+-setup_gadget() {
+-	udc=$(ls /sys/class/udc | head -n 1)
+-	[ -n "$udc" ] || return 1
+-	mkdir -p "$G/strings/0x409" "$G/configs/c.1/strings/0x409" \
+-		"$G/functions/ecm.usb0" "$G/functions/acm.usb0"
+-	echo 0x1d6b >"$G/idVendor"
+-	echo 0x0104 >"$G/idProduct"
+-	echo tapas >"$G/strings/0x409/serialnumber"
+-	echo Xiaomi >"$G/strings/0x409/manufacturer"
+-	echo "Redmi Note 12 4G debug" >"$G/strings/0x409/product"
+-	echo ECM+ACM >"$G/configs/c.1/strings/0x409/configuration"
+-	# Fixed addresses, so the host keeps the same interface name
+-	echo 02:7a:70:61:73:01 >"$G/functions/ecm.usb0/dev_addr"
+-	echo 02:7a:70:61:73:02 >"$G/functions/ecm.usb0/host_addr"
+-	ln -sfn "$G/functions/ecm.usb0" "$G/configs/c.1/ecm.usb0"
+-	ln -sfn "$G/functions/acm.usb0" "$G/configs/c.1/acm.usb0"
+-	echo "" >"$G/UDC" 2>/dev/null
+-	sleep 0.3
+-	[ -n "$usb_by_hand" ] && rmw32 0x04ef8810 0x0 0x10100000
+-	echo "$udc" >"$G/UDC" || return 1
+-	[ -n "$usb_by_hand" ] || return 0
+-	# Toggle the PHY suspend bit so the host sees the device
+-	rmw32 0x04e0c704 0x80000000 0x0
+-	sleep 0.3
+-	rmw32 0x04ef8810 0x0 0x10100000
+-	rmw32 0x04e0c704 0x0 0x80000000
+-}
+-
+-# Network side of the gadget: address, DHCP for the host, telnet shell
+-setup_net() {
+-	ifname=$(cat "$G/functions/ecm.usb0/ifname" 2>/dev/null)
+-	[ -n "$ifname" ] || return 1
+-	ifconfig "$ifname" 172.16.42.1 netmask 255.255.255.0 up || return 1
+-	printf '%s\n' "start 172.16.42.2" "end 172.16.42.2" \
+-		"interface $ifname" "lease_file /tmp/udhcpd.leases" \
+-		"option subnet 255.255.255.0" >/etc/udhcpd.conf
+-	touch /tmp/udhcpd.leases
+-	udhcpd /etc/udhcpd.conf
+-	telnetd -l /bin/sh
+-	log "network on $ifname: telnet 172.16.42.1"
+-}
++# xun: USB gadget helpers (rmw32/usb_phy_init/setup_gadget/setup_net/wait_udc)
++# removed - controller is host-only from power-on.
+ 
+ # Where the bootloader's display scans out from: source size, address,
+ # stride and format of the DPU pipes ABL may use (VIG0, DMA0, DMA1)
+@@ -148,33 +76,8 @@ alias stay='touch /tmp/stay; echo staying in the bring-up shell'
+ EOF
+ 
+ usb_by_hand=
+-wait_udc() {
+-	for _ in $(seq "$1"); do
+-		[ -n "$(ls /sys/class/udc)" ] && return 0
+-		sleep 1
+-	done
+-	return 1
+-}
+-if ! wait_udc 10; then
+-	log "no USB controller from the drivers, bringing it up by hand"
+-	usb_by_hand=1
+-	usb_phy_init >/dev/null 2>&1
+-	wait_udc 15
+-fi
+-if setup_gadget >/dev/null 2>&1; then
+-	log "USB serial is up (115200, CDC ACM)"
+-	(
+-		while :; do
+-			[ -c /dev/ttyGS0 ] && setsid cttyhack sh -l \
+-				</dev/ttyGS0 >/dev/ttyGS0 2>&1
+-			sleep 1
+-		done
+-	) &
+-	shell_loop=$!
+-	setup_net || log "no network on the gadget"
+-else
+-	log "USB gadget failed, udc: '$(ls /sys/class/udc)'"
+-fi
++# xun: USB gadget (ACM/ECM/RNDIS) removed - controller is host-only from
++# power-on, so no UDC/configfs/telnetd setup here.
+ 
+ sleep 3
+ mdev -s
+@@ -190,22 +93,284 @@ for b in /sys/class/block/*; do
+ 	esac
+ done
+ 
+-# The ext4 label, read from the superblock (this busybox has no blkid):
+-# magic 0xef53 at byte 1080, the label is the 16 bytes at 1144
++# Volume label, read from the superblock (this busybox has no blkid).
++# ext4: magic 0xef53 at 1080, label 16 bytes at 1144.
++# f2fs: magic 0xf2f52010 at 1024, UTF-16LE volume name at 1148.
+ ext4_label() {
+-	[ "$(dd if="$1" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')" = 53ef ] ||
++	local m
++	m=$(dd if="$1" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	if [ "$m" = 53ef ]; then
++		dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
++		return 0
++	fi
++	m=$(dd if="$1" bs=1 skip=1024 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	if [ "$m" = 1020f5f2 ]; then
++		dd if="$1" bs=1 skip=1148 count=16 2>/dev/null | tr -d '\000'
++		return 0
++	fi
++	return 1
++}
++
++# Filesystem type of a block device: ext4, f2fs or nothing.
++fs_type() {
++	local m
++	m=$(dd if="$1" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	[ "$m" = 53ef ] && { echo ext4; return 0; }
++	m=$(dd if="$1" bs=1 skip=1024 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
++	[ "$m" = 1020f5f2 ] && { echo f2fs; return 0; }
++	return 1
++}
++
++# xun: mmcblk0/mmcblk1 swap between boots depending on which controller probes
++# first. Identify the devices by their sysfs type instead of by number:
++#   /sys/class/block/mmcblkX/device/type = MMC (eMMC) or SD (microSD)
++# This is available in devtmpfs before udev creates by-partlabel links.
++mmc_by_type() { # MMC|SD -> /dev/mmcblkX
++	local want=$1 b
++	for b in /sys/class/block/mmcblk*; do
++		case "$b" in *p*) continue;; esac
++		[ "$(cat "$b/device/type" 2>/dev/null)" = "$want" ] || continue
++		echo "/dev/${b##*/}"
++		return 0
++	done
++	return 1
++}
++EMMC_DEV=$(mmc_by_type MMC)
++SD_DEV=$(mmc_by_type SD)
++
++# ---- xun boot menu: enumerate rootfs on all ext4/f2fs partitions and subdirs ----
++MENU_TTY=/dev/tty0
++[ -w "$MENU_TTY" ] || MENU_TTY=/dev/console
++MENU_ENTRIES=/tmp/xun-menu.entries
++MENU_INIT=
++MENU_SELECTED=
++
++add_menu_entry() { # dev sub init desc
++	echo "$1	$2	$3	$4" >>"$MENU_ENTRIES"
++}
++
++boot_menu() {
++	log "boot menu: enumerating rootfs candidates"
++	: >"$MENU_ENTRIES"
++	local dev lbl rootfs pretty sub d e f init
++	# eMMC first (all its partitions); the microSD only as a recovery entry.
++	if [ -n "$EMMC_DEV" ]; then
++		set -- "${EMMC_DEV}"p*
++	else
++		set --
++	fi
++	[ -n "$SD_DEV" ] && [ -b "${SD_DEV}p3" ] && set -- "$@" "${SD_DEV}p3"
++	for dev in "$@"; do
++		[ -b "$dev" ] || continue
++		lbl=$(ext4_label "$dev" 2>/dev/null) || continue
++		t=$(fs_type "$dev" 2>/dev/null) || continue
++		mkdir -p /tmp/xun-probe
++		mount -t "$t" -o ro "$dev" /tmp/xun-probe 2>/dev/null || continue
++		rootfs=/tmp/xun-probe
++		pretty=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$rootfs/etc/os-release" 2>/dev/null)
++		[ -n "$pretty" ] || pretty="$lbl"
++		init=
++		[ -e "$rootfs/sbin/init" ] && init=/sbin/init
++		[ -z "$init" ] && [ -e "$rootfs/lib/systemd/systemd" ] && init=/lib/systemd/systemd
++		if [ -n "$init" ]; then
++			add_menu_entry "$dev" "" "$init" "$pretty ($lbl raiz)"
++		fi
++		for d in "$rootfs"/*; do
++			[ -d "$d" ] || continue
++			case "$d" in */lost+found|*/proc|*/sys|*/dev|*/snap) continue;; esac
++			sub=/${d#$rootfs}
++			init=
++			[ -e "$d/sbin/init" ] && init="$sub/sbin/init"
++			[ -z "$init" ] && [ -e "$d/lib/systemd/systemd" ] && init="$sub/lib/systemd/systemd"
++			if [ -n "$init" ]; then
++				p2=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$d/etc/os-release" 2>/dev/null)
++				[ -n "$p2" ] || p2="$pretty"
++				add_menu_entry "$dev" "$sub" "$init" "$p2 ($lbl:$sub)"
++			fi
++			for e in "$d"/*; do
++				[ -d "$e" ] || continue
++				case "$e" in */lost+found|*/proc|*/sys|*/dev|*/snap) continue;; esac
++				sub2=/${e#$rootfs}
++				init=
++				[ -e "$e/sbin/init" ] && init="$sub2/sbin/init"
++				[ -z "$init" ] && [ -e "$e/lib/systemd/systemd" ] && init="$sub2/lib/systemd/systemd"
++				if [ -n "$init" ]; then
++					p3=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$e/etc/os-release" 2>/dev/null)
++					[ -n "$p3" ] || p3="$pretty"
++					add_menu_entry "$dev" "$sub2" "$init" "$p3 ($lbl:$sub2)"
++				fi
++			for f in "$e"/*; do
++				[ -d "$f" ] || continue
++				# only real rootfs (with os-release) at depth 3, e.g. Linux/Fedora/rootfs
++				[ -f "$f/etc/os-release" ] || continue
++				sub3=/${f#$rootfs}
++				init=
++				[ -e "$f/sbin/init" ] && init="$sub3/sbin/init"
++				[ -z "$init" ] && [ -e "$f/lib/systemd/systemd" ] && init="$sub3/lib/systemd/systemd"
++				if [ -n "$init" ]; then
++					p4=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$f/etc/os-release" 2>/dev/null)
++					[ -n "$p4" ] || p4="$pretty"
++					add_menu_entry "$dev" "$sub3" "$init" "$p4 ($lbl:$sub3)"
++				fi
++			done
++			done
++		done
++		# xun: distros also live in /media/Linux/<distro>/rootfs. Android's
++		# "wipe data" formats /data but keeps /data/media, so this location
++		# survives a factory reset.
++		for base in "$rootfs/media/Linux" "$rootfs/media/linux"; do
++			[ -d "$base" ] || continue
++			for d in "$base"/*; do
++				[ -d "$d" ] || continue
++				case "$d" in */lost+found|*/proc|*/sys|*/dev) continue;; esac
++				for r in "$d/rootfs" "$d"; do
++					[ -f "$r/etc/os-release" ] || continue
++					sub=/${r#$rootfs}
++					init=
++					[ -e "$r/sbin/init" ] && init="$sub/sbin/init"
++					[ -z "$init" ] && [ -e "$r/lib/systemd/systemd" ] && init="$sub/lib/systemd/systemd"
++					[ -n "$init" ] || continue
++					p5=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' "$r/etc/os-release" 2>/dev/null)
++					[ -n "$p5" ] || p5="$(basename "$d")"
++					add_menu_entry "$dev" "$sub" "$init" "$p5 ($lbl:$sub)"
++				done
++			done
++		done
++		umount /tmp/xun-probe 2>/dev/null
++	done
++	local N=$(wc -l <"$MENU_ENTRIES")
++	if [ "$N" -eq 0 ]; then
++		log "boot menu: sin candidatos, usando find_root"
+ 		return 1
+-	dd if="$1" bs=1 skip=1144 count=16 2>/dev/null | tr -d '\000'
++	fi
++	local idx=0 last=0 n ev chosen=0 i=0 line
++	draw_menu() {
++		printf '\033[2J\033[H' >"$MENU_TTY"
++		echo "=== xun boot menu ===" >"$MENU_TTY"
++		local k=0 l
++		while [ $k -lt $N ]; do
++			l=$(sed -n "$((k+1))p" "$MENU_ENTRIES" | cut -f4)
++			if [ $k -eq $idx ]; then echo " > $l" >"$MENU_TTY"; else echo "   $l" >"$MENU_TTY"; fi
++			k=$((k+1))
++		done
++		echo "" >"$MENU_TTY"
++		echo "Volumen: mover   Encendido: seleccionar (20s)" >"$MENU_TTY"
++	}
++	draw_menu
++	: >/tmp/xun-keymenu.out
++	if [ -x /usr/bin/xun-keymenu ]; then
++		/usr/bin/xun-keymenu >>/tmp/xun-keymenu.out 2>/dev/kmsg &
++		local KP=$!
++		while [ $i -lt 20 ] && kill -0 $KP 2>/dev/null; do
++			n=$(wc -l </tmp/xun-keymenu.out)
++			while [ $last -lt $n ]; do
++				last=$((last+1))
++				ev=$(sed -n "${last}p" /tmp/xun-keymenu.out | tr -d '\r')
++				case "$ev" in
++					UP) idx=$((idx+1)); [ $idx -ge $N ] && idx=0; draw_menu;;
++					DOWN) idx=$((idx-1)); [ $idx -lt 0 ] && idx=$((N-1)); draw_menu;;
++					SELECT) chosen=1; break 2;;
++					*) log "menu: evento ignorado: <$ev>";;
++				esac
++			done
++			sleep 1
++			i=$((i+1))
++		done
++		kill $KP 2>/dev/null
++	fi
++	line=$(sed -n "$((idx+1))p" "$MENU_ENTRIES")
++	root=$(echo "$line" | cut -f1)
++	ROOTSUBDIR=$(echo "$line" | cut -f2)
++	MENU_INIT=$(echo "$line" | cut -f3)
++	# The subdir is already bind-mounted at /newroot, so strip it from the
++	# init path: /Ubuntu/rootfs/sbin/init -> /sbin/init
++	if [ -n "$ROOTSUBDIR" ]; then
++		MENU_INIT=${MENU_INIT#$ROOTSUBDIR}
++		[ -n "$MENU_INIT" ] || MENU_INIT=/sbin/init
++	fi
++	MENU_SELECTED=1
++	log "boot menu: elegido '$line'"
++	return 0
  }
++
  find_root() {
++	# xun: distros live in /media/Linux/<distro>/rootfs on p91. Android's
++	# wipe keeps /data/media, so this survives a factory reset.
++	# Always the eMMC, whatever number it got this boot.
++	for p in ${EMMC_DEV:+"${EMMC_DEV}p91"}; do
++		[ -b "$p" ] || continue
++		l=$(ext4_label "$p")
++		[ "$l" = Linux ] || [ "$l" = droidspaces-root ] || continue
++		# cannot test here (not mounted yet); accept and verify after mount
++		root=$p
++		ROOTSUBDIR=/media/Linux/Ubuntu/rootfs
++		log "root filesystem directory $ROOTSUBDIR on $p (label $l)"
++		return 0
++	done
++	# xun: RECOVERY MODE. Boot the Alpine rootfs on the microSD's third
++	# partition first (label tapas_root or droidspaces-root).
++	for p in ${SD_DEV:+"${SD_DEV}p3"}; do
++		[ -b "$p" ] || continue
++		l=$(ext4_label "$p")
++		[ "$l" = tapas_root ] || [ "$l" = droidspaces-root ] || continue
++		root=$p
++		log "root filesystem on microSD partition $p (label $l)"
++		return 0
++	done
++	# xun: prefer the real Linux root partition (p92, label droidspaces-root)
++	# on the eMMC, whatever number it got this boot.
++	for p in ${EMMC_DEV:+"${EMMC_DEV}p92"}; do
++		[ -b "$p" ] || continue
++		l=$(ext4_label "$p")
++		[ "$l" = Linux ] || [ "$l" = droidspaces-root ] || continue
++		root=$p
++		log "root filesystem on real partition $p (label $l)"
++		return 0
++	done
++	# Fallback: rootfs.img on the SD card's FAT partition (old Ubuntu test).
++	# The card is exFAT, so try both exfat and vfat before giving up.
++	mkdir -p /sd
++	for p in ${SD_DEV:+"${SD_DEV}p1"} ${SD_DEV:+"$SD_DEV"}; do
++		[ -b "$p" ] || continue
++		for fs in exfat vfat; do
++			mount -t "$fs" -o rw,noatime "$p" /sd 2>/dev/null || continue
++			for img in /sd/rootfs.img /sd/tapas/rootfs.img; do
++				[ -f "$img" ] || continue
++				root=$(losetup -f) || continue
++				losetup "$root" "$img" || { root=; continue; }
++				if [ "$(ext4_label "$root")" = droidspaces-root ] ||
++				   [ "$(ext4_label "$root")" = tapas_root ]; then
++					sd=$p
++					log "root filesystem image on $p: $img"
++					return 0
++				fi
++				losetup -d "$root" 2>/dev/null
++				root=
++			done
++			umount /sd 2>/dev/null
++		done
++	done
 +	# xun: the rootfs now lives directly on the SD card's third partition,
 +	# written there with dd from rootfs.img. Its ext4 label is
-+	# "droidspaces-root". Enumeration swaps mmcblk0/mmcblk1 between boots,
-+	# so probe every mmcblk*p3 instead of hardcoding a device number.
-+	for p in /dev/mmcblk*p3; do
++	# "droidspaces-root": always the microSD, whatever number it got.
++	for p in ${SD_DEV:+"${SD_DEV}p3"}; do
 +		[ -b "$p" ] || continue
 +		[ "$(ext4_label "$p")" = droidspaces-root ] || continue
 +		root=$p
@@ -18,3 +408,147 @@
  	for b in /sys/class/block/*; do
  		[ -b "/dev/${b##*/}" ] && [ "$(ext4_label "/dev/${b##*/}")" = tapas_root ] &&
  			root=/dev/${b##*/} && return 0
+ 	done
+ 	return 1
+ }
++
+ root=
+-find_root
++if ! boot_menu; then
++	find_root
++fi
+ 
+ # The SD card is set up as UHS-I SDR50 (&sdhc_2 in the DTS). If the root
+ # filesystem does not show up on it, drop the UHS modes through the mmc
+@@ -225,7 +390,8 @@ if [ -z "$root" ] && [ -w "$caps" ]; then
+ 	if [ -z "$root" ] && [ $(( c & 0x1f0000 )) -ne 0 ]; then
+ 		log "no root filesystem on the SD card in UHS mode, back to high speed"
+ 		printf '0x%08x\n' $(( c & ~0x1f0000 )) >"$caps"
+-		[ -b /dev/mmcblk0 ] && dd if=/dev/mmcblk0 of=/dev/null bs=4k count=16 2>/dev/null &
++		[ -n "$SD_DEV" ] && [ -b "$SD_DEV" ] &&
++			dd if="$SD_DEV" of=/dev/null bs=4k count=16 2>/dev/null &
+ 		for _ in $(seq 20); do
+ 			sleep 1
+ 			mdev -s
+@@ -233,51 +399,99 @@ if [ -z "$root" ] && [ -w "$caps" ]; then
+ 		done
+ 	fi
+ fi
+-log "SD card: $(grep -E '^(actual clock|timing spec|signal voltage)' /sys/kernel/debug/mmc0/ios 2>/dev/null | tr -s ' \n' ' ')"
++SD_MMC=
++[ -n "$SD_DEV" ] && SD_MMC=$(basename "$(dirname "$(readlink -f "$SD_DEV/device" 2>/dev/null)")" 2>/dev/null)
++log "SD card: $(grep -E '^(actual clock|timing spec|signal voltage)' "/sys/kernel/debug/$SD_MMC/ios" 2>/dev/null | tr -s ' \n' ' ')"
+ 
+ # Otherwise an image file on the SD card's FAT partition: tapas/rootfs.img.
+ # The card can show up late, give it some time.
+ sd=
+ if [ -z "$root" ]; then
+ 	for _ in $(seq 15); do
+-		ls /sys/class/block/mmcblk0* >/dev/null 2>&1 && break
++		ls /sys/class/block/mmcblk* >/dev/null 2>&1 && break
+ 		sleep 1
+ 	done
+ 	sleep 1
+ 	mdev -s
++	# The SD controller may have probed after EMMC_DEV/SD_DEV were set.
++	SD_DEV=$(mmc_by_type SD)
++	EMMC_DEV=$(mmc_by_type MMC)
+ 	mkdir -p /sd
+-	for p in /dev/mmcblk0p1 /dev/mmcblk0; do
++	for p in ${SD_DEV:+"${SD_DEV}p1"} ${SD_DEV:+"$SD_DEV"}; do
+ 		[ -b "$p" ] || continue
+ 		mount -t vfat -o rw,noatime "$p" /sd 2>/dev/null || continue
+-		if [ -f /sd/tapas/rootfs.img ] &&
+-			root=$(losetup -f) && losetup "$root" /sd/tapas/rootfs.img &&
+-			[ "$(ext4_label "$root")" = tapas_root ]; then
+-			sd=$p
+-			log "root filesystem image on $p: tapas/rootfs.img"
+-			break
+-		fi
++		for img in /sd/tapas/rootfs.img /sd/rootfs.img; do
++			[ -f "$img" ] || continue
++			root=$(losetup -f) || continue
++			losetup "$root" "$img" || { root=; continue; }
++			if [ "$(ext4_label "$root")" = tapas_root ] ||
++			   [ "$(ext4_label "$root")" = droidspaces-root ]; then
++				sd=$p
++				log "root filesystem image on $p: $img"
++				break 2
++			fi
++			losetup -d "$root" 2>/dev/null
++			root=
++		done
+ 		[ -n "$root" ] && losetup -d "$root" 2>/dev/null
+ 		root=
+ 		umount /sd
+ 	done
+ fi
+-if [ -n "$root" ] && mount -t ext4 -o rw,noatime "$root" /newroot; then
++if [ -n "$ROOTSUBDIR" ]; then
++	mkdir -p /p91root
++	FSTYPE=$(fs_type "$root" 2>/dev/null) || FSTYPE=ext4
++	if ! mount -t "$FSTYPE" -o rw,noatime "$root" /p91root; then
++		log "no se pudo montar $root en /p91root"
++		ROOTSUBDIR=
++	else
++		if [ -d "/p91root$ROOTSUBDIR" ]; then
++			mkdir -p /newroot
++			mount --bind "/p91root$ROOTSUBDIR" /newroot
++			log "bind de /p91root$ROOTSUBDIR a /newroot"
++		else
++			log "no existe /p91root$ROOTSUBDIR"
++			ROOTSUBDIR=
++			umount /p91root
++		fi
++	fi
++fi
++[ -n "$root" ] && FSTYPE=$(fs_type "$root" 2>/dev/null) || FSTYPE=ext4
++if { [ -n "$ROOTSUBDIR" ] && [ -x /newroot/sbin/init ]; } || { [ -n "$root" ] && [ -z "$ROOTSUBDIR" ] && mount -t "$FSTYPE" -o rw,noatime "$root" /newroot; }; then
++	# Re-mount the SD so the debug file lands there and survives the panic.
++	mkdir -p /sd
++	[ -n "$sd" ] && mount -t exfat -o rw,noatime "$sd" /sd 2>/dev/null
++	DBG=/sd/xun-debug.txt
++	dbg() { log "DEBUG $*"; echo "DEBUG $*" >>"$DBG" 2>/dev/null; }
++	rm -f "$DBG" 2>/dev/null
++	dbg "root=$root label=$(ext4_label "$root") sd=$sd"
++	dbg "/sbin/init: $(ls -l /newroot/sbin/init 2>&1)"
++	dbg "systemd: $(ls -l /newroot/lib/systemd/systemd 2>&1)"
++	dbg "loader: $(ls -l /newroot/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 2>&1)"
++	dbg "os-release: $(cat /newroot/etc/os-release 2>/dev/null | head -1)"
+ 	init=
+-	for i in /sbin/init /usr/lib/systemd/systemd; do
+-		[ -x "/newroot$i" ] || [ -L "/newroot$i" ] && init=$i && break
+-	done
++	if [ -n "$MENU_INIT" ]; then
++		init=$MENU_INIT
++	else
++		for i in /sbin/init /usr/lib/systemd/systemd; do
++			[ -x "/newroot$i" ] || [ -L "/newroot$i" ] && init=$i && break
++		done
++	fi
++	dbg "selected init='$init'"
++	sync 2>/dev/null
+ 	if [ -n "$init" ]; then
++		log "bringing wlan0 up from initramfs"
++		if [ -x /wifi-init.sh ]; then
++			/wifi-init.sh
++		fi
++		# wlan0 is up; stop the initramfs helpers so the rootfs can own them.
++		pkill -x rmtfs 2>/dev/null
++		pkill -x tqftpserv 2>/dev/null
+ 		log "root filesystem on $root, starting $init in 10 s (run 'stay' on USB serial to stop)"
+ 		sleep 10
+ 		if [ ! -e /tmp/stay ]; then
+-			if [ -n "$shell_loop" ]; then
+-				pkill -P "$shell_loop"
+-				kill "$shell_loop"
+-			fi
+-			pkill telnetd
+-			pkill udhcpd
+-			echo "" >"$G/UDC" 2>/dev/null
+-			umount /tmp /sys/fs/pstore /sys/kernel/config /dev/pts 2>/dev/null
++			# xun: no gadget teardown (host-only USB)
++			umount /tmp /sys/fs/pstore /dev/pts 2>/dev/null
+ 			if [ -n "$sd" ]; then
+ 				mkdir -p /newroot/mnt/sdcard
+ 				mount --move /sd /newroot/mnt/sdcard

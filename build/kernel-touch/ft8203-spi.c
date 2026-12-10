@@ -348,13 +348,35 @@ static int ft8203_gesture_exit(struct ft8203 *ts)
 	return ret;
 }
 
+static bool ft8203_handle_gesture(struct ft8203 *ts);
+
+/* A wake gesture masks the IRQ from the threaded handler and leaves the
+ * event in the controller FIFO. Normally ->resume() drains it and unmasks
+ * the line. But on xun a suspend attempt can be aborted by another device
+ * (EBUSY) after the panel follower already put the chip in gesture mode:
+ * the PM core never calls our ->resume(), while the panel is re-enabled and
+ * the touch stays dead. Unmask from that path too. */
+static void ft8203_unmask_wake(struct ft8203 *ts)
+{
+	if (!ts->wake_masked)
+		return;
+
+	ft8203_handle_gesture(ts);
+	ts->wake_masked = false;
+	enable_irq(ts->spi->irq);
+}
+
 static int ft8203_panel_enabled(struct drm_panel_follower *follower)
 {
 	struct ft8203 *ts = container_of(follower, struct ft8203, follower);
+	int ret;
+
+	ft8203_unmask_wake(ts);
 
 	if (ts->gesture)
 		dev_dbg(&ts->spi->dev, "gesture mode off\n");
-	return ft8203_gesture_exit(ts);
+	ret = ft8203_gesture_exit(ts);
+	return ret;
 }
 
 static int ft8203_panel_disabling(struct drm_panel_follower *follower)
@@ -660,23 +682,19 @@ static int ft8203_resume(struct device *dev)
 	struct spi_device *spi = to_spi_device(dev);
 	struct ft8203 *ts = spi_get_drvdata(spi);
 
-	/*
-	 * If the armed-gesture IRQ masked the line during suspend, SPI is
-	 * usable again now. Drain the FIFO before anything resets the
-	 * controller (which would drop the event), report the gesture and
-	 * unmask exactly once -- the handler already took one disable depth.
-	 */
-	if (ts && ts->wake_masked) {
-		ft8203_handle_gesture(ts);
-		ts->wake_masked = false;
-		enable_irq(spi->irq);
-	}
+	/* Drain the FIFO and unmask exactly once -- the handler already took
+	 * one disable depth. Also covered from panel_enabled() when a
+	 * suspend attempt is aborted before the PM core calls us. */
+	if (ts)
+		ft8203_unmask_wake(ts);
 
 	return 0;
 }
 
 static const struct dev_pm_ops ft8203_pm_ops = {
 	.resume = ft8203_resume,
+	.thaw = ft8203_resume,
+	.restore = ft8203_resume,
 };
 
 static const struct of_device_id ft8203_of_match[] = {

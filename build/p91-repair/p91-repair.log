@@ -1,0 +1,74 @@
+=== inicio Sun Dec  6 18:04:35 -04 2026 ===
+=== montar Ventoy ===
+mount: /mnt/ventoy: mount point does not exist.
+       dmesg(1) may have more information after failed mount system call.
+=== backup de metadatos (700 MiB) ===
+dd: failed to open '/mnt/ventoy/p91-metadata-backup.img': No such file or directory
+ls: cannot access '/mnt/ventoy/p91-metadata-backup.img': No such file or directory
+md5sum: /mnt/ventoy/p91-metadata-backup.img: No such file or directory
+=== fsck repair ===
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce50] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce51] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce52] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce53] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce54] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce55] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce56] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce63] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce64] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce65] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce66] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce67] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce68] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce69] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce6a] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce6f] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce70] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce71] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce72] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce73] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce74] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce75] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce76] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce77] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce78] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce79] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce7a] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce7b] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce7c] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce7d] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce7e] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce7f] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce80] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce81] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce82] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce83] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce84] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce85] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce86] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce87] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce88] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce89] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce8a] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce8b] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce8c] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce8e] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce8f] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce90] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce91] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbce92] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbd2e6] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbd2e7] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbd2e8] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbd2e9] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbd2ea] in NAT
+[FIX] (nullify_nat_entry:3023)  --> Remove nid [0xbd2eb] in NAT
+Info: Write valid nat_bits in checkpoint
+[update_superblock: 765] Info: Done to update superblock
+
+Done: 670.900635 secs
+=== montar despues ===
+MONTADO OK
+/mnt/p91check/media/Linux/EndeavourOS/rootfs
+/mnt/p91check/media/Linux/archlinux/rootfs
+=== fin Sun Dec  6 18:15:47 -04 2026 ===
