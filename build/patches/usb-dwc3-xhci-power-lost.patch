@@ -1,0 +1,81 @@
+# Backport of "[PATCH v3] usb: dwc3: tell xHCI that it lost its state when
+# the core is powered off" (Joonhoe Kim, 2026-11-25; Acked-by: Thinh Nguyen,
+# Cc: stable 6.15+). Adapted to 7.3.5-xun.
+#
+# On xun, s2idle enters fine but resume hangs 23-135 s on
+# "xHC error in resume, USBSTS 0x401, Reinit" -> "PM: failed to resume async:
+# error -110" (last_failed_dev=xhci-hcd.1.auto). dwc3_suspend_common() calls
+# dwc3_core_exit() (powering off the core) without telling xhci-plat, so
+# xhci_resume() takes the "state intact" path and tries to restore registers
+# from a controller that was reset. Setting power_lost from a resume_quirk
+# makes xHCI reset and re-enumerate instead of timing out.
+--- a/drivers/usb/dwc3/core.c
++++ b/drivers/usb/dwc3/core.c
+@@ -2574,6 +2574,7 @@
+ 		if (!PMSG_IS_AUTO(msg) &&
+ 		    (!device_may_wakeup(dwc->dev) || dwc->needs_full_reinit)) {
+ 			dwc3_core_exit(dwc);
++			dwc->xhci_power_lost = 1;
+ 			break;
+ 		}
+ 
+@@ -2610,6 +2611,8 @@
+ 
+ 		dwc3_otg_exit(dwc);
+ 		dwc3_core_exit(dwc);
++		if (dwc->current_otg_role == DWC3_OTG_ROLE_HOST)
++			dwc->xhci_power_lost = 1;
+ 		break;
+ 	default:
+ 		/* do nothing */
+--- a/drivers/usb/dwc3/core.h
++++ b/drivers/usb/dwc3/core.h
+@@ -1184,6 +1184,8 @@
+  * @suspended: set to track suspend event due to U3/L2.
+  * @susphy_state: state of DWC3_GUSB2PHYCFG_SUSPHY + DWC3_GUSB3PIPECTL_SUSPHY
+  *		  before PM suspend.
++ * @xhci_power_lost: the core was powered off for system suspend; xHCI
++ *		  must not try to restore its state on resume
+  * @imod_interval: set the interrupt moderation interval in 250ns
+  *			increments or 0 to disable.
+  * @max_cfg_eps: current max number of IN eps used across all USB configs.
+@@ -1439,6 +1441,7 @@
+ 	unsigned		wakeup_configured:1;
+ 	unsigned		suspended:1;
+ 	unsigned		susphy_state:1;
++	unsigned		xhci_power_lost:1;
+ 
+ 	u16			imod_interval;
+ 
+--- a/drivers/usb/dwc3/host.c
++++ b/drivers/usb/dwc3/host.c
+@@ -14,9 +14,7 @@
+ #include <linux/usb/hcd.h>
+ #include <linux/bitfield.h>
+ 
+-#include "../host/xhci-port.h"
+-#include "../host/xhci-ext-caps.h"
+-#include "../host/xhci-caps.h"
++#include "../host/xhci.h"
+ #include "../host/xhci-plat.h"
+ #include "core.h"
+ 
+@@ -78,7 +76,18 @@
+ 	dwc3_enable_susphy(dwc, true);
+ }
+ 
++static int dwc3_xhci_resume_quirk(struct usb_hcd *hcd)
++{
++	struct dwc3 *dwc = dev_get_drvdata(hcd->self.controller->parent);
++
++	hcd_to_xhci_priv(hcd)->power_lost = dwc->xhci_power_lost;
++	dwc->xhci_power_lost = 0;
++
++	return 0;
++}
++
+ static const struct xhci_plat_priv dwc3_xhci_plat_quirk = {
++	.resume_quirk = dwc3_xhci_resume_quirk,
+ 	.plat_start = dwc3_xhci_plat_start,
+ };
+ 

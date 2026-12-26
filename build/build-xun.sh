@@ -226,6 +226,16 @@ if ! grep -q 'wusb3801_psy' "$SRC/drivers/usb/typec/wusb3801.c"; then
 		exit 1
 	}
 fi
+# s2idle resume stalled 23-135 s on "xHC error in resume, USBSTS 0x401,
+# Reinit" -> "PM: failed to resume async: error -110". dwc3 powers off the
+# core on system suspend without telling xhci-plat, so xhci_resume() tried
+# to restore a dead controller. Signal power_lost so xHCI resets cleanly.
+if ! grep -q 'xhci_power_lost' "$SRC/drivers/usb/dwc3/core.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/usb-dwc3-xhci-power-lost.patch" || {
+		echo "dwc3 xhci power_lost patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
 
 # --- board files ---------------------------------------------------------
 cp "$ROOT/kernel-dts/sm6225-xiaomi-xun.dts" "$SRC/$DTS_DIR/"
