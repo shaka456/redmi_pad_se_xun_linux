@@ -1,0 +1,17 @@
+#!/bin/bash
+# Chromium nativo en xun. El backend VA-API se presenta con identidad Iris/qcom
+# (qcom_drv_video.so, vendor "Iris V4L2 stateful VA-API backend"), pero
+# Chromium 159 ignora esa identidad y activa su decoder V4L2 directo cuando
+# se habilita AcceleratedVideoDecoder; eso wedgea el firmware de Venus y
+# tumba el decoder para mpv/ffmpeg. Por eso el decode va en software.
+export LIBVA_DRIVER_NAME=qcom
+export LIBVA_DRIVERS_PATH=/usr/lib/dri
+export MESA_LOADER_DRIVER_OVERRIDE=msm
+exec /usr/bin/chromium \
+  --ozone-platform=wayland \
+  --use-gl=angle \
+  --use-angle=gl \
+  --render-node-override=/dev/dri/renderD128 \
+  --ignore-gpu-blocklist \
+  --disable-accelerated-video-decode \
+  "$@"

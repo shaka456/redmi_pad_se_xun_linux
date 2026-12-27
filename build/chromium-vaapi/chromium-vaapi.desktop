@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium (VA-API xun)
+GenericName=Navegador con decodificación por hardware
+Comment=Chromium 156 arm64 con backend VA-API (qcom_drv_video.so -> Venus)
+Exec=/usr/local/bin/chromium-vaapi %U
+Icon=chromium
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=chromium;vaapi;video;xun;
+StartupNotify=true
+NoDisplay=false

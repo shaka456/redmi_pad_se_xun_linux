@@ -1,0 +1,25 @@
+From: xun <xun@localhost>
+Subject: [PATCH] media: venus: preserve timestamps on error/dropped buffers
+
+Iris does this already. Venus currently clears the timestamp when the
+firmware marks a buffer as dropped, so VA-API cannot correlate the error
+with the picture that failed and ends up waiting for a frame that will
+never be delivered.
+
+Signed-off-by: xun <xun@localhost>
+---
+ drivers/media/platform/qcom/venus/vdec.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/drivers/media/platform/qcom/venus/vdec.c b/drivers/media/platform/qcom/venus/vdec.c
+--- a/drivers/media/platform/qcom/venus/vdec.c
++++ b/drivers/media/platform/qcom/venus/vdec.c
+@@ -1466,7 +1466,6 @@ static void vdec_buf_done(struct venus_inst *inst, struct vb2_v4l2_buffer *vbuf,
+ 
+ 	if (hfi_flags & HFI_BUFFERFLAG_DROP_FRAME) {
+ 		state = VB2_BUF_STATE_ERROR;
+ 		vb2_set_plane_payload(vb, 0, 0);
+-		vb->timestamp = 0;
+ 	}
+ 
+ 	v4l2_m2m_buf_done(vbuf, state);

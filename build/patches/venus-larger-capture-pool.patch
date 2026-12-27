@@ -1,0 +1,36 @@
+From: xun <xun@localhost>
+Subject: [PATCH] media: venus: allow larger CAPTURE buffer pools
+
+vb2 defaults to 32 buffers and Venus also caps
+V4L2_CID_MIN_BUFFERS_FOR_CAPTURE at 32. Chromium/VA-API clients can create
+more render targets than that; Iris raises the decoder limit to 64 for the
+same reason.
+
+Signed-off-by: xun <xun@localhost>
+---
+ drivers/media/platform/qcom/venus/vdec.c       | 1 +
+ drivers/media/platform/qcom/venus/vdec_ctrls.c | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/qcom/venus/vdec.c b/drivers/media/platform/qcom/venus/vdec.c
+--- a/drivers/media/platform/qcom/venus/vdec.c
++++ b/drivers/media/platform/qcom/venus/vdec.c
+@@ -1671,6 +1671,7 @@ static int m2m_queue_init(void *priv, struct vb2_queue *src_vq,
+ 	dst_vq->buf_struct_size = sizeof(struct venus_buffer);
+ 	dst_vq->allow_zero_bytesused = 1;
+ 	dst_vq->min_queued_buffers = 0;
++	dst_vq->max_num_buffers = 64;
+ 	dst_vq->dev = inst->core->dev;
+ 	dst_vq->lock = &inst->ctx_q_lock;
+ 	return vb2_queue_init(dst_vq);
+diff --git a/drivers/media/platform/qcom/venus/vdec_ctrls.c b/drivers/media/platform/qcom/venus/vdec_ctrls.c
+--- a/drivers/media/platform/qcom/venus/vdec_ctrls.c
++++ b/drivers/media/platform/qcom/venus/vdec_ctrls.c
+@@ -163,7 +163,7 @@ int vdec_ctrl_init(struct venus_inst *inst)
+ 
+ 	ctrl = v4l2_ctrl_new_std(&inst->ctrl_handler, &vdec_ctrl_ops,
+-		V4L2_CID_MIN_BUFFERS_FOR_CAPTURE, 1, 32, 1, 1);
++		V4L2_CID_MIN_BUFFERS_FOR_CAPTURE, 1, 64, 1, 1);
+ 	if (ctrl)
+ 		ctrl->flags |= V4L2_CTRL_FLAG_VOLATILE;
+ 

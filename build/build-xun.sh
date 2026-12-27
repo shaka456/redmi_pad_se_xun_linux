@@ -170,6 +170,22 @@ if ! grep -q HW_CTRL_TRIGGER "$SRC/drivers/clk/qcom/gcc-sm6225.c"; then
 	}
 fi
 
+# Venus VA-API contract: larger CAPTURE pools and error timestamps.
+# Both are already in the Iris driver; keep the Venus equivalents idempotent.
+if ! grep -q 'max_num_buffers = 64' "$SRC/drivers/media/platform/qcom/venus/vdec.c" ||
+   ! grep -q 'V4L2_CID_MIN_BUFFERS_FOR_CAPTURE, 1, 64' "$SRC/drivers/media/platform/qcom/venus/vdec_ctrls.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/venus-larger-capture-pool.patch" || {
+		echo "ERROR: failed to apply venus-larger-capture-pool.patch" >&2
+		exit 1
+	}
+fi
+if grep -q 'vb->timestamp = 0;' "$SRC/drivers/media/platform/qcom/venus/vdec.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/venus-preserve-error-timestamps.patch" || {
+		echo "ERROR: failed to apply venus-preserve-error-timestamps.patch" >&2
+		exit 1
+	}
+fi
+
 # Powering off has to tell the PMIC PON to shut down; otherwise releasing
 # PS_HOLD resets the SoC and a shutdown comes back up as a reboot.
 if ! grep -q qcom_pon_power_off_prepare "$SRC/drivers/power/reset/qcom-pon.c"; then
