@@ -1,0 +1,7 @@
+// Keep NetworkManager awake during xun fake suspend so Wi-Fi stays up.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.NetworkManager.sleep-wake" &&
+        subject.user == "root") {
+        return polkit.Result.YES;
+    }
+});

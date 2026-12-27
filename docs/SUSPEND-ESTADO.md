@@ -1,9 +1,10 @@
 # Estado de la suspensión — recordatorio (2026-12-05)
 
-> Nota: archivo de trabajo, **sin commitear**. Es un recordatorio para retomar
-> este frente más adelante. La investigación completa está en
-> `/home/deck/xun-modern-suspend/INFORME.md` (sección 12) con dmesg crudos en
-> `06-linux-resume/`.
+> **Estado actual (2026-12-27):** resuelto con el proxy de suspensión
+> documentado en [`docs/SUSPEND-PROXY.md`](SUSPEND-PROXY.md). Este archivo se
+> conserva como registro del diagnóstico del kernel (xHCI `-110`, fuel gauge,
+> ADSP). Investigación completa en `/home/deck/xun-modern-suspend/INFORME.md`
+> (sección 12) con dmesg crudos en `06-linux-resume/`.
 
 ## Contexto
 

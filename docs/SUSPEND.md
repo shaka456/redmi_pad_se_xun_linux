@@ -1,5 +1,10 @@
 # Suspensión moderna (s2idle) en xun
 
+> **Estado actual (2026-12-27):** el rootfs EndeavourOS/Plasma ya no usa
+> `mem`/s2idle del kernel. La solución final es un proxy de `systemd-suspend.service`
+> descrito en [`docs/SUSPEND-PROXY.md`](SUSPEND-PROXY.md). Este documento se
+> conserva como historial del port s2idle.
+
 Fecha: 2026-11-29. Dispositivo en Android: `192.168.0.35:36123`.
 
 ## 1. Evidencia

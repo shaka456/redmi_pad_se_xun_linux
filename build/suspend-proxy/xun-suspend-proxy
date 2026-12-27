@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""xun: suspend proxy for systemd-suspend.service.
+
+Plasma / logind run their normal sleep lifecycle (PrepareForSleep(true),
+session lock, screen blank, etc.), but instead of writing 'mem' to the
+kernel (deep suspend with xHCI -110 / stuck Wi-Fi), this service applies a
+screen-off low-power profile and blocks until the power button is pressed.
+When it exits, logind emits PrepareForSleep(false) and the desktop resumes
+normally.  All Plasma timeouts and power-button settings remain in effect.
+NetworkManager is told Sleep(false) right after its sleep handler so Wi-Fi
+and notifications stay alive in power-save mode.
+"""
+import glob
+import os
+import select
+import signal
+import struct
+import subprocess
+import sys
+import time
+
+EVENT_DEV = "/dev/input/event1"          # pm8941_pwrkey
+BL_POWER = "/sys/class/backlight/ktz8866-backlight/bl_power"
+LITTLE_MASK = "0f"                       # CPUs 0-3 (policy0 related_cpus)
+FROZEN = set()
+HEAVY = ("firefox", "chromium", "chrome", "steam", "kodi", "mpv",
+         "vlc", "soffice", "libreoffice", "boinc", "gamescope", "java")
+NM_WAKE = ["gdbus", "call", "--system",
+           "--dest", "org.freedesktop.NetworkManager",
+           "--object-path", "/org/freedesktop/NetworkManager",
+           "--method", "org.freedesktop.NetworkManager.Sleep", "false"]
+
+
+def log(msg):
+    try:
+        with open("/var/log/xun-suspend-proxy.log", "a") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+    except OSError:
+        pass
+
+
+def write(path, val):
+    try:
+        with open(path, "w") as f:
+            f.write(str(val) + "\n")
+    except OSError:
+        pass
+
+
+def low_power():
+    for p in glob.glob("/sys/devices/system/cpu/cpufreq/policy*/scaling_governor"):
+        write(p, "powersave")
+    for d in glob.glob("/sys/class/devfreq/*/governor"):
+        write(d, "powersave")
+    write("/sys/devices/virtual/workqueue/cpumask", LITTLE_MASK)
+    write("/proc/sys/vm/stat_interval", "120")
+    subprocess.run(["iw", "dev", "wlan0", "set", "power_save", "on"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    out = subprocess.run(["ps", "-eo", "pid=,comm=,uid="],
+                         capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) < 3 or parts[2] != "1000":
+            continue
+        pid, comm = int(parts[0]), parts[1].lower()
+        if any(h in comm for h in HEAVY):
+            try:
+                os.kill(pid, signal.SIGSTOP)
+                FROZEN.add(pid)
+            except (ProcessLookupError, PermissionError):
+                pass
+
+
+def full_power():
+    for p in glob.glob("/sys/devices/system/cpu/cpufreq/policy*/scaling_governor"):
+        write(p, "schedutil")
+    for d in glob.glob("/sys/class/devfreq/*/governor"):
+        write(d, "simple_ondemand")
+    write("/sys/devices/virtual/workqueue/cpumask", "ff")
+    write("/proc/sys/vm/stat_interval", "1")
+    subprocess.run(["iw", "dev", "wlan0", "set", "power_save", "off"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for pid in list(FROZEN):
+        try:
+            os.kill(pid, signal.SIGCONT)
+        except ProcessLookupError:
+            pass
+    FROZEN.clear()
+
+
+def main():
+    stopping = False
+    def on_term(signum, frame):
+        nonlocal stopping
+        stopping = True
+    signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGINT, on_term)
+
+    log("proxy start: screen-off low-power standby")
+    # Let NM receive PrepareForSleep(true), then immediately undo its sleep
+    # state so wlan0 stays connected in power-save mode during the standby.
+    time.sleep(0.8)
+    try:
+        subprocess.run(NM_WAKE, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=4)
+    except Exception:
+        pass
+    low_power()
+
+    try:
+        fd = os.open(EVENT_DEV, os.O_RDONLY)
+        while not stopping:
+            r, _, _ = select.select([fd], [], [], 1.0)
+            if r:
+                data = os.read(fd, 24)
+                if len(data) == 24:
+                    _, _, etype, code, val = struct.unpack("<qqHHI", data)
+                    if etype == 1 and code == 116:   # EV_KEY KEY_POWER
+                        log(f"power key val={val}, waking")
+                        break
+        os.close(fd)
+    except Exception as e:
+        log(f"event error: {e}")
+
+    # Safety net: ensure the panel is unblanked even if the desktop does not.
+    write(BL_POWER, 0)
+    full_power()
+    log("proxy exit: wake complete")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
