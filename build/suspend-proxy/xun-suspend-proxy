@@ -4,14 +4,20 @@
 Plasma / logind run their normal sleep lifecycle (PrepareForSleep(true),
 session lock, screen blank, etc.), but instead of writing 'mem' to the
 kernel (deep suspend with xHCI -110 / stuck Wi-Fi), this service applies a
-screen-off low-power profile and blocks until the power button is pressed.
-When it exits, logind emits PrepareForSleep(false) and the desktop resumes
-normally.  All Plasma timeouts and power-button settings remain in effect.
+screen-off low-power profile and blocks until the power button or a double
+tap on the touchscreen is detected. When it exits, logind emits
+PrepareForSleep(false) and the desktop resumes normally. All Plasma timeouts
+and power-button settings remain in effect.
+
+The GENI controllers (including the FT8203 touch SPI bus) are kept powered
+on at all times: the touch chip stays awake (no gesture/sleep mode) so touch
+survives standby and double-tap can wake the device.
 NetworkManager is told Sleep(false) right after its sleep handler so Wi-Fi
 and notifications stay alive in power-save mode.
 """
 import glob
 import os
+import re
 import select
 import signal
 import struct
@@ -22,8 +28,8 @@ import time
 EVENT_DEV = "/dev/input/event1"          # pm8941_pwrkey
 BL_POWER = "/sys/class/backlight/ktz8866-backlight/bl_power"
 LITTLE_MASK = "0f"                       # CPUs 0-3 (policy0 related_cpus)
-# GENI controllers: allow runtime suspend during standby, force resume on wake
-# (the FT8203 touch IRQ cannot wake its suspended parent GENI SPI controller).
+# Keep the GENI controllers powered on even during standby so the FT8203
+# touch chip never loses SPI and can still report taps/double-tap.
 GENI = [
     "/sys/devices/platform/soc@0/4ac0000.geniqup/4a80000.spi/power/control",
     "/sys/devices/platform/soc@0/4ac0000.geniqup/4a84000.i2c/power/control",
@@ -54,6 +60,20 @@ def write(path, val):
         pass
 
 
+def find_touch_event():
+    """Return /dev/input/eventN for the FT8203 touchscreen, if present."""
+    try:
+        text = open("/proc/bus/input/devices").read()
+    except OSError:
+        return None
+    for block in text.split("\n\n"):
+        if 'N: Name="Focaltech FT8203 Touchscreen"' in block:
+            m = re.search(r"H: Handlers=.*?\b(event\d+)\b", block)
+            if m:
+                return "/dev/input/" + m.group(1)
+    return None
+
+
 def low_power():
     for p in glob.glob("/sys/devices/system/cpu/cpufreq/policy*/scaling_governor"):
         write(p, "powersave")
@@ -62,7 +82,7 @@ def low_power():
     write("/sys/devices/virtual/workqueue/cpumask", LITTLE_MASK)
     write("/proc/sys/vm/stat_interval", "120")
     for c in GENI:
-        write(c, "auto")
+        write(c, "on")
     subprocess.run(["iw", "dev", "wlan0", "set", "power_save", "on"],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     out = subprocess.run(["ps", "-eo", "pid=,comm=,uid="],
@@ -118,18 +138,36 @@ def main():
         pass
     low_power()
 
+    fds = {}
     try:
-        fd = os.open(EVENT_DEV, os.O_RDONLY)
+        pwr_fd = os.open(EVENT_DEV, os.O_RDONLY)
+        fds[pwr_fd] = "power"
+        touch_dev = find_touch_event()
+        if touch_dev:
+            fds[os.open(touch_dev, os.O_RDONLY)] = "touch"
+            log(f"wake sources: power button + double tap ({touch_dev})")
+        else:
+            log("wake sources: power button (touch event not found)")
+
+        last_tap = 0.0
         while not stopping:
-            r, _, _ = select.select([fd], [], [], 1.0)
-            if r:
+            r, _, _ = select.select(list(fds), [], [], 1.0)
+            for fd in r:
                 data = os.read(fd, 24)
-                if len(data) == 24:
-                    _, _, etype, code, val = struct.unpack("<qqHHI", data)
-                    if etype == 1 and code == 116:   # EV_KEY KEY_POWER
-                        log(f"power key val={val}, waking")
-                        break
-        os.close(fd)
+                if len(data) != 24:
+                    continue
+                _, _, etype, code, val = struct.unpack("<qqHHI", data)
+                if fds[fd] == "power" and etype == 1 and code == 116:
+                    log(f"power key val={val}, waking")
+                    stopping = True
+                elif fds[fd] == "touch" and etype == 1 and code == 330 and val == 1:
+                    now = time.monotonic()
+                    if now - last_tap < 0.35:
+                        log("double tap, waking")
+                        stopping = True
+                    last_tap = now
+        for fd in fds:
+            os.close(fd)
     except Exception as e:
         log(f"event error: {e}")
 

@@ -108,15 +108,20 @@ Se desactivaron los componentes en conflicto:
    - `/sys/devices/virtual/workqueue/cpumask=0f` (cluster Little, CPUs 0-3)
    - `/proc/sys/vm/stat_interval=120`
    - `iw dev wlan0 set power_save on`
-   - `power/control=auto` en los tres controladores GENI (`4a80000.spi`,
-     `4a84000.i2c`, `4a88000.i2c`) para permitir runtime-suspend en standby
+   - **`power/control=on` en los tres controladores GENI** (`4a80000.spi`,
+     `4a84000.i2c`, `4a88000.i2c`) **también durante el standby**: el FT8203
+     se mantiene completamente despierto (sin modo gesto, ver sección 5)
    - `SIGSTOP` a procesos pesados del UID 1000 (`firefox`, `chromium`, `steam`,
      `kodi`, `mpv`, `vlc`, `soffice`, `libreoffice`, `boinc`, `gamescope`,
      `java`), guardando los PID para `SIGCONT` al despertar.
    No toca `bl_power` ni llama a `ScreenSaver.Lock`: **Plasma ya apagó la
    pantalla y bloqueó la sesión** como parte de `PrepareForSleep(true)`.
-4. Espera en `select()` sobre `/dev/input/event1` (`pm8941_pwrkey`) a un
-   `EV_KEY` con `code=116` (`KEY_POWER`), o `SIGTERM`.
+4. Espera en `select()` sobre **dos fuentes de despertar** (o `SIGTERM`):
+   - `/dev/input/event1` (`pm8941_pwrkey`): `EV_KEY` `code=116` (`KEY_POWER`).
+   - `/dev/input/eventN` del `Focaltech FT8203 Touchscreen` (localizado por
+     nombre en `/proc/bus/input/devices`): dos `BTN_TOUCH=1` (`code=330`) en
+     menos de 350 ms → **doble toque despierta**, sin que el chip haya entrado
+     en modo gesto.
 5. Al despertar: `bl_power=0` como red de seguridad, restaura gobernadores,
    `workqueue/cpumask=ff`, `vm.stat_interval=1`, `iw power_save off`,
    **`power/control=on` en los tres controladores GENI** (ver nota abajo),
@@ -155,25 +160,31 @@ Prueba controlada del 27/12 (slot B, `7.3.5-xun #72`):
           bl=0, gov=schedutil, wq=ff, suspend_ok=0, lockscreen activa, NM connected
 ```
 
-### Nota crítica: runtime-PM de los controladores GENI (touch muerto al despertar)
+### Nota crítica: el touchscreen NO debe dormirse en standby
 
-Aunque no haya suspend del kernel, con `control=auto` y `autosuspend_delay_ms=250`
-los controladores GENI (`4a80000.spi` del FT8203, `4a84000.i2c` y `4a88000.i2c`
-de backlight/cargador/WUSB3801/FS1815) pueden entrar en `runtime_status=suspended`
-durante el standby. El dispositivo hijo `spi0.0` tiene `wakeup=enabled`, pero su
-IRQ **no despierta al controlador padre suspendido**, por lo que el touch queda
-muerto al volver (mismo patrón del `Fallo 4` en `docs/SUSPEND-ESTADO.md`, ahora
-por runtime-PM y no por `PM: suspend`).
+Dos mecanismos del kernel podían dejar el FT8203 muerto al despertar, incluso
+sin suspend del kernel:
 
-Por eso el proxy pone `power/control=auto` al entrar (ahorro) y **`on` al
-salir** (fuerza `runtime_resume` de los tres buses antes de que Plasma
-desbloquee la sesión). Recuperación manual si se diera el caso:
+1. **Modo gesto del panel follower**: `ft8203_panel_disabling()` llamaba a
+   `ft8203_gesture_enter()` al apagarse la pantalla, poniendo el chip en modo
+   de bajo consumo con el IRQ enmascarado. Se desactivó con
+   `build/patches/ft8203-no-gesture-sleep.patch` (enganchado en
+   `build/build-xun.sh`, incluido en `boot-xun.img #73`).
+2. **Runtime-PM de los controladores GENI**: con `control=auto` y
+   `autosuspend_delay_ms=250`, `4a80000.spi` (padre del FT8203) y los dos
+   `i2c` entraban en `runtime_status=suspended`; el IRQ del hijo
+   `spi0.0` (`wakeup=enabled`) **no despierta al padre suspendido**. Por eso
+   el proxy mantiene `power/control=on` en los tres GENI **durante todo el
+   standby**, no solo al salir.
 
-```sh
-for d in 4a80000.spi 4a84000.i2c 4a88000.i2c; do
-  echo on | sudo tee /sys/devices/platform/soc@0/4ac0000.geniqup/$d/power/control
-done
-```
+Además, los firmware `focaltech_ts_fw_{huaxing,boe}_ft8203.bin` deben estar
+tanto en el initramfs (`CONFIG_EXTRA_FIRMWARE`) como en `/lib/firmware/` del
+rootfs, para que un re-probe del driver no falle con `firmware upload failed: -19`
+(chip en modo ROM `id=0003/0004`).
+
+Verificación en `#73` (`2026-12-27`): probe `id=8201`, cero mensajes
+`gesture mode on`, buses `active (on)` en standby, y doble toque wake registrado
+en `/var/log/xun-suspend-proxy.log` con `BTN_TOUCH` normales en `event3`.
 
 ## 6. Limitaciones y reversión
 

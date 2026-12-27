@@ -433,6 +433,14 @@ grep -q 'snd-soc-fs1815' "$SC/Makefile" ||
 # --- FT8203 SPI touchscreen ----------------------------------------------
 cp "$ROOT"/kernel-touch/*.c "$SRC/drivers/input/touchscreen/"
 TS=$SRC/drivers/input/touchscreen
+# xun: never put the FT8203 into gesture/low-power mode when the panel blanks
+# during screen-off standby; the chip must stay awake so touch survives.
+if ! grep -q 'do not put the FT8203 into gesture' "$TS/ft8203-spi.c"; then
+	patch -d "$SRC" -p1 -s -N <"$ROOT/patches/ft8203-no-gesture-sleep.patch" || {
+		echo "ft8203 no-gesture patch did not apply cleanly" >&2
+		exit 1
+	}
+fi
 if ! grep -q 'TOUCHSCREEN_FT8203' "$TS/Kconfig"; then
 	cat >"$WORK/ft8203-kconfig" <<'EOF2'
 

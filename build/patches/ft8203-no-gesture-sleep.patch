@@ -1,0 +1,17 @@
+--- a/drivers/input/touchscreen/ft8203-spi.c
++++ b/drivers/input/touchscreen/ft8203-spi.c
+@@ -381,9 +381,11 @@
+ 
+ static int ft8203_panel_disabling(struct drm_panel_follower *follower)
+ {
+-	struct ft8203 *ts = container_of(follower, struct ft8203, follower);
+-
+-	return ft8203_gesture_enter(ts);
++	/* xun: do not put the FT8203 into gesture/low-power mode when the
++	 * panel blanks. Keeping the chip fully awake avoids losing touch
++	 * after screen-off standby (proxy suspend).
++	 */
++	return 0;
+ }
+ 
+ static const struct drm_panel_follower_funcs ft8203_follower_funcs = {
