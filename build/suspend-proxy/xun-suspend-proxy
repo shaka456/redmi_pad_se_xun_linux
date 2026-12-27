@@ -22,6 +22,13 @@ import time
 EVENT_DEV = "/dev/input/event1"          # pm8941_pwrkey
 BL_POWER = "/sys/class/backlight/ktz8866-backlight/bl_power"
 LITTLE_MASK = "0f"                       # CPUs 0-3 (policy0 related_cpus)
+# GENI controllers: allow runtime suspend during standby, force resume on wake
+# (the FT8203 touch IRQ cannot wake its suspended parent GENI SPI controller).
+GENI = [
+    "/sys/devices/platform/soc@0/4ac0000.geniqup/4a80000.spi/power/control",
+    "/sys/devices/platform/soc@0/4ac0000.geniqup/4a84000.i2c/power/control",
+    "/sys/devices/platform/soc@0/4ac0000.geniqup/4a88000.i2c/power/control",
+]
 FROZEN = set()
 HEAVY = ("firefox", "chromium", "chrome", "steam", "kodi", "mpv",
          "vlc", "soffice", "libreoffice", "boinc", "gamescope", "java")
@@ -54,6 +61,8 @@ def low_power():
         write(d, "powersave")
     write("/sys/devices/virtual/workqueue/cpumask", LITTLE_MASK)
     write("/proc/sys/vm/stat_interval", "120")
+    for c in GENI:
+        write(c, "auto")
     subprocess.run(["iw", "dev", "wlan0", "set", "power_save", "on"],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     out = subprocess.run(["ps", "-eo", "pid=,comm=,uid="],
@@ -78,6 +87,8 @@ def full_power():
         write(d, "simple_ondemand")
     write("/sys/devices/virtual/workqueue/cpumask", "ff")
     write("/proc/sys/vm/stat_interval", "1")
+    for c in GENI:
+        write(c, "on")
     subprocess.run(["iw", "dev", "wlan0", "set", "power_save", "off"],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for pid in list(FROZEN):

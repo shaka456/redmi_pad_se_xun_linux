@@ -108,6 +108,8 @@ Se desactivaron los componentes en conflicto:
    - `/sys/devices/virtual/workqueue/cpumask=0f` (cluster Little, CPUs 0-3)
    - `/proc/sys/vm/stat_interval=120`
    - `iw dev wlan0 set power_save on`
+   - `power/control=auto` en los tres controladores GENI (`4a80000.spi`,
+     `4a84000.i2c`, `4a88000.i2c`) para permitir runtime-suspend en standby
    - `SIGSTOP` a procesos pesados del UID 1000 (`firefox`, `chromium`, `steam`,
      `kodi`, `mpv`, `vlc`, `soffice`, `libreoffice`, `boinc`, `gamescope`,
      `java`), guardando los PID para `SIGCONT` al despertar.
@@ -117,6 +119,7 @@ Se desactivaron los componentes en conflicto:
    `EV_KEY` con `code=116` (`KEY_POWER`), o `SIGTERM`.
 5. Al despertar: `bl_power=0` como red de seguridad, restaura gobernadores,
    `workqueue/cpumask=ff`, `vm.stat_interval=1`, `iw power_save off`,
+   **`power/control=on` en los tres controladores GENI** (ver nota abajo),
    `SIGCONT` a los procesos congelados, registra `proxy exit` y devuelve `0`.
    Logind emite `PrepareForSleep(false)` y Plasma muestra la pantalla de
    bloqueo (no se desbloquea automáticamente, igual que una suspensión real).
@@ -150,6 +153,26 @@ Prueba controlada del 27/12 (slot B, `7.3.5-xun #72`):
 01:39:42 power key val=1, waking
 01:39:42 proxy exit: wake complete
           bl=0, gov=schedutil, wq=ff, suspend_ok=0, lockscreen activa, NM connected
+```
+
+### Nota crítica: runtime-PM de los controladores GENI (touch muerto al despertar)
+
+Aunque no haya suspend del kernel, con `control=auto` y `autosuspend_delay_ms=250`
+los controladores GENI (`4a80000.spi` del FT8203, `4a84000.i2c` y `4a88000.i2c`
+de backlight/cargador/WUSB3801/FS1815) pueden entrar en `runtime_status=suspended`
+durante el standby. El dispositivo hijo `spi0.0` tiene `wakeup=enabled`, pero su
+IRQ **no despierta al controlador padre suspendido**, por lo que el touch queda
+muerto al volver (mismo patrón del `Fallo 4` en `docs/SUSPEND-ESTADO.md`, ahora
+por runtime-PM y no por `PM: suspend`).
+
+Por eso el proxy pone `power/control=auto` al entrar (ahorro) y **`on` al
+salir** (fuerza `runtime_resume` de los tres buses antes de que Plasma
+desbloquee la sesión). Recuperación manual si se diera el caso:
+
+```sh
+for d in 4a80000.spi 4a84000.i2c 4a88000.i2c; do
+  echo on | sudo tee /sys/devices/platform/soc@0/4ac0000.geniqup/$d/power/control
+done
 ```
 
 ## 6. Limitaciones y reversión
